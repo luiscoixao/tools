@@ -257,6 +257,20 @@ h2.sec{font-weight:900;font-size:22px;margin:26px 2px 12px}
 .pctx{background:#f4f2fb;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:16px;font-weight:600;line-height:1.4}
 .gym span{font-size:21px;font-weight:900}
 .gym small{font-size:14px;font-weight:700;opacity:.92}
+.gym.parc{background:linear-gradient(120deg,#16a34a,#0d9488 55%,#0284c7);box-shadow:0 5px 0 #065f46}
+.gym.parc+.gym{margin-top:10px}
+.parc .ph{padding:4px 2px 10px}.parc .ph b{display:block;font-size:24px;font-weight:900}.parc .ph small{color:#6b7280;font-weight:700}
+.pbar{height:10px;border-radius:9px;background:#e5e7eb;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#0ea5e9)}
+.psec{margin-top:18px}
+.psh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--t1),var(--t2));box-shadow:0 5px 0 var(--t3)}
+.psh .psi{font-size:30px}.psh div{flex:1;min-width:0}.psh small{display:block;font-weight:800;opacity:.9;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.psh b{font-size:20px;font-weight:900}.psh em{font-style:normal;font-weight:900}
+.pun{margin:16px 0 4px;padding:12px 12px 6px;border-radius:18px;background:color-mix(in srgb,var(--t1) 10%,#fff);border:2px solid color-mix(in srgb,var(--t1) 30%,#fff)}
+.puh{display:flex;align-items:center;gap:10px}.puh div{flex:1;min-width:0}.puh small{display:block;font-weight:800;color:var(--t2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.puh b{font-size:17px;font-weight:900}
+.pck{border:0;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;color:#fff;background:var(--t2);box-shadow:0 3px 0 var(--t3);cursor:pointer;white-space:nowrap}
+.pok{font-weight:800;font-size:13px;color:#a16207;background:#fef3c7;border-radius:999px;padding:6px 10px;white-space:nowrap}
+.psoon{font-weight:800;font-size:12px;color:#6b7280;background:#f3f4f6;border-radius:999px;padding:6px 10px}
+.node.soon{background:#f3f4f6;box-shadow:0 6px 0 #d1d5db;color:#9ca3af;border:2px dashed #cbd5e1;font-size:18px}
+.parc .node.cur span{font-size:26px}
 .gym:active{transform:translateY(3px);box-shadow:0 2px 0 #1e40af}
 .toolbar button{flex:1;padding:12px;border:0;border-radius:16px;background:#fff;font-weight:900;font-size:16px;box-shadow:0 4px 0 #e4e2ee;cursor:pointer}
 h2.grp{font-weight:900;font-size:22px;margin:26px 4px 10px}
@@ -352,6 +366,7 @@ h2.grp{font-weight:900;font-size:22px;margin:26px 4px 10px}
     <button class="daily" id="daily"></button>
     <div class="nxt" id="nxt"></div>
   </section>
+  <button class="gym parc" id="parcBtn" onclick="openParcours()"><span>🗺️ Parcours</span><small id="parcSub">Des bases à la Terminale, une leçon de 5 min par jour</small></button>
   <button class="gym" id="gymBtn"><span>🏋️ Gym maths</span><small>2 min pour échauffer ton cerveau</small></button>
   <button class="gym prob" id="probBtn" onclick="startProblems()"><span>🧩 Problèmes</span><small>De vrais exercices en plusieurs étapes, guidés puis en autonomie</small></button>
   <button class="gym trap" id="trapBtn" onclick="startPieges()"><span>🪤 Pièges</span><small>Les énigmes célèbres où l'intuition se trompe, expliquées pas à pas</small></button>
@@ -375,23 +390,25 @@ h2.grp{font-weight:900;font-size:22px;margin:26px 4px 10px}
 <div class="onb" id="onb"></div>
 <div class="memo-wrap" id="sheetw"></div>
 
-<script src="js/save.js?v=20261115b"></script>
-<script src="js/lib.js?v=20261115b"></script>
-<script src="js/engine.js?v=20261115b"></script>
-<script src="js/manip.js?v=20261115b"></script>
-<script src="js/geofig.js?v=20261115b"></script>
-<script src="js/c-bases.js?v=20261115b"></script>
-<script src="js/c-premiere.js?v=20261115b"></script>
-<script src="js/c-terminale.js?v=20261115b"></script>
-<script src="js/tiles.js?v=20261115b"></script>
-<script src="js/adapt.js?v=20261115b"></script>
-<script src="js/glossaire.js?v=20261115b"></script>
-<script src="js/prof.js?v=20261115b"></script>
-<script src="js/didact.js?v=20261115b"></script>
-<script src="js/gym.js?v=20261115b"></script>
-<script src="js/progres.js?v=20261115b"></script>
-<script src="js/problemes.js?v=20261115b"></script>
-<script src="js/pieges.js?v=20261115b"></script>
+<script src="js/save.js?v=20261202a"></script>
+<script src="js/lib.js?v=20261202a"></script>
+<script src="js/engine.js?v=20261202a"></script>
+<script src="js/manip.js?v=20261202a"></script>
+<script src="js/geofig.js?v=20261202a"></script>
+<script src="js/c-college.js?v=20261202a"></script>
+<script src="js/c-bases.js?v=20261202a"></script>
+<script src="js/c-premiere.js?v=20261202a"></script>
+<script src="js/c-terminale.js?v=20261202a"></script>
+<script src="js/tiles.js?v=20261202a"></script>
+<script src="js/adapt.js?v=20261202a"></script>
+<script src="js/glossaire.js?v=20261202a"></script>
+<script src="js/prof.js?v=20261202a"></script>
+<script src="js/didact.js?v=20261202a"></script>
+<script src="js/gym.js?v=20261202a"></script>
+<script src="js/progres.js?v=20261202a"></script>
+<script src="js/problemes.js?v=20261202a"></script>
+<script src="js/pieges.js?v=20261202a"></script>
+<script src="js/parcours.js?v=20261202a"></script>
 <script>boot();</script>
 <div id="cmw"><div class="cmbar"><button onclick="closeCM()">← Retour aux maths</button></div><iframe id="cmf" title="Calcul mental"></iframe></div>
 <script>
