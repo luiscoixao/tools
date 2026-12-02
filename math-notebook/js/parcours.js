@@ -61,7 +61,7 @@ const pStarted=()=>true;
 function pathOrder(){return PARC.flatMap((s,si)=>s.units.flatMap((u,ui)=>realN(u).map(id=>({id,si,ui}))));}
 function pathNext(){const o=pathOrder().find(x=>!mastered(x.id));return o?{...o,lvl:lvl(o.id)}:null;}
 function stepLabel(x){return x?(x.lvl?'🎯 ':'📘 ')+NOT(x.id).n.title:'';}
-function parcStats(){let d=0,t=0;PARC.forEach(s=>s.units.forEach(u=>u.n.forEach(id=>{t++;if(!soon(id)&&mastered(id))d++;})));return {d,t,pc:Math.round(d/t*100)};}
+function parcStats(){let d=0,t=0;PARC.forEach(s=>s.units.forEach(u=>u.n.forEach(id=>{t++;if(!soon(id)&&(mastery(id)??0)>=.8)d++;})));return {d,t,pc:Math.round(d/t*100)};}
 const lvBar=v=>`<span class="plv">${[1,2,3].map(k=>`<i class="${k<=v?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- rappels mélangés : notions déjà vues, les moins récemment travaillées d'abord ---------- */
@@ -124,6 +124,20 @@ endScreen=function(o){
     const nx=pathNext();
     if(nx)o=Object.assign({},o,{btn:'▶ Continuer : '+stepLabel(nx),btnFn:()=>{closeSession();startStep(nx);}});
   }
+  if(S&&S.adaptive){
+    const ids=S.ids,bef=S.before,aft={};ids.forEach(id=>aft[id]=mastery(id));
+    const t=id=>NOT(id).n.title,pct=v=>v==null?'–':Math.round(v*100)+' %';
+    const newM=ids.filter(id=>(bef[id]??0)<.8&&(aft[id]??0)>=.8),up=ids.filter(id=>!newM.includes(id)&&(aft[id]??0)>(bef[id]??.35)+.001),down=ids.filter(id=>(aft[id]??0)<(bef[id]??.35)-.001);
+    const nx=dailyPlan(),a1=o.after;
+    o=Object.assign({},o,{title:'Séance terminée !',
+      after:s=>{if(a1)a1(s);st.pday=dayStr(new Date());},
+      extra:`<div class="prof"><div class="prof-h">📊 Ce que l'appli a appris sur toi aujourd'hui</div>`+
+        (newM.length?`<p>🏅 <b>Maîtrisé :</b> ${newM.map(t).join(', ')}</p>`:'')+
+        (up.length?`<p>📈 <b>En progrès :</b> ${up.map(id=>`${t(id)} (${pct(bef[id])} → ${pct(aft[id])})`).join(', ')}</p>`:'')+
+        (down.length?`<p>⚠️ <b>À retravailler :</b> ${down.map(t).join(', ')} : ces notions reviendront demain, expliquées autrement.</p>`:'')+
+        `</div><p class="muted">Demain : ${planText(nx).join(' · ')||'révisions'}</p>`,
+      btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});
+  }
   const r=_endScreenP(o);
   try{math($B());}catch(e){}
   if(bind)bind();
@@ -167,11 +181,53 @@ function startPathReview(){
     onEnd:()=>endScreen({title:'Révisions terminées',emoji:'🧠',bonus:10})});
   S.daily=true;return true;
 }
+/* =====================================================================
+   MOTEUR ADAPTATIF : une seule séance quotidienne de ~5 min (10 questions).
+   En coulisses, l'appli estime la maîtrise de chaque notion (st.m, mise à jour
+   à chaque réponse) et compose la séance :
+   - 1 à 2 notions « en cours » (vues, pas encore maîtrisées), dans l'ordre du programme
+   - 1 notion nouvelle quand les notions en cours avancent bien (avec sa règle et un exemple)
+   - des rappels des notions maîtrisées, les plus anciennes d'abord (mémoire espacée)
+   Les questions sont mélangées et leur difficulté suit la maîtrise de chaque notion.
+   ===================================================================== */
+const isM=id=>(mastery(id)??0)>=.8;
+const seenN=id=>mastery(id)!=null;
+function dailyPlan(){
+  const ord=pathOrder().map(x=>x.id),fr=ord.filter(id=>!isM(id)),Lst=PP().last;
+  const work=fr.filter(seenN).slice(0,2);
+  const ready=!work.length||work.every(id=>(mastery(id)??0)>=.55);
+  const news=fr.filter(id=>!seenN(id));
+  const fresh=(news[0]&&ready&&work.length<2)?[news[0]]:[];
+  const rev=ord.filter(isM).sort((x,y)=>(Lst[x]||'').localeCompare(Lst[y]||'')||(mastery(x)-mastery(y))).slice(0,6);
+  if(!rev.length&&!work.length&&fresh.length===1&&news[1])fresh.push(news[1]);
+  return {work,fresh,rev};
+}
+function planText(p){const t=id=>NOT(id).n.title;const a=[];
+  if(p.fresh.length)a.push('🆕 '+p.fresh.map(t).join(', '));if(p.work.length)a.push('📈 '+p.work.map(t).join(', '));if(p.rev.length)a.push('🔁 rappels');return a;}
 function startDaily(){
-  const nx=pathNext();
-  if(startPathReview())return;
-  else if(nx)startStep(nx);
-  else startPractice(pick(CH));
+  const p=dailyPlan(),groups=[];
+  // au plus 4 questions par notion travaillée, le reste en rappels variés (1 question par notion)
+  const core=p.fresh.length+p.work.length;let per=core?Math.min(4,Math.ceil(10/core)):0;
+  const need=Math.max(0,10-per*core),rv=p.rev.slice(0,need);
+  if(core&&rv.length<need)per=Math.min(5,per+Math.ceil((need-rv.length)/core));
+  p.fresh.forEach(id=>groups.push({id,tag:'🆕',n:per,fresh:1}));
+  p.work.forEach(id=>groups.push({id,tag:'📈',n:per}));
+  rv.forEach(id=>groups.push({id,tag:'🔁',n:1}));
+  if(!groups.length)return startPractice(pick(CH));
+  // on répartit les questions en alternant les notions : jamais deux fois de suite la même si possible
+  const q=[],left=groups.map(g=>({...g,k:0}));let last=null,guard=0;
+  while(left.some(g=>g.k<g.n)&&guard++<60){
+    const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k));
+    const g=cand[0],o=NOT(g.id);
+    if(g.fresh&&g.k===0){q.push({kind:'rule',id:o.n.id,num:notionNum(o.c,o.n),title:o.n.title,html:o.n.rule,fig:o.n.ruleFig,why:'🆕 Nouvelle notion : on la découvre ensemble.'});
+      if(o.n.ex){const e=typeof o.n.ex==='function'?o.n.ex():o.n.ex;q.push({kind:'ex',...e});}}
+    q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<2?['qcm']:['qcm','input','tf']}});
+    g.k++;last=g.id;
+  }
+  const ids=[...new Set(groups.map(g=>g.id))];
+  openSession({mode:'practice',title:'Séance du jour',icon:'📅',color:'#7c3aed',queue:q,onEnd:()=>endScreen({bonus:20,perfect:true})});
+  S.adaptive=true;S.ids=ids;S.before={};ids.forEach(id=>S.before[id]=mastery(id));
+  S.onItem=(s)=>{if(s.nid)PP().last[s.nid]=dayStr(new Date());};
 }
 
 /* ---------- onglets ---------- */
@@ -187,42 +243,32 @@ function openParcours(){showTab('learn');}
 const _homeP=home;
 home=function(){
   _homeP();
-  const go=$('go'),go2=$('go2');
-  if(!pStarted()){
-    go.innerHTML=`<span class="go-k">🎯 Pour commencer</span><span class="go-t">Test de placement <span class="go-a">→</span></span><span class="go-s">≈ 5 min · pour démarrer au bon endroit du collège</span>`;
-    go.onclick=startPlacement;
-    go2.style.display='block';go2.innerHTML='Ou commencer tout au début du collège →';go2.onclick=()=>{PP().pl=1;save();home();};
-  }else{
-    const nx=pathNext(),due=pathDue().length,done0=st.pday===dayStr(new Date());
-    go2.style.display='none';
-    const parts=[];if(due)parts.push(`🧠 ${Math.min(due,6)} rappel${due>1?'s':''}`);if(nx)parts.push(nx.lvl?'🎯 objectif maîtrise':'📘 nouvelle leçon');
-    go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour'}</span><span class="go-t">${nx?NOT(nx.id).n.title:'Entraînement libre'} <span class="go-a">→</span></span><span class="go-s">≈ 5 min · ${parts.join(' + ')||'à toi de jouer'}</span>`;
-    go.onclick=startDaily;
-  }
+  const go=$('go'),go2=$('go2'),p=dailyPlan(),done0=st.pday===dayStr(new Date());
+  go2.style.display='none';
+  go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour · 5 min'}</span><span class="go-t">${p.fresh[0]?NOT(p.fresh[0]).n.title:p.work[0]?NOT(p.work[0]).n.title:'Révisions'} <span class="go-a">→</span></span><span class="go-s">${planText(p).join(' · ')}</span>`;
+  go.onclick=startDaily;
   $('ppath').innerHTML=parcHTML();bindPath($('ppath'));
   const due=srsDue().length,rs=$('revSub');if(rs)rs.textContent=due?`${due} question${due>1?'s':''} à revoir`:'Rien à revoir pour l\'instant : bravo !';
-  const ms=$('meStats');if(ms){const p=parcStats();ms.innerHTML=`<div class="mestat"><div><b>🔥 ${st.streak}</b><small>jour${st.streak>1?'s':''} de suite</small></div><div><b>${p.d}</b><small>notions maîtrisées</small></div><div><b>${p.pc} %</b><small>du parcours</small></div></div>`+progressHTML();
+  const ms=$('meStats');if(ms){const q=parcStats();ms.innerHTML=`<div class="mestat"><div><b>🔥 ${st.streak}</b><small>jour${st.streak>1?'s':''} de suite</small></div><div><b>${q.d}</b><small>notions maîtrisées</small></div><div><b>${q.pc} %</b><small>du programme</small></div></div>`+progressHTML();
     const tg=ms.querySelector('#testgo');if(tg)tg.onclick=startTest;}
 };
 
-/* ---------- le chemin ---------- */
+/* ---------- ta progression dans le programme (lecture seule : c'est l'appli qui choisit) ---------- */
 function parcHTML(){
-  const nx=pStarted()?pathNext():null,p=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ton parcours</b><small>${p.d} notions maîtrisées sur ${p.t} · ${p.pc} %</small><div class="pbar"><i style="width:${p.pc}%"></i></div></div>`;
+  const q=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ta progression</b><small>${q.d} notions maîtrisées sur ${q.t} · de la 6ᵉ à la Terminale</small><div class="pbar"><i style="width:${q.pc}%"></i></div></div>`;
   let k=0;
   PARC.forEach((s,si)=>{
-    const ns=s.units.flatMap(u=>u.n),dn=ns.filter(id=>!soon(id)&&mastered(id)).length;
-    html+=`<div class="psec" style="--t1:${s.c[0]};--t2:${s.c[1]};--t3:${s.c[2]}"><div class="psh"><span class="psi">${s.ic}</span><div><small>Section ${si+1} · ${s.sub}</small><b>${s.t}</b></div><em>${dn}/${ns.length}</em></div>`;
-    s.units.forEach((u,ui)=>{
-      const rn=realN(u),ud=rn.filter(mastered).length;
-      html+=`<div class="pun"><div class="puh"><div><small>Unité ${ui+1} · ${ud}/${u.n.length}</small><b>${u.t}</b></div>`+
-        (rn.length?(ud===rn.length?`<span class="pok">👑 maîtrisée</span>`:`<button class="pck" data-si="${si}" data-ui="${ui}">⏩ Je connais : tester</button>`):`<span class="psoon">bientôt</span>`)+`</div><div class="path">`;
+    const ns=s.units.flatMap(u=>u.n),dn=ns.filter(id=>!soon(id)&&isM(id)).length;
+    html+=`<div class="psec" style="--t1:${s.c[0]};--t2:${s.c[1]};--t3:${s.c[2]}"><div class="psh"><span class="psi">${s.ic}</span><div><small>${s.sub}</small><b>${s.t}</b></div><em>${dn}/${ns.length}</em></div>`;
+    s.units.forEach(u=>{
+      const rn=realN(u),ud=rn.filter(isM).length;
+      html+=`<div class="pun"><div class="puh"><div><b>${u.t}</b></div><span class="${rn.length&&ud===rn.length?'pok':'psoon'}">${rn.length?(ud===rn.length?'👑 maîtrisé':`${ud}/${rn.length}`):'bientôt'}</span></div><div class="path">`;
       u.n.forEach(id=>{
         const f=[.5,.78,.95,.78,.5,.22,.05,.22][k++%8];
         let cls='node',ic='',lab='';
         if(soon(id)){cls+=' soon';ic='🔒';lab=`${id.replace(/^~/,'')}<small class="mgt">bientôt</small>`;}
-        else{const v=lvl(id),cur=nx&&nx.id===id;cls+=v>=3?' done':cur?' cur':' lock';
-          ic=v>=3?'★':cur?(v?'🎯':'▶'):'🔒';
-          lab=NOT(id).n.title+(v||cur?`<small class="mgt">${lvBar(v)} ${LV[v]}</small>`:'');}
+        else{const m=mastery(id);cls+=isM(id)?' done':m!=null?' seen':' lock';ic=isM(id)?'★':m!=null?Math.round(m*100)+'%':'○';
+          lab=NOT(id).n.title+(m!=null?`<span class="mg"><i style="width:${Math.round(m*100)}%;background:${m<.45?'#e11d48':m<.8?'#f59e0b':'#16a34a'}"></i></span>`:'');}
         html+=`<div class="nrow${f>.5?' rev':''}" style="${f>.5?`padding-right:calc((100% - 68px)*${(1-f).toFixed(2)})`:`padding-left:calc((100% - 68px)*${f})`}"><button class="${cls}" data-id="${id}"><span>${ic}</span></button><span class="nlab">${lab}</span></div>`;
       });
       html+='</div></div>';
@@ -234,12 +280,10 @@ function parcHTML(){
 function bindPath(W){
   W.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
-    if(b.classList.contains('soon')){toast('🔒 Cette leçon arrive dans une prochaine mise à jour');return;}
-    if(!pStarted()){toast('🎯 Commence par le test de placement (ou « tout au début »)');return;}
-    if(b.classList.contains('lock')){toast('🔒 Maîtrise d\'abord la leçon en cours (4 bonnes réponses sur 5)');return;}
-    if(mastered(id))startMastery(id);else startStep(pathNext());
+    if(soon(id)){toast('🔒 Cette notion arrive dans une prochaine mise à jour');return;}
+    const m=mastery(id);
+    toast(m==null?'○ Pas encore vue : la séance du jour l\'amènera au bon moment':isM(id)?`★ Maîtrisée (${Math.round(m*100)} %) : elle reviendra en rappel`:`📈 En cours : ${Math.round(m*100)} % de maîtrise`);
   });
-  W.querySelectorAll('.pck').forEach(b=>b.onclick=()=>startUnitCheck(+b.dataset.si,+b.dataset.ui));
 }
 
 /* ---------- « Je t'explique autrement » pour les nouvelles notions ---------- */
