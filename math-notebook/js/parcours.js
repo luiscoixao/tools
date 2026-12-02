@@ -57,7 +57,7 @@ const LV=['Nouvelle','Découverte','En cours','Maîtrisée'];
 function PP(){st.pp=st.pp||{};st.pp.m=st.pp.m||{};st.pp.last=st.pp.last||{};return st.pp;}
 const lvl=id=>PP().m[id]||0;
 const mastered=id=>lvl(id)>=3;
-const pStarted=()=>PP().pl||Object.keys(PP().m).length>0;
+const pStarted=()=>true;
 function pathOrder(){return PARC.flatMap((s,si)=>s.units.flatMap((u,ui)=>realN(u).map(id=>({id,si,ui}))));}
 function pathNext(){const o=pathOrder().find(x=>!mastered(x.id));return o?{...o,lvl:lvl(o.id)}:null;}
 function stepLabel(x){return x?(x.lvl?'🎯 ':'📘 ')+NOT(x.id).n.title:'';}
@@ -66,7 +66,7 @@ const lvBar=v=>`<span class="plv">${[1,2,3].map(k=>`<i class="${k<=v?'on':''}"><
 
 /* ---------- rappels mélangés : notions déjà vues, les moins récemment travaillées d'abord ---------- */
 function mixPool(id,n){const ord=pathOrder().map(x=>x.id),i=ord.indexOf(id);
-  const prev=ord.slice(0,i<0?ord.length:i).filter(x=>lvl(x)>=2),L=PP().last;
+  const prev=ord.slice(0,i<0?ord.length:i).filter(x=>lvl(x)>=1),L=PP().last;
   return shuffle(prev).sort((a,b)=>(L[a]||'').localeCompare(L[b]||'')).slice(0,n);}
 const mixItem=id=>({kind:'item',nid:id,mix:1,label:'🔀 Rappel · '+NOT(id).n.title,gen:{fmts:['qcm','input','tf']}});
 /* on compte les réponses justes du premier coup, sans indice, sur la notion visée */
@@ -78,15 +78,15 @@ function startStep(x){if(!x)return;x.lvl?startMastery(x.id):startPathLesson(x.id
 function startPathLesson(id){
   const o=NOT(id);startNotion(o.c,o.c.notions.indexOf(o.n));if(!S)return;
   S.parc=id;S.ptype='lesson';track(id);
-  const mx=mixPool(id,2).map(mixItem);
-  mx.forEach((m,j)=>{const idx=S.queue.map((x,i)=>x.kind==='item'&&x.nid===id?i:-1).filter(i=>i>=0);if(idx.length)S.queue.splice(idx[Math.min(idx.length-1,2+j*2)],0,m);});
+  const mx=mixPool(id,3).map(mixItem);
+  mx.forEach((m,j)=>{const idx=S.queue.map((x,i)=>x.kind==='item'&&x.nid===id?i:-1).filter(i=>i>=0);if(idx.length)S.queue.splice(idx[Math.min(idx.length-1,1+j*2)]+1,0,m);});
   S.nq=S.queue.filter(x=>x.kind==='item').length;
 }
 /* ensuite : séance « objectif maîtrise » = 5 questions sur la notion + 3 rappels mélangés */
 function startMastery(id){
-  const o=NOT(id),mx=mixPool(id,3).map(mixItem);
+  const o=NOT(id),mx=mixPool(id,4).map(mixItem);
   const T=k=>({kind:'item',nid:id,label:'🎯 Objectif maîtrise',gen:{fmts:k<2?['qcm','input']:['input','qcm','tf'],boost:k>=3?1:0}});
-  const q=[T(0),T(1)];if(mx[0])q.push(mx[0]);q.push(T(2));if(mx[1])q.push(mx[1]);q.push(T(3));if(mx[2])q.push(mx[2]);q.push(T(4));
+  const q=[];for(let k=0;k<5;k++){q.push(T(k));if(mx[k])q.push(mx[k]);}
   openSession({mode:'practice',title:o.n.title,icon:o.c.icon,color:o.c.c[1],chap:o.c.key,queue:q,
     onEnd:()=>endScreen({bonus:15,perfect:true})});
   S.parc=id;S.ptype='mastery';track(id);
@@ -160,7 +160,6 @@ function startUnitCheck(si,ui){
 
 /* ---------- la séance du jour : révisions dues, puis la leçon (ou l'objectif maîtrise) ---------- */
 function startDaily(){
-  if(!pStarted())return startPlacement();
   const due=srsDue().length,nx=pathNext();
   if(due){startReview();if(S)S.daily=true;}
   else if(nx)startStep(nx);
