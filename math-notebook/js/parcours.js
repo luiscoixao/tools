@@ -72,42 +72,64 @@ function startUnitCheck(si,ui){
   openSession({mode:'boss',title:u.t+' · Contrôle',icon:s.ic,color:s.c[1],chap:NOT(ids[0]).c.key,queue:q,lives:3,
     onEnd:()=>{
       if(S.lives<=0){endScreen({title:'Pas encore cette fois !',emoji:'💪',noStars:true,noCount:true,confetti:false,
-        extra:'<p>Fais les leçons de l\'unité une par une : le contrôle sera plus facile ensuite.</p>',btn:'🗺️ Retour au parcours',btnFn:()=>{closeSession();openParcours();}});return;}
+        extra:'<p>Fais les leçons de l\'unité une par une : le contrôle sera plus facile ensuite.</p>',btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});return;}
       const skipped=realN(u).filter(id=>!nodeDone(id));
       endScreen({title:'Unité validée !',emoji:'👑',bonus:40,
         after:()=>{st.uck=st.uck||{};st.uck[uidOf(si,ui)]=1;skipped.forEach(id=>{st.nodes[id]=Math.max(st.nodes[id]||0,1);if(st.m[id]==null)st.m[id]=.6;});},
         extra:skipped.length?`<div class="unlock lvup">⏩ ${skipped.length} leçon${skipped.length>1?'s':''} validée${skipped.length>1?'s':''} d'un coup : tu les maîtrisais déjà !</div>`:`<div class="unlock lvup">👑 Unité « ${u.t} » terminée</div>`,
-        btn:'🗺️ Retour au parcours',btnFn:()=>{closeSession();openParcours();}});}});
+        btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});}});
 }
 
-/* ---------- fin de leçon du parcours : on revient au parcours ---------- */
+/* ---------- fins de séance : on revient à l'accueil (onglet Apprendre) ---------- */
 const _endScreenP=endScreen;
 endScreen=function(o){
   if(S&&S.parc&&S.mode==='notion'){
     const nx=pathNext(S.parc);st.pday=dayStr(new Date());
-    o=Object.assign({},o,{extra:`<div class="unlock">✅ <b>Leçon du jour terminée !</b>${nx?`<br>Prochaine leçon : <b>${stepLabel(nx)}</b>`:''}</div>`,
-      btn:'🗺️ Retour au parcours',btnFn:()=>{closeSession();openParcours();}});
+    o=Object.assign({},o,{extra:`<div class="unlock">✅ <b>Séance du jour terminée !</b>${nx?`<br>Prochaine leçon : <b>${stepLabel(nx)}</b>`:''}</div>`,
+      btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});
+  }else if(S&&S.daily&&S.mode==='review'){
+    const nx=pathNext();
+    if(nx)o=Object.assign({},o,{btn:'▶ Continuer : '+stepLabel(nx),btnFn:()=>{closeSession();startStep(nx);}});
   }
   return _endScreenP(o);
 };
 
-/* ---------- accueil : la leçon du jour ---------- */
+/* ---------- la séance du jour : les révisions dues, puis la prochaine leçon ---------- */
+function startDaily(){
+  const due=srsDue().length,nx=pathNext();
+  if(due){startReview();if(S)S.daily=true;}
+  else if(nx)startStep(nx);
+  else startPractice(pick(CH));
+}
+
+/* ---------- onglets ---------- */
+let TAB='learn';
+function showTab(t){TAB=t;['learn','train','me'].forEach(x=>{const e=$('tab-'+x);if(e)e.hidden=x!==t;});
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  window.scrollTo(0,0);if(t==='train')renderTiles();
+  if(t==='learn')setTimeout(()=>{const c=document.querySelector('#ppath .node.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'});},250);}
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function openParcours(){showTab('learn');}
+
+/* ---------- accueil ---------- */
 const _homeP=home;
 home=function(){
   _homeP();
-  const nx=pathNext(),due=srsDue().length,today0=st.pday===dayStr(new Date()),go=$('go'),go2=$('go2');
-  const lab=nx?stepLabel(nx):'🎓 Parcours terminé';
-  const sub=nx?`≈ 5 min · ${PARC[nx.si].t} · ${PARC[nx.si].units[nx.ui].t}`:'Bravo !';
-  const kick=today0?'✅ Leçon du jour faite · une de plus ?':'📅 Leçon du jour';
-  if(due>=3){go2.style.display='block';go2.innerHTML=`${today0?'✅':'📅'} ${today0?'Leçon bonus':'Leçon du jour'} : ${lab} →`;go2.onclick=()=>startStep(nx);}
-  else{go2.style.display='none';go.innerHTML=`<span class="go-k">${kick}</span><span class="go-t">${lab} <span class="go-a">→</span></span><span class="go-s">${sub}</span>`;go.onclick=()=>nx?startStep(nx):openParcours();}
-  const p=parcStats(),ps=$('parcSub');
-  if(ps)ps.textContent=nx?`${PARC[nx.si].t} · ${PARC[nx.si].units[nx.ui].t} · ${p.pc} % du parcours`:`Parcours terminé · ${p.pc} %`;
+  const nx=pathNext(),due=srsDue().length,done0=st.pday===dayStr(new Date()),go=$('go'),go2=$('go2');
+  go2.style.display='none';
+  const lab=nx?stepLabel(nx):'♾️ Entraînement libre';
+  const parts=[];if(due)parts.push(`🧠 ${Math.min(due,8)} révision${due>1?'s':''}`);if(nx)parts.push(nx.k==='ck'?'👑 contrôle':'📘 1 leçon');
+  go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour'}</span><span class="go-t">${lab} <span class="go-a">→</span></span><span class="go-s">≈ 5 min · ${parts.join(' + ')||'à toi de jouer'}</span>`;
+  go.onclick=startDaily;
+  $('ppath').innerHTML=parcHTML();bindPath($('ppath'));
+  const rs=$('revSub');if(rs)rs.textContent=due?`${due} question${due>1?'s':''} à revoir`:'Rien à revoir pour l\'instant : bravo !';
+  const ms=$('meStats');if(ms){const p=parcStats();ms.innerHTML=`<div class="mestat"><div><b>🔥 ${st.streak}</b><small>jour${st.streak>1?'s':''} de suite</small></div><div><b>${p.pc} %</b><small>du parcours</small></div><div><b>${globalMastery()} %</b><small>maîtrise</small></div></div>`+progressHTML();
+    const tg=ms.querySelector('#testgo');if(tg)tg.onclick=startTest;}
 };
 
-/* ---------- la carte du parcours ---------- */
-function openParcours(){
-  const nx=pathNext(),p=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ton parcours</b><small>${p.d} leçons sur ${p.t} · ${p.pc} %</small><div class="pbar"><i style="width:${p.pc}%"></i></div></div>`;
+/* ---------- le chemin (affiché sur l'accueil) ---------- */
+function parcHTML(){
+  const nx=pathNext(),p=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ton parcours</b><small>${p.d} leçons sur ${p.t} · ${p.pc} % · de la 5ᵉ à la Licence</small><div class="pbar"><i style="width:${p.pc}%"></i></div></div>`;
   let k=0;
   PARC.forEach((s,si)=>{
     const ns=s.units.flatMap(u=>u.n),dn=ns.filter(id=>!soon(id)&&nodeDone(id)).length;
@@ -129,16 +151,16 @@ function openParcours(){
     });
     html+='</div>';
   });
-  sheet(html+'</div>');
-  const W=$('sheetw');
+  return html+'</div>';
+}
+function bindPath(W){
   W.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     if(b.classList.contains('soon')){toast('🔒 Cette leçon arrive dans une prochaine mise à jour');return;}
-    if(b.classList.contains('lock')){toast('🔒 Termine d\'abord la leçon en cours (ou passe le contrôle de l\'unité)');return;}
-    W.classList.remove('open');startStep(parcList().find(x=>x.id===id));
+    if(b.classList.contains('lock')){toast('🔒 Termine d\'abord la leçon en cours, ou passe le contrôle de l\'unité');return;}
+    startStep(parcList().find(x=>x.id===id));
   });
-  W.querySelectorAll('.pck').forEach(b=>b.onclick=()=>{W.classList.remove('open');startUnitCheck(+b.dataset.si,+b.dataset.ui);});
-  setTimeout(()=>{const c=W.querySelector('.node.cur')||W.querySelector('.pck');if(c)c.scrollIntoView({block:'center',behavior:'smooth'});},380);
+  W.querySelectorAll('.pck').forEach(b=>b.onclick=()=>startUnitCheck(+b.dataset.si,+b.dataset.ui));
 }
 
 /* ---------- « Je t'explique autrement » pour les nouvelles notions ---------- */
