@@ -26,6 +26,14 @@ const KEY=P?profKey(P.current):'mathnb-v1',GOAL=50;
 /* ---------- État ---------- */
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 st=Object.assign({xp:0,streak:0,last:'',todayDate:'',todayXp:0,nodes:{},cards:{},boss:{},chest:{},speed:{},srs:[],seen:{},tu:{},daily:''},st);
+/* Remise à zéro demandée (3 déc. 2026) : on repart du début du collège.
+   On garde XP, niveau et série ; l'ancien état est sauvegardé à part. */
+if(!st.reset1&&(st.xp||Object.keys(st.nodes||{}).length)){
+  try{localStorage.setItem(KEY+'-avant-remise-a-zero',JSON.stringify(st));}catch(e){}
+  const keep={};['xp','streak','last','todayDate','todayXp','bankN','daily'].forEach(k=>{if(st[k]!=null)keep[k]=st[k];});
+  st=Object.assign({xp:0,streak:0,last:'',todayDate:'',todayXp:0,nodes:{},cards:{},boss:{},chest:{},speed:{},srs:[],seen:{},tu:{},daily:''},keep,{reset1:1});
+  try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+}else if(!st.reset1)st.reset1=1;
 if(st.err&&st.err.length){st.err.forEach(e=>st.srs.push({it:{...e,type:'qcm'},box:0,due:today()}));delete st.err;}
 function save(){try{const s=JSON.stringify(st);localStorage.setItem(KEY,s);if(window.autoBackup)autoBackup(KEY,s);}catch(e){}}
 function today(){const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5);}
