@@ -1,21 +1,25 @@
 /* =====================================================================
-   PARCOURS façon Duolingo : sections → unités → leçons de 5 minutes,
-   des bases du collège jusqu'à la Terminale (puis la Licence).
-   La progression s'appuie sur st.nodes (les notions déjà faites restent faites).
+   PARCOURS façon Duolingo / Khan Academy :
+   sections → unités → leçons, du début du collège jusqu'à la Terminale.
+   - progression propre au parcours (st.pp), indépendante des îles
+   - test de placement au départ
+   - une leçon ne s'ouvre que si la précédente est MAÎTRISÉE (4/5 sans aide)
+   - chaque séance mélange la notion du jour et des rappels des notions passées
    Une notion préfixée par « ~ » est annoncée mais pas encore écrite.
    ===================================================================== */
-Object.assign(TILE,{rel:{tex:'-3+8',alt:'−3+8'},fra:{tex:'\\tfrac{1}{4}+\\tfrac{1}{3}',alt:'¼+⅓'},prp:{tex:'\\tfrac{a}{b}=\\tfrac{c}{x}',alt:'a/b = c/x'},lit:{tex:'k(a+b)',alt:'k(a+b)'},tha:{tex:'\\cos\\alpha',alt:'cos α'}});
+Object.assign(TILE,{nbr:{tex:'3{,}9>3{,}15',alt:'3,9 > 3,15'},rel:{tex:'-3+8',alt:'−3+8'},fra:{tex:'\\tfrac{1}{4}+\\tfrac{1}{3}',alt:'¼+⅓'},prp:{tex:'\\tfrac{a}{b}=\\tfrac{c}{x}',alt:'a/b = c/x'},lit:{tex:'k(a+b)',alt:'k(a+b)'},tha:{tex:'\\cos\\alpha',alt:'cos α'}});
 
 const PARC=[
  {t:'Les fondations',sub:'Niveau collège',ic:'🌱',c:['#4ade80','#16a34a','#14532d'],units:[
+  {t:'Nombres et calculs',n:['nb1','nb2','nb3']},
   {t:'Nombres relatifs',n:['rel1','rel2','rel3']},
   {t:'Fractions',n:['fra1','fra2','fra3']},
   {t:'Proportions et pourcentages',n:['prp1','prp2','prp3','pct1']},
-  {t:'Puissances',n:['pui1','pui2','pui3']},
+  {t:'Puissances et racines',n:['pui1','pui2','pui3','rac1']},
   {t:'Calcul littéral',n:['lit1','lit2','lit3']},
   {t:'Équations',n:['alg1','alg2','alg3']},
-  {t:'Géométrie',n:['geo1','tha1','tha2','geo2','tha3','geo3']},
-  {t:'Racines et statistiques',n:['rac1','sta1','sta2']},
+  {t:'Géométrie',n:['geo2','geo3','geo1','tha1','tha2','tha3']},
+  {t:'Statistiques',n:['sta1','sta2']},
  ]},
  {t:'Seconde',sub:'Les outils du lycée',ic:'🏝️',c:['#38bdf8','#0284c7','#0c4a6e'],units:[
   {t:'Les ensembles de nombres',n:['ens1','ens2','ens3']},
@@ -49,53 +53,114 @@ const PARC=[
 ];
 const soon=id=>id[0]==='~'||!NOT(id);
 const realN=u=>u.n.filter(id=>!soon(id));
-const uidOf=(si,ui)=>'s'+si+'u'+ui;
-function ckDone(si,ui){st.uck=st.uck||{};return !!st.uck[uidOf(si,ui)];}
-/* toutes les étapes du parcours, dans l'ordre */
-function parcList(){const L=[];PARC.forEach((s,si)=>s.units.forEach((u,ui)=>{u.n.forEach(id=>L.push({k:soon(id)?'soon':'n',id,si,ui}));if(realN(u).length)L.push({k:'ck',si,ui});}));return L;}
-/* prochaine leçon : d'abord les notions jamais faites, puis les contrôles d'unité */
-function pathNext(skip){const L=parcList();
-  const n=L.find(x=>x.k==='n'&&x.id!==skip&&!nodeDone(x.id));if(n)return n;
-  return L.find(x=>x.k==='ck'&&!ckDone(x.si,x.ui))||null;}
-function stepLabel(x){if(!x)return '';if(x.k==='ck')return '👑 Contrôle · '+PARC[x.si].units[x.ui].t;const o=NOT(x.id);return o.c.icon+' '+o.n.title;}
-function parcStats(){let d=0,t=0;PARC.forEach(s=>s.units.forEach(u=>u.n.forEach(id=>{t++;if(!soon(id)&&nodeDone(id))d++;})));return {d,t,pc:Math.round(d/t*100)};}
-function startStep(x){
-  if(!x)return;
-  if(x.k==='ck')return startUnitCheck(x.si,x.ui);
-  const o=NOT(x.id);startNotion(o.c,o.c.notions.indexOf(o.n));if(S)S.parc=x.id;
+const LV=['Nouvelle','Découverte','En cours','Maîtrisée'];
+function PP(){st.pp=st.pp||{};st.pp.m=st.pp.m||{};st.pp.last=st.pp.last||{};return st.pp;}
+const lvl=id=>PP().m[id]||0;
+const mastered=id=>lvl(id)>=3;
+const pStarted=()=>PP().pl||Object.keys(PP().m).length>0;
+function pathOrder(){return PARC.flatMap((s,si)=>s.units.flatMap((u,ui)=>realN(u).map(id=>({id,si,ui}))));}
+function pathNext(){const o=pathOrder().find(x=>!mastered(x.id));return o?{...o,lvl:lvl(o.id)}:null;}
+function stepLabel(x){return x?(x.lvl?'🎯 ':'📘 ')+NOT(x.id).n.title:'';}
+function parcStats(){let d=0,t=0;PARC.forEach(s=>s.units.forEach(u=>u.n.forEach(id=>{t++;if(!soon(id)&&mastered(id))d++;})));return {d,t,pc:Math.round(d/t*100)};}
+const lvBar=v=>`<span class="plv">${[1,2,3].map(k=>`<i class="${k<=v?'on':''}"></i>`).join('')}</span>`;
+
+/* ---------- rappels mélangés : notions déjà vues, les moins récemment travaillées d'abord ---------- */
+function mixPool(id,n){const ord=pathOrder().map(x=>x.id),i=ord.indexOf(id);
+  const prev=ord.slice(0,i<0?ord.length:i).filter(x=>lvl(x)>=2),L=PP().last;
+  return shuffle(prev).sort((a,b)=>(L[a]||'').localeCompare(L[b]||'')).slice(0,n);}
+const mixItem=id=>({kind:'item',nid:id,mix:1,label:'🔀 Rappel · '+NOT(id).n.title,gen:{fmts:['qcm','input','tf']}});
+/* on compte les réponses justes du premier coup, sans indice, sur la notion visée */
+function track(target){S.track={id:target,n:0,ok:0};
+  S.onItem=(s,ok)=>{if(s.nid)PP().last[s.nid]=dayStr(new Date());if(s.nid!==target||s.mix||s.cnt)return;s.cnt=1;S.track.n++;if(ok&&!(s.it&&s.it.penalty))S.track.ok++;};}
+
+function startStep(x){if(!x)return;x.lvl?startMastery(x.id):startPathLesson(x.id);}
+/* 1re fois : la leçon complète (accroche, règle, exemple guidé, exercices) + 2 rappels */
+function startPathLesson(id){
+  const o=NOT(id);startNotion(o.c,o.c.notions.indexOf(o.n));if(!S)return;
+  S.parc=id;S.ptype='lesson';track(id);
+  const mx=mixPool(id,2).map(mixItem);
+  mx.forEach((m,j)=>{const idx=S.queue.map((x,i)=>x.kind==='item'&&x.nid===id?i:-1).filter(i=>i>=0);if(idx.length)S.queue.splice(idx[Math.min(idx.length-1,2+j*2)],0,m);});
+  S.nq=S.queue.filter(x=>x.kind==='item').length;
+}
+/* ensuite : séance « objectif maîtrise » = 5 questions sur la notion + 3 rappels mélangés */
+function startMastery(id){
+  const o=NOT(id),mx=mixPool(id,3).map(mixItem);
+  const T=k=>({kind:'item',nid:id,label:'🎯 Objectif maîtrise',gen:{fmts:k<2?['qcm','input']:['input','qcm','tf'],boost:k>=3?1:0}});
+  const q=[T(0),T(1)];if(mx[0])q.push(mx[0]);q.push(T(2));if(mx[1])q.push(mx[1]);q.push(T(3));if(mx[2])q.push(mx[2]);q.push(T(4));
+  openSession({mode:'practice',title:o.n.title,icon:o.c.icon,color:o.c.c[1],chap:o.c.key,queue:q,
+    onEnd:()=>endScreen({bonus:15,perfect:true})});
+  S.parc=id;S.ptype='mastery';track(id);
+}
+function remedyHTML(id){
+  const o=NOT(id),e=o.n.ex?(typeof o.n.ex==='function'?o.n.ex():o.n.ex):null,tips=topMis(id).slice(0,2);
+  return `<div class="prof"><div class="prof-h">🧑‍🏫 Je t'explique autrement</div>${ALT[id]||o.n.rule}</div>`+
+   (e?`<div class="prof"><div class="prof-h">👣 Un exemple corrigé</div><p><b>${e.title}</b></p>${e.lines.map(l=>`<div class="exs on">${l}</div>`).join('')}</div>`:'')+
+   (tips.length?`<div class="prof"><div class="prof-h">⚠️ Ton erreur la plus fréquente</div>${tips.map(t=>`<p>${t.msg||t}</p>`).join('')}</div>`:'');
 }
 
-/* ---------- contrôle d'unité (sert aussi à « sauter » une unité déjà maîtrisée) ---------- */
-function startUnitCheck(si,ui){
-  const s=PARC[si],u=s.units[ui],ids=shuffle(realN(u));if(!ids.length)return;
-  const q=[];for(let k=0;k<8;k++){const id=ids[k%ids.length];q.push({kind:'item',label:'👑 Contrôle',nid:id,gen:{fmts:['qcm','input','tf']}});}
-  openSession({mode:'boss',title:u.t+' · Contrôle',icon:s.ic,color:s.c[1],chap:NOT(ids[0]).c.key,queue:q,lives:3,
-    onEnd:()=>{
-      if(S.lives<=0){endScreen({title:'Pas encore cette fois !',emoji:'💪',noStars:true,noCount:true,confetti:false,
-        extra:'<p>Fais les leçons de l\'unité une par une : le contrôle sera plus facile ensuite.</p>',btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});return;}
-      const skipped=realN(u).filter(id=>!nodeDone(id));
-      endScreen({title:'Unité validée !',emoji:'👑',bonus:40,
-        after:()=>{st.uck=st.uck||{};st.uck[uidOf(si,ui)]=1;skipped.forEach(id=>{st.nodes[id]=Math.max(st.nodes[id]||0,1);if(st.m[id]==null)st.m[id]=.6;});},
-        extra:skipped.length?`<div class="unlock lvup">⏩ ${skipped.length} leçon${skipped.length>1?'s':''} validée${skipped.length>1?'s':''} d'un coup : tu les maîtrisais déjà !</div>`:`<div class="unlock lvup">👑 Unité « ${u.t} » terminée</div>`,
-        btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});}});
-}
-
-/* ---------- fins de séance : on revient à l'accueil (onglet Apprendre) ---------- */
+/* ---------- fins de séance ---------- */
 const _endScreenP=endScreen;
 endScreen=function(o){
-  if(S&&S.parc&&S.mode==='notion'){
-    const nx=pathNext(S.parc);st.pday=dayStr(new Date());
-    o=Object.assign({},o,{extra:`<div class="unlock">✅ <b>Séance du jour terminée !</b>${nx?`<br>Prochaine leçon : <b>${stepLabel(nx)}</b>`:''}</div>`,
+  let bind=null;
+  if(S&&S.parc&&S.track&&(S.ptype==='lesson'||S.ptype==='mastery')){
+    const id=S.parc,t=S.track,r=t.n?t.ok/t.n:0,before=lvl(id);
+    let nl=S.ptype==='lesson'?Math.max(before,(r>=1&&t.n>=4)?3:r>=.6?2:1):(r>=.8?3:r>=.6?Math.max(before,2):1);
+    if(before>=3)nl=3;
+    const up=nl>=3&&before<3,a0=o.after;
+    const nx0=pathOrder().find(x=>x.id!==id&&!mastered(x.id));
+    o=Object.assign({},o,{after:s=>{if(a0)a0(s);PP().m[id]=nl;PP().pl=1;st.pday=dayStr(new Date());if(up)srsAdd(genFor(id,['qcm']),today()+1);},
       btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});
+    const score=`<p class="muted">Notion « ${NOT(id).n.title} » : <b>${t.ok}/${t.n}</b> du premier coup, sans indice.</p>`;
+    if(nl>=3){
+      o.title=up?'Notion maîtrisée !':o.title;o.emoji=up?'🏅':o.emoji;
+      o.extra=score+`<div class="unlock lvup">${lvBar(3)} <b>Maîtrisée</b>${up&&nx0?`<br>🔓 Leçon suivante débloquée : <b>${NOT(nx0.id).n.title}</b>`:''}</div>`;
+    }else{
+      o.title=nl===2?'Presque acquis !':'Pas encore acquis';o.emoji=nl===2?'💪':'🧑‍🏫';o.confetti=false;o.noStars=true;
+      o.extra=score+`<div class="unlock">${lvBar(nl)} <b>${LV[nl]}</b><br>Pour passer à la suite, il faut <b>4 bonnes réponses sur 5</b>, sans indice. On n'avance que sur du solide !</div>`+
+        remedyHTML(id)+`<button class="prow" id="pRetry">🎯 Réessayer maintenant</button><button class="prow" id="pLesson">📘 Revoir la leçon complète</button><p class="muted">Ou reviens demain : la nuit aide à fixer ce qu'on vient d'apprendre.</p>`;
+      bind=()=>{const a=$('pRetry'),b=$('pLesson');if(a)a.onclick=()=>{closeSession();startMastery(id);};if(b)b.onclick=()=>{closeSession();startPathLesson(id);};};
+    }
   }else if(S&&S.daily&&S.mode==='review'){
     const nx=pathNext();
     if(nx)o=Object.assign({},o,{btn:'▶ Continuer : '+stepLabel(nx),btnFn:()=>{closeSession();startStep(nx);}});
   }
-  return _endScreenP(o);
+  const r=_endScreenP(o);
+  try{math($B());}catch(e){}
+  if(bind)bind();
+  return r;
 };
 
-/* ---------- la séance du jour : les révisions dues, puis la prochaine leçon ---------- */
+/* ---------- test de placement (section collège : 2 questions par unité) ---------- */
+function startPlacement(){
+  const q=[];PARC[0].units.forEach((u,ui)=>{const a=shuffle(realN(u));if(!a.length)return;[a[0],a[1%a.length]].forEach(id=>q.push({kind:'item',nid:id,unit:ui,label:'🎯 Placement · '+u.t,gen:{fmts:['qcm','input']}}));});
+  openSession({mode:'test',title:'🎯 Test de placement',icon:'🎯',color:'#16a34a',queue:q,onEnd:()=>{
+    const res=PARC[0].units.map((u,ui)=>({u,ui,p:S.pl[ui]||{n:0,ok:0}}));
+    const ok=res.filter(x=>x.p.n&&x.p.ok===x.p.n);
+    endScreen({title:'Test de placement terminé',emoji:'🎯',noStars:true,bonus:20,
+      after:()=>{PP().pl=1;ok.forEach(x=>realN(x.u).forEach(id=>{PP().m[id]=3;}));},
+      extra:`<div class="prof"><div class="prof-h">Ton bilan</div>${res.map(x=>`<p>${x.p.n&&x.p.ok===x.p.n?'✅':'📘'} ${x.u.t} <small>(${x.p.ok}/${x.p.n})</small></p>`).join('')}</div><p class="muted">Les unités réussies sans faute sont validées. Tu commences à la première unité à travailler.</p>`,
+      btn:'🏠 Voir mon parcours',btnFn:()=>{closeSession();showTab('learn');}});}});
+  S.pl={};S.onItem=(s,ok)=>{if(s.unit==null||s.cnt)return;s.cnt=1;const p=S.pl[s.unit]=S.pl[s.unit]||{n:0,ok:0};p.n++;if(ok&&!(s.it&&s.it.penalty))p.ok++;};
+}
+
+/* ---------- « Je connais : tester » : contrôle d'unité pour la valider d'un coup ---------- */
+function startUnitCheck(si,ui){
+  const s=PARC[si],u=s.units[ui],ids=shuffle(realN(u));if(!ids.length)return;
+  const q=[];for(let k=0;k<8;k++){const id=ids[k%ids.length];q.push({kind:'item',label:'👑 Contrôle · '+u.t,nid:id,gen:{fmts:['qcm','input','tf'],boost:1}});}
+  openSession({mode:'boss',title:u.t+' · Contrôle',icon:s.ic,color:s.c[1],chap:NOT(ids[0]).c.key,queue:q,lives:2,
+    onEnd:()=>{
+      if(S.lives<=0){endScreen({title:'Pas encore cette fois !',emoji:'💪',noStars:true,noCount:true,confetti:false,
+        extra:'<p>Pour valider une unité d\'un coup, il faut au plus 1 erreur sur 8. Fais plutôt les leçons une par une : tu avanceras sur du solide.</p>',btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});return;}
+      const sk=realN(u).filter(id=>!mastered(id));
+      endScreen({title:'Unité validée !',emoji:'👑',bonus:40,
+        after:()=>{PP().pl=1;realN(u).forEach(id=>{PP().m[id]=3;});},
+        extra:sk.length?`<div class="unlock lvup">⏩ ${sk.length} leçon${sk.length>1?'s':''} validée${sk.length>1?'s':''} d'un coup : tu les maîtrisais déjà !</div>`:`<div class="unlock lvup">👑 Unité « ${u.t} » maîtrisée</div>`,
+        btn:'🏠 Retour à l\'accueil',btnFn:()=>{closeSession();showTab('learn');}});}});
+}
+
+/* ---------- la séance du jour : révisions dues, puis la leçon (ou l'objectif maîtrise) ---------- */
 function startDaily(){
+  if(!pStarted())return startPlacement();
   const due=srsDue().length,nx=pathNext();
   if(due){startReview();if(S)S.daily=true;}
   else if(nx)startStep(nx);
@@ -115,36 +180,42 @@ function openParcours(){showTab('learn');}
 const _homeP=home;
 home=function(){
   _homeP();
-  const nx=pathNext(),due=srsDue().length,done0=st.pday===dayStr(new Date()),go=$('go'),go2=$('go2');
-  go2.style.display='none';
-  const lab=nx?stepLabel(nx):'♾️ Entraînement libre';
-  const parts=[];if(due)parts.push(`🧠 ${Math.min(due,8)} révision${due>1?'s':''}`);if(nx)parts.push(nx.k==='ck'?'👑 contrôle':'📘 1 leçon');
-  go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour'}</span><span class="go-t">${lab} <span class="go-a">→</span></span><span class="go-s">≈ 5 min · ${parts.join(' + ')||'à toi de jouer'}</span>`;
-  go.onclick=startDaily;
+  const go=$('go'),go2=$('go2');
+  if(!pStarted()){
+    go.innerHTML=`<span class="go-k">🎯 Pour commencer</span><span class="go-t">Test de placement <span class="go-a">→</span></span><span class="go-s">≈ 5 min · pour démarrer au bon endroit du collège</span>`;
+    go.onclick=startPlacement;
+    go2.style.display='block';go2.innerHTML='Ou commencer tout au début du collège →';go2.onclick=()=>{PP().pl=1;save();home();};
+  }else{
+    const nx=pathNext(),due=srsDue().length,done0=st.pday===dayStr(new Date());
+    go2.style.display='none';
+    const parts=[];if(due)parts.push(`🧠 ${Math.min(due,8)} révision${due>1?'s':''}`);if(nx)parts.push(nx.lvl?'🎯 objectif maîtrise':'📘 nouvelle leçon');
+    go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour'}</span><span class="go-t">${nx?NOT(nx.id).n.title:'Entraînement libre'} <span class="go-a">→</span></span><span class="go-s">≈ 5 min · ${parts.join(' + ')||'à toi de jouer'}</span>`;
+    go.onclick=startDaily;
+  }
   $('ppath').innerHTML=parcHTML();bindPath($('ppath'));
-  const rs=$('revSub');if(rs)rs.textContent=due?`${due} question${due>1?'s':''} à revoir`:'Rien à revoir pour l\'instant : bravo !';
-  const ms=$('meStats');if(ms){const p=parcStats();ms.innerHTML=`<div class="mestat"><div><b>🔥 ${st.streak}</b><small>jour${st.streak>1?'s':''} de suite</small></div><div><b>${p.pc} %</b><small>du parcours</small></div><div><b>${globalMastery()} %</b><small>maîtrise</small></div></div>`+progressHTML();
+  const due=srsDue().length,rs=$('revSub');if(rs)rs.textContent=due?`${due} question${due>1?'s':''} à revoir`:'Rien à revoir pour l\'instant : bravo !';
+  const ms=$('meStats');if(ms){const p=parcStats();ms.innerHTML=`<div class="mestat"><div><b>🔥 ${st.streak}</b><small>jour${st.streak>1?'s':''} de suite</small></div><div><b>${p.d}</b><small>notions maîtrisées</small></div><div><b>${p.pc} %</b><small>du parcours</small></div></div>`+progressHTML();
     const tg=ms.querySelector('#testgo');if(tg)tg.onclick=startTest;}
 };
 
-/* ---------- le chemin (affiché sur l'accueil) ---------- */
+/* ---------- le chemin ---------- */
 function parcHTML(){
-  const nx=pathNext(),p=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ton parcours</b><small>${p.d} leçons sur ${p.t} · ${p.pc} % · de la 5ᵉ à la Licence</small><div class="pbar"><i style="width:${p.pc}%"></i></div></div>`;
+  const nx=pStarted()?pathNext():null,p=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ton parcours</b><small>${p.d} notions maîtrisées sur ${p.t} · ${p.pc} %</small><div class="pbar"><i style="width:${p.pc}%"></i></div></div>`;
   let k=0;
   PARC.forEach((s,si)=>{
-    const ns=s.units.flatMap(u=>u.n),dn=ns.filter(id=>!soon(id)&&nodeDone(id)).length;
+    const ns=s.units.flatMap(u=>u.n),dn=ns.filter(id=>!soon(id)&&mastered(id)).length;
     html+=`<div class="psec" style="--t1:${s.c[0]};--t2:${s.c[1]};--t3:${s.c[2]}"><div class="psh"><span class="psi">${s.ic}</span><div><small>Section ${si+1} · ${s.sub}</small><b>${s.t}</b></div><em>${dn}/${ns.length}</em></div>`;
     s.units.forEach((u,ui)=>{
-      const rn=realN(u),ud=rn.filter(nodeDone).length,ck=ckDone(si,ui);
-      html+=`<div class="pun"><div class="puh"><div><small>Unité ${ui+1}</small><b>${u.t}</b></div>`+
-        (rn.length?(ck?`<span class="pok">👑 validée</span>`:`<button class="pck" data-si="${si}" data-ui="${ui}">${ud<rn.length?'⏩ Je connais : tester':'👑 Contrôle'}</button>`):`<span class="psoon">bientôt</span>`)+`</div><div class="path">`;
+      const rn=realN(u),ud=rn.filter(mastered).length;
+      html+=`<div class="pun"><div class="puh"><div><small>Unité ${ui+1} · ${ud}/${u.n.length}</small><b>${u.t}</b></div>`+
+        (rn.length?(ud===rn.length?`<span class="pok">👑 maîtrisée</span>`:`<button class="pck" data-si="${si}" data-ui="${ui}">⏩ Je connais : tester</button>`):`<span class="psoon">bientôt</span>`)+`</div><div class="path">`;
       u.n.forEach(id=>{
         const f=[.5,.78,.95,.78,.5,.22,.05,.22][k++%8];
         let cls='node',ic='',lab='';
         if(soon(id)){cls+=' soon';ic='🔒';lab=`${id.replace(/^~/,'')}<small class="mgt">bientôt</small>`;}
-        else{const o=NOT(id),d=nodeDone(id),cur=nx&&nx.k==='n'&&nx.id===id;cls+=d?' done':cur?' cur':' lock';
-          ic=d?'★'.repeat(st.nodes[id]):cur?'▶':'🔒';const mm=mastery(id);
-          lab=o.n.title+(mm!=null&&d?`<span class="mg"><i style="width:${Math.round(mm*100)}%;background:${mm<.35?'#e11d48':mm<.7?'#f59e0b':'#16a34a'}"></i></span>`:'');}
+        else{const v=lvl(id),cur=nx&&nx.id===id;cls+=v>=3?' done':cur?' cur':' lock';
+          ic=v>=3?'★':cur?(v?'🎯':'▶'):'🔒';
+          lab=NOT(id).n.title+(v||cur?`<small class="mgt">${lvBar(v)} ${LV[v]}</small>`:'');}
         html+=`<div class="nrow${f>.5?' rev':''}" style="${f>.5?`padding-right:calc((100% - 68px)*${(1-f).toFixed(2)})`:`padding-left:calc((100% - 68px)*${f})`}"><button class="${cls}" data-id="${id}"><span>${ic}</span></button><span class="nlab">${lab}</span></div>`;
       });
       html+='</div></div>';
@@ -157,14 +228,18 @@ function bindPath(W){
   W.querySelectorAll('.node').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id;
     if(b.classList.contains('soon')){toast('🔒 Cette leçon arrive dans une prochaine mise à jour');return;}
-    if(b.classList.contains('lock')){toast('🔒 Termine d\'abord la leçon en cours, ou passe le contrôle de l\'unité');return;}
-    startStep(parcList().find(x=>x.id===id));
+    if(!pStarted()){toast('🎯 Commence par le test de placement (ou « tout au début »)');return;}
+    if(b.classList.contains('lock')){toast('🔒 Maîtrise d\'abord la leçon en cours (4 bonnes réponses sur 5)');return;}
+    if(mastered(id))startMastery(id);else startStep(pathNext());
   });
   W.querySelectorAll('.pck').forEach(b=>b.onclick=()=>startUnitCheck(+b.dataset.si,+b.dataset.ui));
 }
 
 /* ---------- « Je t'explique autrement » pour les nouvelles notions ---------- */
 Object.assign(ALT,{
+ nb1:r`<p>Pense à l'argent : $3{,}9$ €, c'est 3 € et 90 centimes ; $3{,}15$ €, c'est 3 € et 15 centimes. 90 centimes, c'est plus que 15 !</p><p>Astuce : écris les deux nombres avec autant de chiffres après la virgule ($3{,}90$ et $3{,}15$), puis compare comme des nombres entiers.</p>`,
+ nb2:r`<p>Diviser 137 par 30, c'est faire des paquets de 30 : on en fait 4 (soit 120), et il reste 17.</p><p>Le reste est ce qui « dépasse » : il est toujours plus petit que la taille d'un paquet.</p>`,
+ nb3:r`<p>Un diviseur, c'est une façon de ranger en rangées égales : 24 chocolats se rangent en 2×12, 3×8, 4×6… 23 chocolats, seulement en 1×23 : 23 est <b>premier</b>.</p>`,
  rel1:r`<p>Imagine un ascenseur : les étages positifs au-dessus du sol, les négatifs dans les sous-sols.</p><p>Tu es au sous-sol $-3$ et tu montes de $8$ étages : tu arrives au $5$ᵉ. Donc $-3+8=5$.</p><p>Ajouter un négatif, c'est descendre : $2+(-6)=-4$.</p>`,
  rel2:r`<p>Le signe « − » veut dire « l'inverse de ». L'inverse de l'inverse, c'est revenir au départ : voilà pourquoi $-\times-=+$.</p><p>Astuce : compte les signes moins. Pair → résultat positif, impair → négatif.</p>`,
  rel3:r`<p>Retiens la phrase : « <b>P</b>arenthèses, <b>P</b>uissances, puis <b>×÷</b>, puis <b>+−</b> ».</p><p>La multiplication « colle » plus fort que l'addition : dans $2+3\times4$, le $3$ et le $4$ sont collés ensemble.</p>`,

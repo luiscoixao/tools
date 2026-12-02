@@ -17,6 +17,41 @@ function polyC(a2,a1,a0,v){v=v||'x';const t=[];
   return t.map((x,i)=>i===0?(x[0]==='-'?'-':'')+x[1]:x[0]+x[1]).join('');}
 const nz=(a,b)=>{let v;do{v=ri(a,b);}while(v===0);return v;};
 
+/* --------------------------- NOMBRES ET CALCULS --------------------------- */
+const decS=x=>String(+x.toFixed(6)).replace('.',',');
+chapter({key:'nbr',label:'Nombres',icon:'🔢',group:G0,c:['#fbbf24','#d97706','#78350f'],notions:[
+{id:'nb1',title:'Les nombres décimaux',
+ hook:`<p>Qui est le plus grand : <b>3,9</b> ou <b>3,15</b> ?</p><p>Beaucoup répondent 3,15 « parce que 15 est plus grand que 9 »… Et toi ? 🤔</p>`,
+ rule:r`<p>Dans un nombre décimal, chaque chiffre a une <b>valeur</b> selon sa place :</p><div class="legend"><div>$47{,}385$ : $4$ dizaines, $7$ unités, $3$ dixièmes, $8$ centièmes, $5$ millièmes</div><div><b>Comparer</b> : on compare la partie entière, puis les dixièmes, puis les centièmes… $3{,}9=3{,}90>3{,}15$</div><div>$\times10$, $\times100$ : la virgule se décale vers la <b>droite</b> ; $\div10$, $\div100$ : vers la <b>gauche</b></div></div>`,
+ ex:()=>{const a=ri(1,9),b=ri(1,9),c=ri(10,99);return {title:r`Comparer $${a},${b}$ et $${a},${c}$`,lines:[r`Même partie entière : $${a}$`,r`On écrit avec autant de chiffres : $${a},${b}0$ et $${a},${c}$`,r`On compare $${b}0$ et $${c}$ : ${b*10>c?`$${a},${b}$ est le plus grand`:b*10<c?`$${a},${c}$ est le plus grand`:'ils sont égaux'} ✅`]};},
+ drill:[
+  function cmp(){const e=ri(0,9),d=ri(1,9);let c;do{c=ri(10,99);}while(c%10===0||Math.floor(c/10)===d);const A=`${e},${d}`,B=`${e},${c}`,big=d*10>c?A:B,sm=big===A?B:A;return QQ(r`Le plus grand : $${A}$ ou $${B}$ ?`,big,[sm],r`$${e},${d}=${e},${d}0$ : on compare $${d}0$ et $${c}$ centièmes.`,['Écris les deux nombres avec le même nombre de chiffres après la virgule.',`${A} = ${e},${d}0`]);},
+  function mul(){const x=ri(11,999)/100,k=pick([10,100,1000]);return QQ(r`$${decS(x)}\times${nb(k)}$ ?`,decS(x*k),[decS(x*k/10),decS(x*k*10),decS(x+k)],r`$\times${nb(k)}$ : la virgule avance de ${String(k).length-1} rang${k>10?'s':''} vers la droite.`,['Multiplier par 10, 100, 1000 : la virgule va vers la droite.']);},
+  function div(){const x=ri(12,9999)/10,k=pick([10,100,1000]);return QQ(r`$${decS(x)}\div${nb(k)}$ ?`,decS(x/k),[decS(x/k*10),decS(x/k/10),decS(x*k)],r`$\div${nb(k)}$ : la virgule recule de ${String(k).length-1} rang${k>10?'s':''} vers la gauche.`,['Diviser par 10, 100, 1000 : la virgule va vers la gauche.']);},
+  function place(){const d=[ri(1,9),ri(0,9),ri(1,9),ri(0,9),ri(1,9)],x=`${d[0]}${d[1]},${d[2]}${d[3]}${d[4]}`,R=[['dizaines',0],['unités',1],['dixièmes',2],['centièmes',3],['millièmes',4]];const [nm,k]=pick(R.slice(1));const opts=[...new Set(d.map(String))].filter(v=>v!==String(d[k]));return QQ(r`Dans $${x}$, quel est le chiffre des <b>${nm}</b> ?`,String(d[k]),opts.slice(0,3),r`$${x}$ : ${R.map(([n,i])=>d[i]+' '+n).join(', ')}.`,['Les dixièmes sont juste après la virgule.']);},
+ ]},
+{id:'nb2',title:'La division euclidienne',
+ hook:`<p><b>137 élèves</b> partent en sortie. Chaque car a <b>30 places</b>.</p><p>Combien de cars faut-il réserver ? 🚌</p>`,
+ rule:r`<p>Diviser $a$ par $b$, c'est trouver combien de fois $b$ « rentre » dans $a$ :</p><div class="legend"><div>$a=b\times q+r$ avec $0\le r<b$</div><div>$q$ est le <b>quotient</b>, $r$ le <b>reste</b></div><div>$137=30\times4+17$ : 4 cars pleins, et il reste 17 élèves → il faut <b>5 cars</b></div></div>`,
+ ex:()=>{const b=ri(3,9),q=ri(6,15),r0=ri(1,b-1),a=b*q+r0;return {title:r`Diviser $${a}$ par $${b}$`,lines:[r`Dans la table de $${b}$ : $${b}\times${q}=${b*q}$ et $${b}\times${q+1}=${b*(q+1)}$`,r`$${b*q}\le${a}<${b*(q+1)}$, donc le quotient est $${q}$`,r`Reste : $${a}-${b*q}=${r0}$. Donc $${a}=${b}\times${q}+${r0}$ ✅`]};},
+ drill:[
+  function quo(){const b=ri(3,12),q=ri(4,15),r0=ri(0,b-1),a=b*q+r0;return QQ(r`Quotient de la division de $${a}$ par $${b}$ ?`,String(q),[String(q+1),String(r0||q-1),String(q-1)],r`$${a}=${b}\times${q}+${r0}$.`,[`Cherche le plus grand multiple de ${b} qui ne dépasse pas ${a}.`]);},
+  function rest(){const b=ri(3,12),q=ri(4,15),r0=ri(1,b-1),a=b*q+r0;return QQ(r`Reste de la division de $${a}$ par $${b}$ ?`,String(r0),[String(q),String(b-r0),String(r0+1)],r`$${b}\times${q}=${b*q}$, et $${a}-${b*q}=${r0}$.`,['Le reste est toujours plus petit que le diviseur.']);},
+  function bus(){const c=pick([25,30,40,50]),n=c*ri(2,6)+ri(1,c-1);return QQ(r`$${n}$ personnes, des minibus de $${c}$ places. Combien de minibus ?`,String(Math.ceil(n/c)),[String(Math.floor(n/c)),String(Math.ceil(n/c)+1),String(n%c)],r`$${n}=${c}\times${Math.floor(n/c)}+${n%c}$ : il reste $${n%c}$ personnes, il faut un minibus de plus.`,['Que fait-on des personnes qui restent ?']);},
+  function dec(){const [a,b]=pick([[7,4],[9,4],[3,8],[5,8],[13,4],[7,5],[11,8],[9,2]]);return QQ(r`$${a}\div${b}$ en nombre décimal ?`,decS(a/b),[decS(Math.floor(a/b)+(a%b)/10),String(Math.floor(a/b)),decS(b/a)],r`On continue la division après la virgule : $${a}\div${b}=${decS(a/b)}$.`,['On peut continuer la division en ajoutant des zéros après la virgule.']);},
+ ]},
+{id:'nb3',title:'Multiples, diviseurs, nombres premiers',
+ hook:`<p>Peux-tu ranger <b>24 chocolats</b> en rangées égales de plusieurs façons ? Et <b>23 chocolats</b> ? 🍫</p>`,
+ rule:r`<div class="legend"><div>$24=4\times6$ : $24$ est un <b>multiple</b> de $4$, et $4$ est un <b>diviseur</b> de $24$</div><div>Divisible par $2$ : dernier chiffre pair · par $5$ : finit par $0$ ou $5$ · par $3$ (ou $9$) : la somme des chiffres est dans la table de $3$ (ou $9$)</div><div>Un nombre <b>premier</b> a exactement deux diviseurs : $1$ et lui-même. $2,3,5,7,11,13,17,19,23\dots$</div><div>Tout nombre se décompose en facteurs premiers : $60=2^2\times3\times5$</div></div>`,
+ ex:()=>{const n=pick([84,90,126,150,72]);const f=[];let m=n;for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p;}return {title:r`Décomposer $${n}$ en facteurs premiers`,lines:[r`On divise par $2$, puis $3$, puis $5$… tant que c'est possible`,r`$${n}=${f.join('\\times')}$`,r`Avec des puissances : $${[...new Set(f)].map(p=>{const k=f.filter(x=>x===p).length;return k>1?p+'^'+k:p;}).join('\\times')}$ ✅`]};},
+ drill:[
+  function by3(){const n=ri(100,999),ok=n%3===0;return QQ(r`$${n}$ est-il divisible par $3$ ?`,ok?'<b>Oui</b>':'<b>Non</b>',[ok?'<b>Non</b>':'<b>Oui</b>'],r`Somme des chiffres : $${String(n).split('').join('+')}=${String(n).split('').reduce((a,c)=>a+ +c,0)}$, ${ok?'':'pas '}dans la table de 3.`,['Additionne les chiffres.']);},
+  function prime(){const P=[11,13,17,19,23,29,31,37,41,43,47],C=[21,27,33,39,49,51,57,63,77,91];const p=pick(P),cs=shuffle(C).slice(0,3);return QQ(r`Lequel est un nombre <b>premier</b> ?`,String(p),cs.map(String),r`$${p}$ n'a que deux diviseurs : $1$ et $${p}$. ${cs.map(c=>{for(let d=3;d<c;d++)if(c%d===0)return `$${c}=${d}\\times${c/d}$`;}).join(', ')}.`,['Un nombre premier n\'est dans aucune table, sauf la sienne et celle de 1.','Teste 3, 7…']);},
+  function divs(){const n=pick([12,18,20,28,30,36]);const D=[];for(let d=1;d<=n;d++)if(n%d===0)D.push(d);return QQ(r`Combien $${n}$ a-t-il de diviseurs ?`,String(D.length),[String(D.length-2),String(D.length+1),String(D.length-1)],r`Diviseurs de $${n}$ : $${D.join(' ; ')}$.`,['Cherche-les par paires : 1 et '+n+', 2 et '+n/2+'…']);},
+  function dec(){const [n,g,b1,b2]=pick([[60,'2^2\\times3\\times5','2\\times3\\times10','4\\times15'],[72,'2^3\\times3^2','8\\times9','2^2\\times3\\times6'],[90,'2\\times3^2\\times5','9\\times10','2\\times5\\times9'],[84,'2^2\\times3\\times7','4\\times21','2\\times6\\times7']]);return QQ(r`Décomposition de $${n}$ en facteurs <b>premiers</b> ?`,g,[b1,b2],r`$${n}=${g}$ : tous les facteurs sont des nombres premiers.`,['Les facteurs doivent tous être des nombres premiers (2, 3, 5, 7…).']);},
+ ]},
+]});
+
 /* --------------------------- NOMBRES RELATIFS --------------------------- */
 chapter({key:'rel',label:'Relatifs',icon:'➕',group:G0,c:['#38bdf8','#0284c7','#0c4a6e'],notions:[
 {id:'rel1',title:'Additionner des relatifs',
