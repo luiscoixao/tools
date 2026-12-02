@@ -159,9 +159,17 @@ function startUnitCheck(si,ui){
 }
 
 /* ---------- la séance du jour : révisions dues, puis la leçon (ou l'objectif maîtrise) ---------- */
+/* révisions du parcours : uniquement les notions déjà vues dans le parcours (jamais au-delà) */
+const pathDue=()=>srsDue().filter(e=>e.it&&e.it.nid&&!soon(e.it.nid)&&lvl(e.it.nid)>=1);
+function startPathReview(){
+  const due=shuffle(pathDue()).slice(0,6);if(!due.length)return false;
+  openSession({mode:'review',title:'🧠 Révisions',color:'#e11d48',queue:due.map(e=>({kind:'item',srs:e,nid:e.it.nid,label:'🧠 Rappel · '+NOT(e.it.nid).n.title,it:vary({...e.it})})),
+    onEnd:()=>endScreen({title:'Révisions terminées',emoji:'🧠',bonus:10})});
+  S.daily=true;return true;
+}
 function startDaily(){
-  const due=srsDue().length,nx=pathNext();
-  if(due){startReview();if(S)S.daily=true;}
+  const nx=pathNext();
+  if(startPathReview())return;
   else if(nx)startStep(nx);
   else startPractice(pick(CH));
 }
@@ -185,9 +193,9 @@ home=function(){
     go.onclick=startPlacement;
     go2.style.display='block';go2.innerHTML='Ou commencer tout au début du collège →';go2.onclick=()=>{PP().pl=1;save();home();};
   }else{
-    const nx=pathNext(),due=srsDue().length,done0=st.pday===dayStr(new Date());
+    const nx=pathNext(),due=pathDue().length,done0=st.pday===dayStr(new Date());
     go2.style.display='none';
-    const parts=[];if(due)parts.push(`🧠 ${Math.min(due,8)} révision${due>1?'s':''}`);if(nx)parts.push(nx.lvl?'🎯 objectif maîtrise':'📘 nouvelle leçon');
+    const parts=[];if(due)parts.push(`🧠 ${Math.min(due,6)} rappel${due>1?'s':''}`);if(nx)parts.push(nx.lvl?'🎯 objectif maîtrise':'📘 nouvelle leçon');
     go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour'}</span><span class="go-t">${nx?NOT(nx.id).n.title:'Entraînement libre'} <span class="go-a">→</span></span><span class="go-s">≈ 5 min · ${parts.join(' + ')||'à toi de jouer'}</span>`;
     go.onclick=startDaily;
   }
