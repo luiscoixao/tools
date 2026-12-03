@@ -11,8 +11,6 @@ Object.assign(TILE,{nbr:{tex:'3{,}9>3{,}15',alt:'3,9 > 3,15'},rel:{tex:'-3+8',al
 
 const PARC=[
  {t:'6e',sub:'Collège · début de cycle',ic:'🌱',c:['#4ade80','#16a34a','#14532d'],units:[
-  {t:'Nombres entiers et décimaux',n:['nb1']},
-  {t:'Division euclidienne',n:['nb2']},
   {t:'Sens des fractions',n:['fr1','fr2']},
   {t:'Proportionnalité',n:['prp1','pct1']},
   {t:'Aires et périmètres',n:['geo2','~Périmètres']},
