@@ -245,6 +245,21 @@ function dailyPlan(){
 }
 function planText(p){const t=id=>NOT(id).n.title;const a=[];
   if(p.fresh.length)a.push('🆕 '+p.fresh.map(t).join(', '));if(p.work.length)a.push('📈 '+p.work.map(t).join(', '));if(p.rev.length)a.push('🔁 rappels');return a;}
+
+/* exercices rédigés déjà proposés aujourd'hui (pour ne pas reproposer les mêmes si on refait une séance) */
+function shownToday(){const d=dayStr(new Date());const p=PP();if(!p.shown||p.shown.d!==d)p.shown={d,ids:{}};return p.shown;}
+/* choisit le prochain exercice d'une séquence : à partir de la position atteinte, en sautant ceux déjà vus
+   aujourd'hui ou déjà pris dans la séance ; en rappel, un exercice au hasard dans la seconde moitié */
+function pickSeq(id,used,review){
+  const L=NOT(id).n.seq.length,seen=(shownToday().ids[id]||[]),u=used[id]=used[id]||[];
+  const free=i=>!seen.includes(i)&&!u.includes(i);
+  let c=[];
+  if(!review)for(let i=seqPos(id);i<L;i++)if(free(i)){c=[i];break;}
+  if(!c.length){c=[];for(let i=Math.floor(L/2);i<L;i++)if(free(i))c.push(i);}
+  if(!c.length){for(let i=0;i<L;i++)if(!u.includes(i))c.push(i);}
+  if(!c.length)c=[ri(0,L-1)];
+  const i=review||c.length>1?pick(c):c[0];u.push(i);return i;
+}
 function startDaily(){
   const p=dailyPlan(),groups=[];
   const core=p.fresh.length+p.work.length;
@@ -258,12 +273,14 @@ function startDaily(){
   if(!groups.length)return startPractice(pick(CH));
   // jamais plus de 10 questions
   for(let tot=groups.reduce((a,g)=>a+g.n,0);tot>10;tot--){const g=groups.filter(g=>g.n>1).sort((x,y)=>y.n-x.n)[0];if(!g)break;g.n--;}
-  const q=[],left=groups.map(g=>({...g,k:0}));let last=null,guard=0;
+  const q=[],left=groups.map(g=>({...g,k:0}));let last=null,guard=0;const used={};
+  // ordre de départ varié
+  left.sort(()=>Math.random()-.5);
   while(left.some(g=>g.k<g.n)&&guard++<80){
     const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k)||Math.random()-.5);
     const g=cand[0],o=NOT(g.id);
-    if(o.n.seq&&g.tag!=='🔁'){const L=o.n.seq.length,idx=seqPos(g.id)+g.k;
-      q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,it:seqItem(g.id,idx<L?idx:ri(Math.floor(L/2),L-1))});}
+    if(o.n.seq){const idx=pickSeq(g.id,used,g.tag==='🔁');
+      q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,it:seqItem(g.id,idx)});}
     else q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<1?['qcm']:['qcm','input','tf']}});
     g.k++;last=g.id;
   }
@@ -272,9 +289,12 @@ function startDaily(){
   S.adaptive=true;S.remedied=new Proxy({},{get:()=>1});S.ids=ids;S.before={};ids.forEach(id=>S.before[id]=mastery(id));
   /* « déjà acquis » : 2 bonnes réponses du premier coup, sans aide, sur une notion pas encore maîtrisée
      → elle est validée et ses questions restantes passent à la notion suivante du même domaine */
-  S.fast={};
+  S.fast={};S.usedQ=used;
   S.onItem=(s,ok)=>{
-    if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());if(s.cnt)return;s.cnt=1;
+    if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());
+    if(s.it&&s.it.seqIdx!=null){const sh=shownToday();(sh.ids[s.nid]=sh.ids[s.nid]||[]).includes(s.it.seqIdx)||sh.ids[s.nid].push(s.it.seqIdx);}
+    setTimeout(save,0);
+    if(s.cnt)return;s.cnt=1;
     const clean=ok&&!(s.it&&s.it.penalty);
     if(s.it&&s.it.seqIdx!=null){PP().pos=PP().pos||{};
       const f=S.fast[s.nid]=S.fast[s.nid]||{streak:0};f.streak=clean?f.streak+1:0;
@@ -285,10 +305,10 @@ function startDaily(){
         PP().pos[s.nid]=Math.max(seqPos(s.nid),Math.ceil(.7*L));st.m[s.nid]=Math.max(st.m[s.nid]??0,.85);
         const nx=nextAfter(s.nid);
         if(nx){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid){x.nid=nx;x.label='🆕 '+NOT(nx).n.title;
-            const nn=NOT(nx).n;if(nn.seq){const j=seqPos(nx)+k++;x.it=seqItem(nx,j<nn.seq.length?j:ri(Math.floor(nn.seq.length/2),nn.seq.length-1));}else{delete x.it;x.gen={fmts:['qcm','input']};}}});
+            const nn=NOT(nx).n;if(nn.seq){x.it=seqItem(nx,pickSeq(nx,S.usedQ));}else{delete x.it;x.gen={fmts:['qcm','input']};}}});
           if(!S.ids.includes(nx)){S.ids.push(nx);S.before[nx]=mastery(nx);}}
         toast('⚡ Déjà acquis : '+NOT(s.nid).n.title);return;}
-      if(clean){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid&&x.it&&x.it.seqIdx!=null){const j=seqPos(s.nid)+k++;x.it=seqItem(s.nid,j<L?j:ri(Math.floor(L/2),L-1));}});}
+      if(clean){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid&&x.it&&x.it.seqIdx!=null){x.it=seqItem(s.nid,pickSeq(s.nid,S.usedQ));}});}
       return;}
     const f=S.fast[s.nid]=S.fast[s.nid]||{n:0,ok:0};f.n++;if(clean)f.ok++;
     if(f.n===2&&f.ok===2&&(S.before[s.nid]??0)<.8){
