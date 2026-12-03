@@ -12,21 +12,21 @@ Object.assign(TILE,{nbr:{tex:'3{,}9>3{,}15',alt:'3,9 > 3,15'},rel:{tex:'-3+8',al
 const PARC=[
  {t:'6e',sub:'Collège · début de cycle',ic:'🌱',c:['#4ade80','#16a34a','#14532d'],units:[
   {t:'Sens des fractions',n:['fr1','fr2']},
-  {t:'Proportionnalité',n:['prp1','pct1']},
-  {t:'Aires et périmètres',n:['geo2','~Périmètres']},
-  {t:'Angles et symétrie axiale',n:['~Mesurer et construire des angles','~La symétrie axiale']},
+  {t:'Proportionnalité et pourcentages',n:['pp1','pc1']},
+  {t:'Périmètres et aires',n:['pe1','ar1']},
+  {t:'Angles et symétrie',n:['an1','sy1']},
  ]},
  {t:'5e',sub:'Collège',ic:'🌿',c:['#34d399','#059669','#064e3b'],units:[
-  {t:'Nombres relatifs',n:['rel1']},
-  {t:'Priorités de calcul',n:['rel3']},
+  {t:'Nombres relatifs',n:['re1']},
+  {t:'Priorités de calcul',n:['pr1']},
   {t:'Comparer et additionner des fractions',n:['fr3','fr4']},
-  {t:'Multiples et diviseurs',n:['nb3']},
-  {t:'Premières expressions littérales',n:['lit1']},
-  {t:'Le produit en croix',n:['prp2']},
-  {t:'Triangles et angles',n:['geo3','~Parallélogrammes']},
-  {t:'Volumes',n:['tha3']},
-  {t:'Moyenne',n:['sta1']},
-  {t:'Probabilités',n:['pro1']},
+  {t:'Multiples et diviseurs',n:['mu1']},
+  {t:'Premières expressions littérales',n:['ex1']},
+  {t:'Quatrième proportionnelle',n:['pp2']},
+  {t:'Triangles et parallélogrammes',n:['tr1','pa1']},
+  {t:'Volumes',n:['vo1']},
+  {t:'Moyenne',n:['mo1']},
+  {t:'Probabilités',n:['pb1']},
  ]},
  {t:'4e',sub:'Collège',ic:'🌳',c:['#2dd4bf','#0d9488','#134e4a'],units:[
   {t:'Multiplier et diviser des relatifs',n:['rel2']},
@@ -276,7 +276,20 @@ function startDaily(){
   S.onItem=(s,ok)=>{
     if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());if(s.cnt)return;s.cnt=1;
     const clean=ok&&!(s.it&&s.it.penalty);
-    if(s.it&&s.it.seqIdx!=null){PP().pos=PP().pos||{};if(clean)PP().pos[s.nid]=Math.max(seqPos(s.nid),s.it.seqIdx+1);return;}
+    if(s.it&&s.it.seqIdx!=null){PP().pos=PP().pos||{};
+      const f=S.fast[s.nid]=S.fast[s.nid]||{streak:0};f.streak=clean?f.streak+1:0;
+      const L=NOT(s.nid).n.seq.length;
+      // 2 réussites d'affilée : on saute les questions faciles (2 de plus) ; 3 d'affilée sur une notion nouvelle : déjà acquise
+      if(clean)PP().pos[s.nid]=Math.max(seqPos(s.nid),s.it.seqIdx+1+(f.streak>=2?2:0));
+      if(clean&&f.streak>=3&&(S.before[s.nid]??0)<.8){
+        PP().pos[s.nid]=Math.max(seqPos(s.nid),Math.ceil(.7*L));st.m[s.nid]=Math.max(st.m[s.nid]??0,.85);
+        const nx=nextAfter(s.nid);
+        if(nx){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid){x.nid=nx;x.label='🆕 '+NOT(nx).n.title;
+            const nn=NOT(nx).n;if(nn.seq){const j=seqPos(nx)+k++;x.it=seqItem(nx,j<nn.seq.length?j:ri(Math.floor(nn.seq.length/2),nn.seq.length-1));}else{delete x.it;x.gen={fmts:['qcm','input']};}}});
+          if(!S.ids.includes(nx)){S.ids.push(nx);S.before[nx]=mastery(nx);}}
+        toast('⚡ Déjà acquis : '+NOT(s.nid).n.title);return;}
+      if(clean){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid&&x.it&&x.it.seqIdx!=null){const j=seqPos(s.nid)+k++;x.it=seqItem(s.nid,j<L?j:ri(Math.floor(L/2),L-1));}});}
+      return;}
     const f=S.fast[s.nid]=S.fast[s.nid]||{n:0,ok:0};f.n++;if(clean)f.ok++;
     if(f.n===2&&f.ok===2&&(S.before[s.nid]??0)<.8){
       st.m[s.nid]=Math.max(st.m[s.nid]??0,.85);
