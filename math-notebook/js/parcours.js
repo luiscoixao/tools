@@ -243,7 +243,10 @@ function hardCalc(it){
   return false;
 }
 const _genForP=genFor;
-genFor=function(...args){let it;for(let k=0;k<15;k++){it=_genForP(...args);if(it&&it.nid==null)it.nid=args[0];if(!hardCalc(it))return it;}return it;};
+genFor=function(...args){
+  // séance du jour : la difficulté suit uniquement la maîtrise de la notion (une notion nouvelle = niveau facile, jamais « Défi »)
+  if(S&&S.adaptive&&!args[3]){const m=mastery(args[0]);args[3]=m==null||m<.4?1:m<.75?2:3;}
+  let it;for(let k=0;k<15;k++){it=_genForP(...args);if(it&&it.nid==null)it.nid=args[0];if(!hardCalc(it))return it;}return it;};
 
 /* ---------- onglets ---------- */
 let TAB='learn';
