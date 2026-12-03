@@ -378,3 +378,8 @@ answered=function(s,ok,gaveUp,info){
   const cur=S.queue[0];
   setTimeout(()=>{if(S&&S.queue[0]===cur&&b&&document.body.contains(b))b.click();},900);
 };
+
+/* Pas de test de niveau : l'appli estime le niveau en silence pendant les séances */
+askTest=function(){};
+testNag=function(){const n=$('testNag');if(n)n.style.display='none';};
+(function(){const s=document.createElement('style');s.textContent='#ptest,#testgo,#testNag{display:none!important}';document.head.appendChild(s);})();
