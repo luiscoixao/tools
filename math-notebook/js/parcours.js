@@ -192,36 +192,39 @@ function startPathReview(){
    ===================================================================== */
 const isM=id=>(mastery(id)??0)>=.8;
 const seenN=id=>mastery(id)!=null;
+/* La séance pioche dans 5 domaines à la fois : les 5 premières unités du programme
+   pas encore maîtrisées (nombres, relatifs, fractions, proportions, puissances…),
+   une notion par domaine. Jamais une séance sur un seul thème. */
 function dailyPlan(){
-  const ord=pathOrder().map(x=>x.id),fr=ord.filter(id=>!isM(id)),Lst=PP().last;
-  const work=fr.filter(seenN).slice(0,2);
-  const ready=!work.length||work.every(id=>(mastery(id)??0)>=.55);
-  const news=fr.filter(id=>!seenN(id));
-  const fresh=(news[0]&&ready&&work.length<2)?[news[0]]:[];
-  const rev=ord.filter(isM).sort((x,y)=>(Lst[x]||'').localeCompare(Lst[y]||'')||(mastery(x)-mastery(y))).slice(0,6);
-  if(!rev.length&&!work.length&&fresh.length===1&&news[1])fresh.push(news[1]);
+  const Lst=PP().last,units=[];
+  PARC.forEach(s=>s.units.forEach(u=>{const r=realN(u);if(r.length)units.push(r);}));
+  const win=units.filter(r=>r.some(id=>!isM(id))).slice(0,5);
+  const front=win.map(r=>r.find(id=>!isM(id)));
+  const work=front.filter(seenN);
+  const struggling=work.some(id=>mastery(id)<.45);
+  const fresh=front.filter(id=>!seenN(id)).slice(0,struggling?1:3);
+  const rev=units.flat().filter(isM).sort((x,y)=>(Lst[x]||'').localeCompare(Lst[y]||'')||(mastery(x)-mastery(y))).slice(0,6);
   return {work,fresh,rev};
 }
 function planText(p){const t=id=>NOT(id).n.title;const a=[];
   if(p.fresh.length)a.push('🆕 '+p.fresh.map(t).join(', '));if(p.work.length)a.push('📈 '+p.work.map(t).join(', '));if(p.rev.length)a.push('🔁 rappels');return a;}
 function startDaily(){
   const p=dailyPlan(),groups=[];
-  // au plus 4 questions par notion travaillée, le reste en rappels variés (1 question par notion)
-  const core=p.fresh.length+p.work.length;let per=core?Math.min(4,Math.ceil(10/core)):0;
-  const need=Math.max(0,10-per*core),rv=p.rev.slice(0,need);
-  if(core&&rv.length<need)per=Math.min(5,per+Math.ceil((need-rv.length)/core));
-  p.fresh.forEach(id=>groups.push({id,tag:'🆕',n:per,fresh:1}));
+  const core=p.fresh.length+p.work.length;
+  // 10 questions : 2 à 4 par notion du jour selon leur nombre, le reste en rappels (1 par notion)
+  let per=core?Math.max(2,Math.min(4,Math.ceil((10-Math.min(p.rev.length,3))/core))):0;
+  const rv=p.rev.slice(0,Math.max(0,10-per*core));
+  p.fresh.forEach((id,i)=>groups.push({id,tag:'🆕',n:per,fresh:1,first:i===0}));
   p.work.forEach(id=>groups.push({id,tag:'📈',n:per}));
   rv.forEach(id=>groups.push({id,tag:'🔁',n:1}));
   if(!groups.length)return startPractice(pick(CH));
-  // on répartit les questions en alternant les notions : jamais deux fois de suite la même si possible
   const q=[],left=groups.map(g=>({...g,k:0}));let last=null,guard=0;
-  while(left.some(g=>g.k<g.n)&&guard++<60){
-    const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k));
+  while(left.some(g=>g.k<g.n)&&guard++<80){
+    const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k)||Math.random()-.5);
     const g=cand[0],o=NOT(g.id);
-    if(g.fresh&&g.k===0){q.push({kind:'rule',id:o.n.id,num:notionNum(o.c,o.n),title:o.n.title,html:o.n.rule,fig:o.n.ruleFig,why:'🆕 Nouvelle notion : on la découvre ensemble.'});
-      if(o.n.ex){const e=typeof o.n.ex==='function'?o.n.ex():o.n.ex;q.push({kind:'ex',...e});}}
-    q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<2?['qcm']:['qcm','input','tf']}});
+    if(g.fresh&&g.k===0){q.push({kind:'rule',id:o.n.id,num:notionNum(o.c,o.n),title:o.n.title,html:o.n.rule,fig:o.n.ruleFig,why:'🆕 Nouvelle notion'});
+      if(g.first&&o.n.ex){const e=typeof o.n.ex==='function'?o.n.ex():o.n.ex;q.push({kind:'ex',...e});}}
+    q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<1?['qcm']:['qcm','input','tf']}});
     g.k++;last=g.id;
   }
   const ids=[...new Set(groups.map(g=>g.id))];
@@ -229,6 +232,20 @@ function startDaily(){
   S.adaptive=true;S.ids=ids;S.before={};ids.forEach(id=>S.before[id]=mastery(id));
   S.onItem=(s)=>{if(s.nid)PP().last[s.nid]=dayStr(new Date());};
 }
+
+/* ---------- jamais d'exercice qui demande une calculatrice ---------- */
+const CALC_OK=new Set(['nb1']);   // décaler la virgule (×10, ÷1000…) se fait de tête
+function hardCalc(it){
+  if(!it||CALC_OK.has(it.nid))return false;
+  const strip=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/\\,/g,'').replace(/\{,\}/g,',');
+  const ans=(it.a||[]).map(strip).join(' '),q=strip(it.q);
+  if(/\d[.,]\d{3,}/.test(ans))return true;      // résultats à 3 décimales ou plus
+  if(/\d[.,]\d{4,}/.test(q))return true;
+  if(/\d{6,}/.test(ans+' '+q))return true;      // nombres à 6 chiffres
+  return false;
+}
+const _genForP=genFor;
+genFor=function(...args){let it;for(let k=0;k<15;k++){it=_genForP(...args);if(it&&it.nid==null)it.nid=args[0];if(!hardCalc(it))return it;}return it;};
 
 /* ---------- onglets ---------- */
 let TAB='learn';
