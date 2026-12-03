@@ -228,7 +228,26 @@ function startDaily(){
   const ids=[...new Set(groups.map(g=>g.id))];
   openSession({mode:'practice',title:'Séance du jour',icon:'📅',color:'#7c3aed',queue:q,onEnd:()=>endScreen({bonus:20,perfect:true})});
   S.adaptive=true;S.remedied=new Proxy({},{get:()=>1});S.ids=ids;S.before={};ids.forEach(id=>S.before[id]=mastery(id));
-  S.onItem=(s)=>{if(s.nid)PP().last[s.nid]=dayStr(new Date());};
+  /* « déjà acquis » : 2 bonnes réponses du premier coup, sans aide, sur une notion pas encore maîtrisée
+     → elle est validée et ses questions restantes passent à la notion suivante du même domaine */
+  S.fast={};
+  S.onItem=(s,ok)=>{
+    if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());if(s.cnt)return;s.cnt=1;
+    const f=S.fast[s.nid]=S.fast[s.nid]||{n:0,ok:0};f.n++;if(ok&&!(s.it&&s.it.penalty))f.ok++;
+    if(f.n===2&&f.ok===2&&(S.before[s.nid]??0)<.8){
+      st.m[s.nid]=Math.max(st.m[s.nid]??0,.85);
+      const nx=nextAfter(s.nid);
+      if(nx){S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid&&!x.it){x.nid=nx;x.label='🆕 '+NOT(nx).n.title;}});
+        if(!S.ids.includes(nx)){S.ids.push(nx);S.before[nx]=mastery(nx);}}
+      toast('⚡ Déjà acquis : '+NOT(s.nid).n.title);
+    }
+  };
+}
+/* notion suivante : la prochaine non maîtrisée du même domaine, sinon la prochaine du programme */
+function nextAfter(id){
+  for(const sct of PARC)for(const u of sct.units){const r=realN(u);const i=r.indexOf(id);
+    if(i>=0){const n=r.slice(i+1).find(x=>!isM(x));if(n)return n;}}
+  const ord=pathOrder().map(x=>x.id);return ord.slice(ord.indexOf(id)+1).find(x=>!isM(x))||null;
 }
 
 /* ---------- jamais d'exercice qui demande une calculatrice ---------- */
