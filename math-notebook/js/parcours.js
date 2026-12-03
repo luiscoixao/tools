@@ -230,18 +230,20 @@ function dailyPlan(){
   lvl.units.forEach(u=>{const r=realN(u);if(r.length)units.push(r);});
   // une notion dont presque tous les exercices ont déjà été vus aujourd'hui laisse la place à une autre
   // (séances illimitées : on avance dans le domaine, puis dans les autres domaines, puis au niveau suivant)
-  const tired=id=>{const n=NOT(id).n;if(!n.seq)return false;return n.seq.length-(shownToday().ids[id]||[]).length<2;};
+  const tired=id=>{const n=NOT(id).n;if(!n.seq)return false;const VV=window.VAR&&VAR[id]||{},sh=shownToday().ids[id]||[];
+    return n.seq.filter((_,i)=>VV[i]||!sh.includes(i)).length<2;};
+  const lt=id=>(PP().lastT||{})[id]||0;
   const firstOk=r=>r.filter(id=>!isM(id)).find(id=>!tired(id));
   let front=units.map(firstOk).filter(Boolean);
   for(let li=PARC.indexOf(lvl)+1;front.length<5&&li<PARC.length;li++)
     PARC[li].units.forEach(u=>{const id=firstOk(realN(u));if(id&&front.length<5)front.push(id);});
   const old=id=>Lst[id]||'';
   const all=PARC.flatMap(s=>s.units.flatMap(realN));
-  const rev=all.filter(id=>isM(id)&&!tired(id)).sort((x,y)=>old(x).localeCompare(old(y))||(mastery(x)-mastery(y))).slice(0,6);
+  const rev=all.filter(id=>isM(id)&&!tired(id)).sort((x,y)=>lt(x)-lt(y)||(mastery(x)-mastery(y))).slice(0,6);
   // 10 questions : 4 ou 5 notions du niveau (2 questions chacune) + rappels
   const maxCore=rev.length?4:5;
   // notions déjà vues : les moins récemment travaillées d'abord (rotation sur tout le niveau)
-  const work=front.filter(seenN).sort((x,y)=>old(x).localeCompare(old(y))||mastery(x)-mastery(y)).slice(0,maxCore-1);
+  const work=front.filter(seenN).sort((x,y)=>lt(x)-lt(y)||mastery(x)-mastery(y)).slice(0,maxCore-1);
   const struggling=work.some(id=>mastery(id)<.45);
   const fresh=front.filter(id=>!seenN(id)).slice(0,Math.max(1,Math.min(struggling?1:3,maxCore-work.length)));
   return {work,fresh,rev};
@@ -255,7 +257,9 @@ function shownToday(){const d=dayStr(new Date());const p=PP();if(!p.shown||p.sho
    aujourd'hui ou déjà pris dans la séance ; en rappel, un exercice au hasard dans la seconde moitié */
 function pickSeq(id,used,review){
   const L=NOT(id).n.seq.length,seen=(shownToday().ids[id]||[]),u=used[id]=used[id]||[];
-  const free=i=>!seen.includes(i)&&!u.includes(i);
+  const VV=window.VAR&&VAR[id]||{};
+  // un exercice à variantes peut revenir (avec d'autres nombres) ; un exercice fixe, une fois par jour
+  const free=i=>!u.includes(i)&&(VV[i]||!seen.includes(i));
   let c=[];
   if(!review)for(let i=seqPos(id);i<L;i++)if(free(i)){c=[i];break;}
   if(!c.length){c=[];for(let i=Math.floor(L/2);i<L;i++)if(free(i))c.push(i);}
@@ -294,7 +298,7 @@ function startDaily(){
      → elle est validée et ses questions restantes passent à la notion suivante du même domaine */
   S.fast={};S.usedQ=used;
   S.onItem=(s,ok)=>{
-    if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());
+    if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
     if(s.it&&s.it.seqIdx!=null){const sh=shownToday();(sh.ids[s.nid]=sh.ids[s.nid]||[]).includes(s.it.seqIdx)||sh.ids[s.nid].push(s.it.seqIdx);}
     setTimeout(save,0);
     if(s.cnt)return;s.cnt=1;
