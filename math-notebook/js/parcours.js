@@ -228,13 +228,16 @@ function dailyPlan(){
   // niveau en cours : le premier niveau (6e, 5e…) qui contient une notion non acquise ; on travaille TOUT ce niveau
   const lvl=PARC.find(s=>s.units.some(u=>realN(u).some(id=>!isM(id))))||PARC[PARC.length-1];
   lvl.units.forEach(u=>{const r=realN(u);if(r.length)units.push(r);});
-  let front=units.filter(r=>r.some(id=>!isM(id))).map(r=>r.find(id=>!isM(id)));
-  // peu de notions restantes dans ce niveau : on commence aussi le niveau suivant (toujours de la variété)
+  // une notion dont presque tous les exercices ont déjà été vus aujourd'hui laisse la place à une autre
+  // (séances illimitées : on avance dans le domaine, puis dans les autres domaines, puis au niveau suivant)
+  const tired=id=>{const n=NOT(id).n;if(!n.seq)return false;return n.seq.length-(shownToday().ids[id]||[]).length<2;};
+  const firstOk=r=>r.filter(id=>!isM(id)).find(id=>!tired(id));
+  let front=units.map(firstOk).filter(Boolean);
   for(let li=PARC.indexOf(lvl)+1;front.length<5&&li<PARC.length;li++)
-    PARC[li].units.forEach(u=>{const r=realN(u).filter(id=>!isM(id));if(r.length&&front.length<5)front.push(r[0]);});
+    PARC[li].units.forEach(u=>{const id=firstOk(realN(u));if(id&&front.length<5)front.push(id);});
   const old=id=>Lst[id]||'';
   const all=PARC.flatMap(s=>s.units.flatMap(realN));
-  const rev=all.filter(isM).sort((x,y)=>old(x).localeCompare(old(y))||(mastery(x)-mastery(y))).slice(0,6);
+  const rev=all.filter(id=>isM(id)&&!tired(id)).sort((x,y)=>old(x).localeCompare(old(y))||(mastery(x)-mastery(y))).slice(0,6);
   // 10 questions : 4 ou 5 notions du niveau (2 questions chacune) + rappels
   const maxCore=rev.length?4:5;
   // notions déjà vues : les moins récemment travaillées d'abord (rotation sur tout le niveau)
