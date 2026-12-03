@@ -262,15 +262,30 @@ home=function(){
   _homeP();
   const go=$('go'),go2=$('go2'),p=dailyPlan(),done0=st.pday===dayStr(new Date());
   go2.style.display='none';
-  go.innerHTML=`<span class="go-k">${done0?'✅ Séance du jour faite · encore une ?':'▶ Séance du jour · 5 min'}</span><span class="go-t">${p.fresh[0]?NOT(p.fresh[0]).n.title:p.work[0]?NOT(p.work[0]).n.title:'Révisions'} <span class="go-a">→</span></span><span class="go-s">${planText(p).join(' · ')}</span>`;
+  go.innerHTML=`<span class="go-k">${done0?'✅ Faite aujourd\'hui · encore une ?':'▶ 5 minutes'}</span><span class="go-t">Séance du jour <span class="go-a">→</span></span><span class="go-s">10 questions mélangées, choisies pour toi</span>`;
   go.onclick=startDaily;
-  $('ppath').innerHTML=parcHTML();bindPath($('ppath'));
+  $('ppath').innerHTML=progHTML();
+  const det=$('meMap');if(det){det.innerHTML=parcHTML();bindPath(det);}
   const due=srsDue().length,rs=$('revSub');if(rs)rs.textContent=due?`${due} question${due>1?'s':''} à revoir`:'Rien à revoir pour l\'instant : bravo !';
   const ms=$('meStats');if(ms){const q=parcStats();ms.innerHTML=`<div class="mestat"><div><b>🔥 ${st.streak}</b><small>jour${st.streak>1?'s':''} de suite</small></div><div><b>${q.d}</b><small>notions maîtrisées</small></div><div><b>${q.pc} %</b><small>du programme</small></div></div>`+progressHTML();
     const tg=ms.querySelector('#testgo');if(tg)tg.onclick=startTest;}
 };
 
 /* ---------- ta progression dans le programme (lecture seule : c'est l'appli qui choisit) ---------- */
+/* progression sur l'accueil : simple, sans chapitres */
+function progHTML(){
+  const ids=pathOrder().map(x=>x.id),avg=ids.reduce((a,id)=>a+Math.min(1,mastery(id)??0),0)/ids.length;
+  const pc=Math.max(0,Math.round(avg*1000)/10),seen=ids.filter(seenN);
+  const strong=seen.filter(id=>mastery(id)>=.7).sort((a,b)=>mastery(b)-mastery(a)).slice(0,3);
+  const weak=seen.filter(id=>mastery(id)<.6).sort((a,b)=>mastery(a)-mastery(b)).slice(0,3);
+  const fr=ids.find(id=>!isM(id)),sec=fr?PARC[pathOrder().find(x=>x.id===fr).si]:PARC[PARC.length-1];
+  const t=id=>NOT(id).n.title;
+  return `<div class="pcard"><div class="pct"><b>📈 Ta progression</b><span>${String(pc).replace(".",",")} %</span></div><div class="pbar"><i style="width:${Math.max(pc,1)}%"></i></div>
+    <p class="pniv">Niveau travaillé : <b>${sec.ic} ${sec.sub.toLowerCase()==='niveau collège'?'collège':sec.t}</b> · ${seen.length} notion${seen.length>1?'s':''} déjà rencontrée${seen.length>1?'s':''} sur ${ids.length}</p>
+    ${strong.length?`<p>💪 <b>Points forts :</b> ${strong.map(t).join(', ')}</p>`:''}
+    ${weak.length?`<p>🎯 <b>À consolider :</b> ${weak.map(t).join(', ')}</p>`:''}
+    ${!seen.length?'<p>Fais ta première séance : l\'appli commencera à repérer ce que tu sais.</p>':''}</div>`;
+}
 function parcHTML(){
   const q=parcStats();let html=`<div class="parc"><div class="ph"><b>🗺️ Ta progression</b><small>${q.d} notions maîtrisées sur ${q.t} · de la 6ᵉ à la Terminale</small><div class="pbar"><i style="width:${q.pc}%"></i></div></div>`;
   let k=0;
