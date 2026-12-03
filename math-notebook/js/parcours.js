@@ -232,7 +232,7 @@ function startDaily(){
 }
 
 /* ---------- jamais d'exercice qui demande une calculatrice ---------- */
-const CALC_OK=new Set(['nb1']);   // décaler la virgule (×10, ÷1000…) se fait de tête
+const CALC_OK=new Set(['nb1','pui2','pui3','prp3','tha3']);   // puissances de 10, échelles, conversions : on décale la virgule   // décaler la virgule (×10, ÷1000…) se fait de tête
 function hardCalc(it){
   if(!it||CALC_OK.has(it.nid))return false;
   const strip=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/\\,/g,'').replace(/\{,\}/g,',');
