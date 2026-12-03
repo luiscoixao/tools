@@ -10,21 +10,49 @@
 Object.assign(TILE,{nbr:{tex:'3{,}9>3{,}15',alt:'3,9 > 3,15'},rel:{tex:'-3+8',alt:'−3+8'},fra:{tex:'\\tfrac{1}{4}+\\tfrac{1}{3}',alt:'¼+⅓'},prp:{tex:'\\tfrac{a}{b}=\\tfrac{c}{x}',alt:'a/b = c/x'},lit:{tex:'k(a+b)',alt:'k(a+b)'},tha:{tex:'\\cos\\alpha',alt:'cos α'}});
 
 const PARC=[
- {t:'Les fondations',sub:'Niveau collège',ic:'🌱',c:['#4ade80','#16a34a','#14532d'],units:[
-  {t:'Nombres et calculs',n:['nb1','nb2','nb3']},
-  {t:'Nombres relatifs',n:['rel1','rel2','rel3']},
-  {t:'Fractions',n:['fr1','fr2','fr3','fr4','fr5','fr6']},
-  {t:'Proportions et pourcentages',n:['prp1','prp2','prp3','pct1']},
-  {t:'Puissances et racines',n:['pui1','pui2','pui3','rac1']},
-  {t:'Calcul littéral',n:['lit1','lit2','lit3']},
-  {t:'Équations',n:['alg1','alg2','alg3']},
-  {t:'Géométrie',n:['geo2','geo3','geo1','tha1','tha2','tha3']},
-  {t:'Statistiques',n:['sta1','sta2']},
+ {t:'6e',sub:'Collège · début de cycle',ic:'🌱',c:['#4ade80','#16a34a','#14532d'],units:[
+  {t:'Nombres entiers et décimaux',n:['nb1']},
+  {t:'Division euclidienne',n:['nb2']},
+  {t:'Sens des fractions',n:['fr1','fr2']},
+  {t:'Proportionnalité',n:['prp1','pct1']},
+  {t:'Aires et périmètres',n:['geo2','~Périmètres']},
+  {t:'Angles et symétrie axiale',n:['~Mesurer et construire des angles','~La symétrie axiale']},
+ ]},
+ {t:'5e',sub:'Collège',ic:'🌿',c:['#34d399','#059669','#064e3b'],units:[
+  {t:'Nombres relatifs',n:['rel1']},
+  {t:'Priorités de calcul',n:['rel3']},
+  {t:'Comparer et additionner des fractions',n:['fr3','fr4']},
+  {t:'Multiples et diviseurs',n:['nb3']},
+  {t:'Premières expressions littérales',n:['lit1']},
+  {t:'Le produit en croix',n:['prp2']},
+  {t:'Triangles et angles',n:['geo3','~Parallélogrammes']},
+  {t:'Volumes',n:['tha3']},
+  {t:'Moyenne',n:['sta1']},
+  {t:'Probabilités',n:['pro1']},
+ ]},
+ {t:'4e',sub:'Collège',ic:'🌳',c:['#2dd4bf','#0d9488','#134e4a'],units:[
+  {t:'Multiplier et diviser des relatifs',n:['rel2']},
+  {t:'Multiplier et diviser des fractions',n:['fr5','fr6']},
+  {t:'Puissances',n:['pui1','pui2','pui3']},
+  {t:'Racine carrée',n:['rac1']},
+  {t:'Développer',n:['lit2']},
+  {t:'Équations du premier degré',n:['alg1']},
+  {t:'Pythagore',n:['geo1']},
+  {t:'Vitesses et échelles',n:['prp3']},
+  {t:'Médiane et étendue',n:['sta2']},
+ ]},
+ {t:'3e',sub:'Collège · brevet',ic:'🏞️',c:['#22d3ee','#0891b2','#164e63'],units:[
+  {t:'Factoriser',n:['lit3','alg2']},
+  {t:'Équations produit',n:['alg3']},
+  {t:'Thalès',n:['tha1']},
+  {t:'Trigonométrie',n:['tha2']},
+  {t:'Fonctions linéaires et affines',n:['fon1','fon2']},
+  {t:'Quartiles',n:['~Quartiles et boîtes à moustaches']},
  ]},
  {t:'Seconde',sub:'Les outils du lycée',ic:'🏝️',c:['#38bdf8','#0284c7','#0c4a6e'],units:[
   {t:'Les ensembles de nombres',n:['ens1','ens2','ens3']},
   {t:'Racines et évolutions',n:['rac2','rac3','pct2','pct3']},
-  {t:'Fonctions',n:['fon1','fon2','~Les fonctions de référence','~Les inéquations']},
+  {t:'Fonctions',n:['~Les fonctions de référence','~Les inéquations']},
   {t:'Vecteurs et droites',n:['mat1','mat2','~Équations de droites','~Systèmes d\'équations']},
   {t:'Statistiques et probabilités',n:['sta3','pro1','~Échantillonnage']},
  ]},
@@ -199,13 +227,22 @@ const seenN=id=>mastery(id)!=null;
    une notion par domaine. Jamais une séance sur un seul thème. */
 function dailyPlan(){
   const Lst=PP().last,units=[];
-  PARC.forEach(s=>s.units.forEach(u=>{const r=realN(u);if(r.length)units.push(r);}));
-  const win=units.filter(r=>r.some(id=>!isM(id))).slice(0,5);
-  const front=win.map(r=>r.find(id=>!isM(id)));
-  const work=front.filter(seenN);
+  // niveau en cours : le premier niveau (6e, 5e…) qui contient une notion non acquise ; on travaille TOUT ce niveau
+  const lvl=PARC.find(s=>s.units.some(u=>realN(u).some(id=>!isM(id))))||PARC[PARC.length-1];
+  lvl.units.forEach(u=>{const r=realN(u);if(r.length)units.push(r);});
+  let front=units.filter(r=>r.some(id=>!isM(id))).map(r=>r.find(id=>!isM(id)));
+  // peu de notions restantes dans ce niveau : on commence aussi le niveau suivant (toujours de la variété)
+  for(let li=PARC.indexOf(lvl)+1;front.length<5&&li<PARC.length;li++)
+    PARC[li].units.forEach(u=>{const r=realN(u).filter(id=>!isM(id));if(r.length&&front.length<5)front.push(r[0]);});
+  const old=id=>Lst[id]||'';
+  const all=PARC.flatMap(s=>s.units.flatMap(realN));
+  const rev=all.filter(isM).sort((x,y)=>old(x).localeCompare(old(y))||(mastery(x)-mastery(y))).slice(0,6);
+  // 10 questions : 4 ou 5 notions du niveau (2 questions chacune) + rappels
+  const maxCore=rev.length?4:5;
+  // notions déjà vues : les moins récemment travaillées d'abord (rotation sur tout le niveau)
+  const work=front.filter(seenN).sort((x,y)=>old(x).localeCompare(old(y))||mastery(x)-mastery(y)).slice(0,maxCore-1);
   const struggling=work.some(id=>mastery(id)<.45);
-  const fresh=front.filter(id=>!seenN(id)).slice(0,struggling?1:3);
-  const rev=units.flat().filter(isM).sort((x,y)=>(Lst[x]||'').localeCompare(Lst[y]||'')||(mastery(x)-mastery(y))).slice(0,6);
+  const fresh=front.filter(id=>!seenN(id)).slice(0,Math.max(1,Math.min(struggling?1:3,maxCore-work.length)));
   return {work,fresh,rev};
 }
 function planText(p){const t=id=>NOT(id).n.title;const a=[];
@@ -214,12 +251,15 @@ function startDaily(){
   const p=dailyPlan(),groups=[];
   const core=p.fresh.length+p.work.length;
   // 10 questions : 2 à 4 par notion du jour selon leur nombre, le reste en rappels (1 par notion)
-  let per=core?Math.max(2,Math.min(4,Math.ceil((10-Math.min(p.rev.length,3))/core))):0;
+  let per=core?Math.max(2,Math.min(3,Math.ceil((10-Math.min(p.rev.length,3))/core))):0;
   const rv=p.rev.slice(0,Math.max(0,10-per*core));
+  if(rv.length+per*core<10&&core)per=Math.min(4,Math.ceil((10-rv.length)/core));
   p.fresh.forEach((id,i)=>groups.push({id,tag:'🆕',n:per,fresh:1,first:i===0}));
   p.work.forEach(id=>groups.push({id,tag:'📈',n:per}));
   rv.forEach(id=>groups.push({id,tag:'🔁',n:1}));
   if(!groups.length)return startPractice(pick(CH));
+  // jamais plus de 10 questions
+  for(let tot=groups.reduce((a,g)=>a+g.n,0);tot>10;tot--){const g=groups.filter(g=>g.n>1).sort((x,y)=>y.n-x.n)[0];if(!g)break;g.n--;}
   const q=[],left=groups.map(g=>({...g,k:0}));let last=null,guard=0;
   while(left.some(g=>g.k<g.n)&&guard++<80){
     const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k)||Math.random()-.5);

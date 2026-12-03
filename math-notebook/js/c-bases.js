@@ -212,7 +212,7 @@ chapter({key:'alg',label:'Algèbre',icon:'⚖️',group:G1,c:['#fb923c','#ea580c
  drill:[
   function dev(){const a=ri(2,9),s=pick(['+','-']);return QQ(r`Développe $(x${s}${a})^2$`,`x^2${s}${2*a}x+${a*a}`,[`x^2+${a*a}`,`x^2${s}${a}x+${a*a}`,`x^2${s}${2*a}x${s}${a*a}`],r`$(a${s}b)^2=a^2${s}2ab+b^2$ : $x^2${s}${2*a}x+${a*a}$.`,['Pense au carré découpé : n\'oublie pas les 2 rectangles !','Le « double produit » : 2 × x × '+a+'.']);},
   function fac(){const a=ri(2,12);return QQ(r`Factorise $x^2-${a*a}$`,`(x-${a})(x+${a})`,[`(x-${a})^2`,`(x-${a*a})(x+1)`,`(x+${a})^2`],r`$a^2-b^2=(a-b)(a+b)$ avec $b=${a}$.`,['Reconnais une différence de deux carrés.']);},
-  function mental(){const n=pick([99,98,101,102,49,51,999]);const a=n>500?1000:n>=90?100:50,b=Math.abs(n-a);return QQ(r`$${n}^2$ ?`,nb(n*n),[nb(a*a+b*b),nb(n*n+2*b),nb(a*a-b*b)],r`$(${a}${n>a?'+':'-'}${b})^2=${nb(a*a)}${n>a?'+':'-'}${nb(2*a*b)}+${b*b}=${nb(n*n)}$.`,['Écris '+n+' comme '+a+(n>a?' + ':' − ')+b+'.']);},
+  function mental(){const n=pick([99,101,102,201,1001]);const a=n>500?1000:n>=90?100:50,b=Math.abs(n-a);return QQ(r`$${n}^2$ ?`,nb(n*n),[nb(a*a+b*b),nb(n*n+2*b),nb(a*a-b*b)],r`$(${a}${n>a?'+':'-'}${b})^2=${nb(a*a)}${n>a?'+':'-'}${nb(2*a*b)}+${b*b}=${nb(n*n)}$.`,['Écris '+n+' comme '+a+(n>a?' + ':' − ')+b+'.']);},
   function fac2(){const a=ri(2,6);return QQ(r`Factorise $x^2+${2*a}x+${a*a}$`,`(x+${a})^2`,[`(x+${2*a})^2`,`(x+${a})(x-${a})`,`(x+${a*a})^2`],r`$x^2+2\times${a}\times x+${a}^2=(x+${a})^2$.`,['Reconnais a² + 2ab + b².']);},
  ]},
 {id:'alg3',title:'Le produit nul',
