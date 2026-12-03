@@ -222,14 +222,12 @@ function startDaily(){
   while(left.some(g=>g.k<g.n)&&guard++<80){
     const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k)||Math.random()-.5);
     const g=cand[0],o=NOT(g.id);
-    if(g.fresh&&g.k===0){q.push({kind:'rule',id:o.n.id,num:notionNum(o.c,o.n),title:o.n.title,html:o.n.rule,fig:o.n.ruleFig,why:'🆕 Nouvelle notion'});
-      if(g.first&&o.n.ex){const e=typeof o.n.ex==='function'?o.n.ex():o.n.ex;q.push({kind:'ex',...e});}}
     q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<1?['qcm']:['qcm','input','tf']}});
     g.k++;last=g.id;
   }
   const ids=[...new Set(groups.map(g=>g.id))];
   openSession({mode:'practice',title:'Séance du jour',icon:'📅',color:'#7c3aed',queue:q,onEnd:()=>endScreen({bonus:20,perfect:true})});
-  S.adaptive=true;S.ids=ids;S.before={};ids.forEach(id=>S.before[id]=mastery(id));
+  S.adaptive=true;S.remedied=new Proxy({},{get:()=>1});S.ids=ids;S.before={};ids.forEach(id=>S.before[id]=mastery(id));
   S.onItem=(s)=>{if(s.nid)PP().last[s.nid]=dayStr(new Date());};
 }
 
@@ -339,3 +337,16 @@ Object.assign(ALT,{
  tha2:r`<p>Repère d'abord l'hypoténuse (le plus long côté, en face de l'angle droit). Puis, par rapport à ton angle : le côté qui le touche est l'adjacent, celui d'en face est l'opposé.</p><p>Ensuite CAH SOH TOA dit quelle formule choisir.</p>`,
  tha3:r`<p>Un volume, c'est combien de petits cubes de 1 cm de côté on peut ranger dedans.</p><p>Pour un pavé : une couche de $L\times l$ cubes, empilée $h$ fois.</p>`,
 });
+
+/* ---------- séance du jour fluide : que des exercices.
+   Bonne réponse → bref « Bravo » et on enchaîne tout seul.
+   Mauvaise réponse → l'explication complète (comme avant). Cours et coup de pouce restent sous la question. ---------- */
+const _answeredP=answered;
+answered=function(s,ok,gaveUp,info){
+  _answeredP(s,ok,gaveUp,info);
+  if(!(S&&S.adaptive&&ok))return;
+  const F=$F(),h=F.querySelector('h3'),b=F.querySelector('.cta');
+  F.querySelectorAll(':scope > :not(h3):not(.cta)').forEach(e=>e.remove());
+  const cur=S.queue[0];
+  setTimeout(()=>{if(S&&S.queue[0]===cur&&b&&document.body.contains(b))b.click();},900);
+};
