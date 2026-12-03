@@ -13,7 +13,7 @@ const PARC=[
  {t:'Les fondations',sub:'Niveau collège',ic:'🌱',c:['#4ade80','#16a34a','#14532d'],units:[
   {t:'Nombres et calculs',n:['nb1','nb2','nb3']},
   {t:'Nombres relatifs',n:['rel1','rel2','rel3']},
-  {t:'Fractions',n:['fra1','fra2','fra3']},
+  {t:'Fractions',n:['fr1','fr2','fr3','fr4','fr5','fr6']},
   {t:'Proportions et pourcentages',n:['prp1','prp2','prp3','pct1']},
   {t:'Puissances et racines',n:['pui1','pui2','pui3','rac1']},
   {t:'Calcul littéral',n:['lit1','lit2','lit3']},
@@ -190,7 +190,9 @@ function startPathReview(){
    - des rappels des notions maîtrisées, les plus anciennes d'abord (mémoire espacée)
    Les questions sont mélangées et leur difficulté suit la maîtrise de chaque notion.
    ===================================================================== */
-const isM=id=>(mastery(id)??0)>=.8;
+const seqPos=id=>((PP().pos||{})[id]||0);
+/* maîtrisée = maîtrise estimée ≥ 80 % ET, pour une séquence rédigée, au moins 70 % de la séquence réussie */
+const isM=id=>{if((mastery(id)??0)<.8)return false;const n=NOT(id)&&NOT(id).n;return !n||!n.seq||seqPos(id)>=Math.ceil(.7*n.seq.length);};
 const seenN=id=>mastery(id)!=null;
 /* La séance pioche dans 5 domaines à la fois : les 5 premières unités du programme
    pas encore maîtrisées (nombres, relatifs, fractions, proportions, puissances…),
@@ -222,7 +224,9 @@ function startDaily(){
   while(left.some(g=>g.k<g.n)&&guard++<80){
     const cand=left.filter(g=>g.k<g.n).sort((x,y)=>(x.id===last)-(y.id===last)||(y.n-y.k)-(x.n-x.k)||Math.random()-.5);
     const g=cand[0],o=NOT(g.id);
-    q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<1?['qcm']:['qcm','input','tf']}});
+    if(o.n.seq&&g.tag!=='🔁'){const L=o.n.seq.length,idx=seqPos(g.id)+g.k;
+      q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,it:seqItem(g.id,idx<L?idx:ri(Math.floor(L/2),L-1))});}
+    else q.push({kind:'item',nid:g.id,label:g.tag+' '+o.n.title,gen:{fmts:g.fresh&&g.k<1?['qcm']:['qcm','input','tf']}});
     g.k++;last=g.id;
   }
   const ids=[...new Set(groups.map(g=>g.id))];
@@ -233,7 +237,9 @@ function startDaily(){
   S.fast={};
   S.onItem=(s,ok)=>{
     if(!s.nid)return;PP().last[s.nid]=dayStr(new Date());if(s.cnt)return;s.cnt=1;
-    const f=S.fast[s.nid]=S.fast[s.nid]||{n:0,ok:0};f.n++;if(ok&&!(s.it&&s.it.penalty))f.ok++;
+    const clean=ok&&!(s.it&&s.it.penalty);
+    if(s.it&&s.it.seqIdx!=null){PP().pos=PP().pos||{};if(clean)PP().pos[s.nid]=Math.max(seqPos(s.nid),s.it.seqIdx+1);return;}
+    const f=S.fast[s.nid]=S.fast[s.nid]||{n:0,ok:0};f.n++;if(clean)f.ok++;
     if(f.n===2&&f.ok===2&&(S.before[s.nid]??0)<.8){
       st.m[s.nid]=Math.max(st.m[s.nid]??0,.85);
       const nx=nextAfter(s.nid);
