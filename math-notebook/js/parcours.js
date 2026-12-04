@@ -461,3 +461,35 @@ answered=function(s,ok,gaveUp,info){
 askTest=function(){};
 testNag=function(){const n=$('testNag');if(n)n.style.display='none';};
 (function(){const s=document.createElement('style');s.textContent='#ptest,#testgo,#testNag{display:none!important}';document.head.appendChild(s);})();
+
+/* ---------- Enregistrement fiable ----------
+   Les applis de luiscoixao.github.io partagent la même mémoire du navigateur (≈ 5 Mo sur iPhone).
+   Si elle est pleine, l'enregistrement échouait sans rien dire : chaque séance repartait de zéro.
+   Désormais : on libère la place prise par Math Notebook (copies, banque re-téléchargeable, historiques),
+   on réessaie, et sinon on prévient clairement. */
+function lsSize(){let t=0,me=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||'';t+=k.length+v.length;if(k.startsWith('mathnb'))me+=k.length+v.length;}}catch(e){}return {t:Math.round(t*2/1024),me:Math.round(me*2/1024)};}
+function freeSpace(){
+  try{['mathnb-backups','mathnb-bank',KEY+'-avant-remise-a-zero'].forEach(k=>localStorage.removeItem(k));
+    for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&/^mathnb.*(backup|avant|copie)/i.test(k))localStorage.removeItem(k);}}catch(e){}
+  try{if(st.seen)for(const k in st.seen)if(Array.isArray(st.seen[k])&&st.seen[k].length>30)st.seen[k]=st.seen[k].slice(-30);
+    if(Array.isArray(st.srs)&&st.srs.length>300)st.srs=st.srs.slice(-300);
+    if(st.pp&&st.pp.shown&&st.pp.shown.d!==dayStr(new Date()))delete st.pp.shown;}catch(e){}
+}
+let _saveWarned=false;
+save=function(){
+  let s;try{s=JSON.stringify(st);}catch(e){return;}
+  try{localStorage.setItem(KEY,s);window._saveOK=true;}
+  catch(e){freeSpace();try{s=JSON.stringify(st);localStorage.setItem(KEY,s);window._saveOK=true;}
+    catch(e2){window._saveOK=false;if(!_saveWarned){_saveWarned=true;toast('⚠️ Ta progression ne peut pas être enregistrée : la mémoire du navigateur est pleine. Va dans Moi → Enregistrement.');}return;}}
+  try{if(window.autoBackup&&lsSize().t<3500)autoBackup(KEY,s);}catch(e){}
+};
+/* test au démarrage */
+setTimeout(()=>{try{localStorage.setItem('mathnb-test','x'.repeat(2000));localStorage.removeItem('mathnb-test');}catch(e){freeSpace();}save();if(typeof home==='function'&&!S)home();},300);
+/* indicateur dans l'onglet Moi */
+const _homeSave=home;
+home=function(){_homeSave();const ms=$('meStats');if(!ms)return;const z=lsSize(),ok=window._saveOK!==false;
+  let d=document.getElementById('saveDiag');if(!d){d=document.createElement('div');d.id='saveDiag';ms.appendChild(d);}
+  d.style.cssText='margin:.8em 0;padding:.7em 1em;border-radius:14px;font-size:.92em;'+(ok?'background:#ecfdf5;color:#065f46':'background:#fef2f2;color:#991b1b');
+  d.innerHTML=ok?`✅ <b>Enregistrement</b> : ta progression est bien enregistrée.<br><small>Mémoire utilisée : ${z.me} Ko par Math Notebook, ${z.t} Ko au total pour tes applis (sur ≈ 5 000 Ko). · version ${typeof APP_V!=='undefined'?APP_V:''}</small>`
+   :`⚠️ <b>Enregistrement impossible</b> : la mémoire du navigateur est pleine (${z.t} Ko utilisés par tes applis, dont ${z.me} Ko par Math Notebook). Ce qui prend le plus de place : ${bigKeys()}.`;};
+function bigKeys(){const G={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),g=k.split(/[-_:.]/)[0];G[g]=(G[g]||0)+(localStorage.getItem(k)||'').length*2/1024;}}catch(e){}const L=Object.entries(G);return L.sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>`« ${x[0]} » (${Math.round(x[1])} Ko)`).join(', ');}
