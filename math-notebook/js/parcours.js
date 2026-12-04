@@ -498,3 +498,99 @@ home=function(){_homeSave();const ms=$('meStats');if(!ms)return;const z=lsSize()
   d.innerHTML=ok?`✅ <b>Enregistrement</b> : ta progression est bien enregistrée.<br><small>Mémoire utilisée : ${z.me} Ko par Math Notebook, ${z.t} Ko au total pour tes applis (sur ≈ 5 000 Ko). · version ${typeof APP_V!=='undefined'?APP_V:''}</small>`
    :`⚠️ <b>Enregistrement impossible</b> : la mémoire du navigateur est pleine (${z.t} Ko utilisés par tes applis, dont ${z.me} Ko par Math Notebook). Ce qui prend le plus de place : ${bigKeys()}.`;};
 function bigKeys(){const G={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),g=k.split(/[-_:.]/)[0];G[g]=(G[g]||0)+(localStorage.getItem(k)||'').length*2/1024;}}catch(e){}const L=Object.entries(G);return L.sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>`« ${x[0]} » (${Math.round(x[1])} Ko)`).join(', ');}
+
+/* =====================================================================
+   NOUVELLE MÉTHODE (décembre 2026, demande de Luis)
+   1. Séance du jour : 10 notions différentes tirées AU HASARD dans tout le niveau (collège = 6e→3e),
+      difficulté de l'exercice selon la maîtrise de la notion, variantes = nouveaux nombres.
+   2. Chaque exercice raté va dans « Mes difficultés » (onglet Moi).
+   3. Toutes les 10 séances : séance obligatoire pour vider les difficultés.
+   ===================================================================== */
+const STAGES=[['6e','5e','4e','3e'],['Seconde'],['Première spécialité'],['Terminale spécialité'],['Licence 1']];
+const STAGE_NAME=['Collège','Seconde','Première','Terminale','Licence'];
+function stageOf(i){return PARC.filter(s=>STAGES[i].includes(s.t)).flatMap(s=>s.units.flatMap(realN));}
+function curStage(){for(let i=0;i<STAGES.length;i++){const ids=stageOf(i);if(!ids.length)continue;const a=ids.filter(isM).length;if(a<.85*ids.length)return i;}return STAGES.length-1;}
+function DF(){const p=PP();p.diff=p.diff||[];p.nSess=p.nSess||0;p.rec=p.rec||{};return p;}
+const EVERY=10;
+function diffDue(){const p=DF();return p.diff.length>0&&p.nSess>0&&p.nSess%EVERY===0&&p.diffLock!==p.nSess;}
+function stripQ(q){return String(q||'').replace(/<[^>]+>/g,' ').replace(/\\dfrac\{([^}]*)\}\{([^}]*)\}/g,'$1/$2').replace(/\\(times|div)/g,m=>m==='\\times'?'×':'÷').replace(/[$\\{}]/g,'').replace(/\s+/g,' ').trim().slice(0,90);}
+
+/* choix d'un exercice dans une notion : bande de difficulté selon la maîtrise, en évitant les derniers vus */
+function randSeq(id){const n=NOT(id).n,L=n.seq.length,m=mastery(id)??.35,p=DF(),rec=p.rec[id]||[];
+  const VV=window.VAR&&VAR[id]||{},sh=shownToday().ids[id]||[];
+  const lo=m<.5?0:m<.75?Math.floor(L/3):Math.floor(2*L/3),hi=m<.5?Math.ceil(L/3):m<.75?Math.ceil(2*L/3):L;
+  let c=[];for(let i=lo;i<hi;i++)if(!rec.includes(i)&&(VV[i]||!sh.includes(i)))c.push(i);
+  if(!c.length)for(let i=0;i<L;i++)if(!rec.includes(i)&&(VV[i]||!sh.includes(i)))c.push(i);
+  if(!c.length)c=[ri(0,L-1)];return pick(c);}
+
+function startDaily(){
+  if(diffDue())return startDiff(true);
+  const si=curStage(),ids=stageOf(si);if(!ids.length)return startPractice(pick(CH));
+  // tirage pondéré : notions non acquises 3 fois plus probables ; jamais une notion vue dans la séance précédente si on peut l'éviter
+  const p=DF(),prev=p.lastSess||[];
+  const pool=ids.map(id=>({id,w:(isM(id)?1:3)*(prev.includes(id)?.25:1)*(Math.random()+.5)}));
+  pool.sort((a,b)=>b.w-a.w);
+  const chosen=pool.slice(0,Math.min(10,pool.length)).map(x=>x.id);
+  while(chosen.length<10)chosen.push(chosen[chosen.length%Math.max(1,ids.length)]);
+  shuffle(chosen);
+  const q=chosen.map(id=>{const o=NOT(id);const lab='🎲 '+o.n.title;
+    return o.n.seq?{kind:'item',nid:id,label:lab,it:seqItem(id,randSeq(id))}:{kind:'item',nid:id,label:lab,gen:{fmts:['qcm','input']}};});
+  p.lastSess=[...new Set(chosen)];
+  openSession({mode:'practice',title:'Séance du jour · '+STAGE_NAME[si],icon:'🎲',color:'#7c3aed',queue:q,onEnd:()=>{DF().nSess++;save();endScreen({bonus:20,perfect:true});}});
+  S.adaptive=true;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});S.ids=[...new Set(chosen)];S.before={};S.ids.forEach(id=>S.before[id]=mastery(id));S.fast={};S.usedQ={};
+  S.onItem=onItem2;
+}
+function onItem2(s,ok){
+  if(!s.nid)return;const p=DF();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
+  if(s.it&&s.it.seqIdx!=null){const sh=shownToday();(sh.ids[s.nid]=sh.ids[s.nid]||[]).includes(s.it.seqIdx)||sh.ids[s.nid].push(s.it.seqIdx);
+    const r=p.rec[s.nid]=p.rec[s.nid]||[];r.push(s.it.seqIdx);while(r.length>3)r.shift();}
+  if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
+  const clean=ok&&!(s.it&&s.it.penalty),id=s.nid,pp=PP();pp.stk=pp.stk||{};pp.acq=pp.acq||{};
+  const key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');
+  if(S.diffMode){ if(clean){p.diff=p.diff.filter(d=>d.k!==key);} else {const d=p.diff.find(d=>d.k===key);if(d)d.n++;} setTimeout(save,0);return;}
+  if(clean){pp.stk[id]=(pp.stk[id]||0)+1;if(pp.stk[id]>=3&&!pp.acq[id]){pp.acq[id]=1;st.m[id]=Math.max(st.m[id]??0,.85);toast('✅ Acquis : '+NOT(id).n.title);}}
+  else{pp.stk[id]=0;
+    // exercice raté → « Mes difficultés »
+    const d=p.diff.find(d=>d.k===key);
+    if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:stripQ(s.it&&s.it.q),n:1,t:Date.now()});
+    if(p.diff.length>60)p.diff=p.diff.slice(-60);}
+  setTimeout(save,0);
+}
+/* séance « difficultés » : les exercices ratés, avec d'autres nombres */
+function startDiff(forced){
+  const p=DF();if(!p.diff.length){toast('🎉 Aucune difficulté en attente');return;}
+  const list=[...p.diff].sort((a,b)=>a.t-b.t).slice(0,10);
+  const q=list.map(d=>{const o=NOT(d.id);if(!o)return null;const lab='🩹 Difficulté · '+o.n.title;
+    return d.i!=null&&o.n.seq?{kind:'item',nid:d.id,label:lab,it:seqItem(d.id,Math.min(d.i,o.n.seq.length-1))}:{kind:'item',nid:d.id,label:lab,gen:{fmts:['qcm','input']}};}).filter(Boolean);
+  // remettre la clé exacte (pour retirer l'exercice de la liste quand il est réussi)
+  q.forEach((x,j)=>{if(!x.it){x.dkey=list[j].k;}});
+  openSession({mode:'practice',title:forced?'Séance obligatoire · Mes difficultés':'Mes difficultés',icon:'🩹',color:'#dc2626',queue:q,
+    onEnd:()=>{const P=DF();if(forced&&!P.diff.length)P.diffLock=P.nSess;save();endScreen({bonus:20,perfect:true});}});
+  S.adaptive=true;S.diffMode=true;S.remedied=new Proxy({},{get:()=>1});S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(id=>S.before[id]=mastery(id));
+  S.onItem=(s,ok)=>{if(s.dkey&&!s.cnt){s.cnt=1;const clean=ok&&!(s.it&&s.it.penalty);const P=DF();if(clean)P.diff=P.diff.filter(d=>d.k!==s.dkey);setTimeout(save,0);return;}onItem2(s,ok);};
+}
+/* fin de séance : texte adapté */
+const _endScreen2=endScreen;
+endScreen=function(o){const wasD=S&&(S.daily2||S.diffMode);const r=_endScreen2(o);
+  if(wasD){try{const p=DF(),el=[...document.querySelectorAll('p.muted')].find(x=>/Demain/.test(x.textContent));
+    const left=p.diff.length?EVERY-(p.nSess%EVERY||EVERY):0;
+    const txt=p.diff.length?(diffDue()?`🩹 Prochaine séance : obligatoire, pour vider tes ${p.diff.length} difficulté${p.diff.length>1?'s':''}.`:`🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} en attente · séance obligatoire dans ${left} séance${left>1?'s':''} (ou dès maintenant dans Moi).`):'🎉 Aucune difficulté en attente.';
+    if(el)el.textContent=txt;}catch(e){}}
+  return r;};
+/* accueil + onglet Moi */
+const _home3=home;
+home=function(){_home3();const go=$('go'),p=DF();
+  if(go){const due=diffDue(),left=EVERY-(p.nSess%EVERY);
+    go.innerHTML=due?`<span class="go-k">🩹 Séance obligatoire</span><span class="go-t">Vider mes difficultés <span class="go-a">→</span></span><span class="go-s">${p.diff.length} exercice${p.diff.length>1?'s':''} raté${p.diff.length>1?'s':''} à refaire, avec d'autres nombres</span>`
+      :`<span class="go-k">▶ Séance ${p.nSess+1} · ${STAGE_NAME[curStage()]}</span><span class="go-t">Séance du jour <span class="go-a">→</span></span><span class="go-s">10 exercices tirés au hasard dans tout le ${STAGE_NAME[curStage()].toLowerCase()}${p.diff.length?` · difficultés obligatoires dans ${left} séance${left>1?'s':''}`:''}</span>`;
+    go.onclick=startDaily;}
+  const ms=$('meStats');if(!ms)return;let d=document.getElementById('diffBox');if(!d){d=document.createElement('div');d.id='diffBox';ms.insertBefore(d,ms.firstChild.nextSibling);}
+  const L=[...p.diff].sort((a,b)=>b.n-a.n||b.t-a.t);
+  d.style.cssText='margin:.8em 0;padding:.8em 1em;border-radius:16px;background:#fff7ed;border:2px solid #fdba74';
+  d.innerHTML=`<div style="font-weight:800;font-size:1.05em">🩹 Mes difficultés (${L.length})</div>`+
+    (L.length?`<div style="font-size:.88em;margin:.4em 0;max-height:16em;overflow:auto">${L.slice(0,25).map(x=>`<div style="padding:.3em 0;border-bottom:1px solid #fed7aa"><b>${NOT(x.id)?NOT(x.id).n.title:x.id}</b>${x.n>1?` · ${x.n} fois`:''}<br><span style="color:#7c2d12">${x.q||''}</span></div>`).join('')}</div>
+      <button class="cta" id="diffGo" style="margin-top:.4em;background:#ea580c">Vider mes difficultés maintenant</button>
+      <div style="font-size:.8em;color:#9a3412;margin-top:.3em">Un exercice quitte la liste quand tu le réussis (avec d'autres nombres). Séance obligatoire toutes les ${EVERY} séances.</div>`
+     :`<div style="font-size:.9em;margin-top:.3em">Aucune pour l'instant. Chaque exercice raté viendra ici.</div>`);
+  const b=document.getElementById('diffGo');if(b)b.onclick=()=>startDiff(false);
+};
