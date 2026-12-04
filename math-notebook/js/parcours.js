@@ -218,7 +218,7 @@ function startPathReview(){
    ===================================================================== */
 const seqPos=id=>((PP().pos||{})[id]||0);
 /* maîtrisée = maîtrise estimée ≥ 80 % ET, pour une séquence rédigée, au moins 70 % de la séquence réussie */
-const isM=id=>{if((mastery(id)??0)<.8)return false;const n=NOT(id)&&NOT(id).n;return !n||!n.seq||seqPos(id)>=Math.ceil(.7*n.seq.length);};
+const isM=id=>{if(st.pp&&st.pp.acq&&st.pp.acq[id])return true;if((mastery(id)??0)<.8)return false;const n=NOT(id)&&NOT(id).n;return !n||!n.seq||seqPos(id)>=Math.ceil(.7*n.seq.length);};
 const seenN=id=>mastery(id)!=null;
 /* La séance pioche dans 5 domaines à la fois : les 5 premières unités du programme
    pas encore maîtrisées (nombres, relatifs, fractions, proportions, puissances…),
@@ -239,7 +239,8 @@ function dailyPlan(){
     PARC[li].units.forEach(u=>{const id=firstOk(realN(u));if(id&&front.length<5)front.push(id);});
   const old=id=>Lst[id]||'';
   const all=PARC.flatMap(s=>s.units.flatMap(realN));
-  const rev=all.filter(id=>isM(id)&&!tired(id)).sort((x,y)=>lt(x)-lt(y)||(mastery(x)-mastery(y))).slice(0,6);
+  // rappels espacés : au plus 2, seulement des notions acquises qui n'ont pas été vues depuis au moins 20 h
+  const rev=all.filter(id=>isM(id)&&!tired(id)&&Date.now()-lt(id)>20*3600e3).sort((x,y)=>lt(x)-lt(y)||(mastery(x)-mastery(y))).slice(0,2);
   // 10 questions : 4 ou 5 notions du niveau (2 questions chacune) + rappels
   const maxCore=rev.length?4:5;
   // notions déjà vues : les moins récemment travaillées d'abord (rotation sur tout le niveau)
@@ -303,19 +304,23 @@ function startDaily(){
     setTimeout(save,0);
     if(s.cnt)return;s.cnt=1;
     const clean=ok&&!(s.it&&s.it.penalty);
-    if(s.it&&s.it.seqIdx!=null){PP().pos=PP().pos||{};
-      const f=S.fast[s.nid]=S.fast[s.nid]||{streak:0};f.streak=clean?f.streak+1:0;
-      const L=NOT(s.nid).n.seq.length;
-      // 2 réussites d'affilée : on saute les questions faciles (2 de plus) ; 3 d'affilée sur une notion nouvelle : déjà acquise
-      if(clean)PP().pos[s.nid]=Math.max(seqPos(s.nid),s.it.seqIdx+1+(f.streak>=2?2:0));
-      if(clean&&f.streak>=3&&(S.before[s.nid]??0)<.8){
-        PP().pos[s.nid]=Math.max(seqPos(s.nid),Math.ceil(.7*L));st.m[s.nid]=Math.max(st.m[s.nid]??0,.85);
-        const nx=nextAfter(s.nid);
-        if(nx){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid){x.nid=nx;x.label='🆕 '+NOT(nx).n.title;
+    if(s.it&&s.it.seqIdx!=null){const pp=PP();pp.pos=pp.pos||{};pp.stk=pp.stk||{};pp.acq=pp.acq||{};pp.miss=pp.miss||{};
+      const id=s.nid,L=NOT(id).n.seq.length,was=!!pp.acq[id];
+      // série de réussites conservée d'une séance à l'autre
+      pp.stk[id]=clean?(pp.stk[id]||0)+1:0;
+      if(!clean){ if(was){pp.miss[id]=(pp.miss[id]||0)+1;if(pp.miss[id]>=2){delete pp.acq[id];pp.miss[id]=0;st.m[id]=Math.min(st.m[id]??.5,.6);}} return;}
+      pp.miss[id]=0;
+      // réussite : on avance ; dès la 2e réussite d'affilée on saute un exercice
+      pp.pos[id]=Math.max(seqPos(id),s.it.seqIdx+1+(pp.stk[id]>=2?1:0));
+      // 3 réussites d'affilée (même sur plusieurs séances) ou fin des exercices : notion acquise, on passe à la suite
+      if(!was&&(pp.stk[id]>=3||seqPos(id)>=L)){
+        pp.acq[id]=1;pp.pos[id]=Math.max(seqPos(id),Math.ceil(.7*L));st.m[id]=Math.max(st.m[id]??0,.85);
+        const nx=nextAfter(id);
+        if(nx){S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===id){x.nid=nx;x.label='🆕 '+NOT(nx).n.title;
             const nn=NOT(nx).n;if(nn.seq){x.it=seqItem(nx,pickSeq(nx,S.usedQ));}else{delete x.it;x.gen={fmts:['qcm','input']};}}});
           if(!S.ids.includes(nx)){S.ids.push(nx);S.before[nx]=mastery(nx);}}
-        toast('⚡ Déjà acquis : '+NOT(s.nid).n.title);return;}
-      if(clean){let k=0;S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===s.nid&&x.it&&x.it.seqIdx!=null){x.it=seqItem(s.nid,pickSeq(s.nid,S.usedQ));}});}
+        toast('✅ Acquis : '+NOT(id).n.title);return;}
+      S.queue.forEach((x,i)=>{if(i>0&&x.kind==='item'&&x.nid===id&&x.it&&x.it.seqIdx!=null)x.it=seqItem(id,pickSeq(id,S.usedQ));});
       return;}
     const f=S.fast[s.nid]=S.fast[s.nid]||{n:0,ok:0};f.n++;if(clean)f.ok++;
     if(f.n===2&&f.ok===2&&(S.before[s.nid]??0)<.8){
