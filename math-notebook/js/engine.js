@@ -128,7 +128,7 @@ function renderItem(s,box,onAnswer){
     card.addEventListener('pointermove',e=>{if(x0!==null)card.style.transform=`translateX(${e.clientX-x0}px) rotate(${(e.clientX-x0)/20}deg)`;});
     card.addEventListener('pointerup',e=>{const d=e.clientX-x0;x0=null;card.style.transform='';if(Math.abs(d)>70&&!done)choose(d>0?1:0);});
   }else if(T==='input'){
-    zone.innerHTML=`<div class="inp"><span id="iv">&nbsp;</span></div><div class="kpad">${['7','8','9','4','5','6','1','2','3','−','0',','].map(k=>`<button class="key">${k}</button>`).join('')}<button class="key del">⌫</button><button class="key okk">Valider</button></div>`;
+    zone.innerHTML=`<div class="inp"><span id="iv">&nbsp;</span></div><div class="kpad">${['7','8','9','⌫','4','5','6','−','1','2','3',',','0'].map(k=>k==='⌫'?'<button class="key del">⌫</button>':`<button class="key">${k}</button>`).join('')}<button class="key okk">Valider</button></div>`;
     let v='';const iv=zone.querySelector('#iv');window._setAns=x=>{v=String(x).slice(0,12);iv.textContent=v||' ';};
     zone.querySelectorAll('.key').forEach(k=>k.onclick=()=>{
       const t=k.textContent;

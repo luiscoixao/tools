@@ -29,23 +29,23 @@ const PARC=[
   {t:'Probabilités',n:['pb1']},
  ]},
  {t:'4e',sub:'Collège',ic:'🌳',c:['#2dd4bf','#0d9488','#134e4a'],units:[
-  {t:'Multiplier et diviser des relatifs',n:['rel2']},
+  {t:'Multiplier et diviser des relatifs',n:['mr1']},
   {t:'Multiplier et diviser des fractions',n:['fr5','fr6']},
-  {t:'Puissances',n:['pui1','pui2','pui3']},
-  {t:'Racine carrée',n:['rac1']},
-  {t:'Développer',n:['lit2']},
-  {t:'Équations du premier degré',n:['alg1']},
-  {t:'Pythagore',n:['geo1']},
-  {t:'Vitesses et échelles',n:['prp3']},
-  {t:'Médiane et étendue',n:['sta2']},
+  {t:'Puissances',n:['pu1','pu2','pu3']},
+  {t:'Racine carrée',n:['rc1']},
+  {t:'Développer',n:['dv1']},
+  {t:'Équations du premier degré',n:['eq1']},
+  {t:'Pythagore',n:['py1']},
+  {t:'Vitesses et échelles',n:['vi1']},
+  {t:'Médiane et étendue',n:['md1']},
  ]},
  {t:'3e',sub:'Collège · brevet',ic:'🏞️',c:['#22d3ee','#0891b2','#164e63'],units:[
-  {t:'Factoriser',n:['lit3','alg2']},
-  {t:'Équations produit',n:['alg3']},
-  {t:'Thalès',n:['tha1']},
-  {t:'Trigonométrie',n:['tha2']},
-  {t:'Fonctions linéaires et affines',n:['fon1','fon2']},
-  {t:'Quartiles',n:['~Quartiles et boîtes à moustaches']},
+  {t:'Factoriser',n:['fc1']},
+  {t:'Équations produit',n:['ep1']},
+  {t:'Thalès',n:['th1']},
+  {t:'Trigonométrie',n:['tg1']},
+  {t:'Fonctions',n:['fn1','fa1']},
+  {t:'Quartiles',n:['qu1']},
  ]},
  {t:'Seconde',sub:'Les outils du lycée',ic:'🏝️',c:['#38bdf8','#0284c7','#0c4a6e'],units:[
   {t:'Les ensembles de nombres',n:['ens1','ens2','ens3']},
@@ -508,7 +508,7 @@ function bigKeys(){const G={};try{for(let i=0;i<localStorage.length;i++){const k
    ===================================================================== */
 const STAGES=[['6e','5e','4e','3e'],['Seconde'],['Première spécialité'],['Terminale spécialité'],['Licence 1']];
 const STAGE_NAME=['Collège','Seconde','Première','Terminale','Licence'];
-function stageOf(i){return PARC.filter(s=>STAGES[i].includes(s.t)).flatMap(s=>s.units.flatMap(realN));}
+function stageOf(i){const ids=PARC.filter(s=>STAGES[i].includes(s.t)).flatMap(s=>s.units.flatMap(realN));return i===0?ids.filter(id=>NOT(id)&&NOT(id).n.seq):ids;}
 function curStage(){for(let i=0;i<STAGES.length;i++){const ids=stageOf(i);if(!ids.length)continue;const a=ids.filter(isM).length;if(a<.85*ids.length)return i;}return STAGES.length-1;}
 function DF(){const p=PP();p.diff=p.diff||[];p.nSess=p.nSess||0;p.rec=p.rec||{};return p;}
 const EVERY=10;
