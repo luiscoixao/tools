@@ -1,0 +1,125 @@
+/* =====================================================================
+   MÉTHODE D'APPRENTISSAGE (décembre 2026)
+   Fondée sur : enseignement explicite par petites étapes (Rosenshine), exemples résolus puis
+   exercices guidés dont l'aide s'efface (charge cognitive, Sweller/Renkl), concret → image → abstrait
+   (« manipuler, verbaliser, abstraire », rapport Villani-Torossian), pratique mélangée seulement sur
+   des notions apprises (Rohrer), rappels espacés (Dunlosky et al. 2013), correction qui explique.
+
+   Séance du jour (≈ 5 min) :
+     1. UNE notion à apprendre, dans l'ordre du programme :
+        - 1re fois : situation concrète + schéma + règle, exemple résolu pas à pas,
+          exercice guidé (premières étapes faites), puis exercices seul ;
+        - les fois suivantes : exercices seul (exemple résolu remontré si erreurs la fois d'avant).
+        Notion acquise après 3 réussites d'affilée → la suivante s'ouvre.
+     2. Jusqu'à 5 rappels mélangés sur les notions DÉJÀ acquises, à intervalles croissants
+        (1, 3, 7, 21, 60 jours).
+     3. Exercices ratés → « Mes difficultés » ; séance obligatoire toutes les 10 séances.
+   ===================================================================== */
+(function(){
+const DAY=864e5,GAPS=[1,3,7,21,60];
+const ORDER=()=>PARC.filter(s=>['6e','5e','4e','3e'].includes(s.t)).flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq)
+  .concat(PARC.filter(s=>!['6e','5e','4e','3e'].includes(s.t)).flatMap(s=>s.units.flatMap(realN)));
+function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
+const acquired=id=>!!M().acq[id];
+function current(){return ORDER().find(id=>!acquired(id));}
+function nextOf(id){const o=ORDER(),i=o.indexOf(id);return o.slice(i+1).find(x=>!acquired(x));}
+function dueReviews(n){const p=M(),now=Date.now();
+  Object.keys(p.acq).forEach(id=>{if(!p.sr[id])p.sr[id]={l:0,d:now};});
+  return Object.keys(p.acq).filter(id=>NOT(id)&&p.sr[id]&&p.sr[id].d<=now).sort((a,b)=>p.sr[a].d-p.sr[b].d).slice(0,n);}
+
+/* ---------- briques de séance ---------- */
+const stepTxt=st=>`<b>${st[0]}</b> : ${st[1]}`;
+function firstWithSteps(id,from){const L=NOT(id).n.seq.length;for(let k=0;k<L;k++){const i=(from+k)%L;const it=seqItem(id,i);if(it.steps&&it.steps.length>=2)return i;}return from%L;}
+function introCard(id){const n=NOT(id).n,I=window.INTRO&&INTRO[id];
+  const lines=[];
+  if(I){lines.push(`<div class="sit">${I.sit}</div>${I.fig?`<div class="lfig">${I.fig}</div>`:''}`);if(I.say)lines.push(`<div class="say">💬 ${I.say}</div>`);}
+  else lines.push(`<div class="sit">${n.hook||''}</div>`);
+  lines.push(`<div class="rcard" style="--k:#7c3aed"><div class="rc-t">💡 À retenir</div><div class="rc-b">${n.rule||''}</div></div>`);
+  return {kind:'ex',label:'Nouvelle notion · '+n.title,title:I&&I.t?I.t:n.title,lines,nid:id};}
+function workedEx(id,i){const it=seqItem(id,i);const good=String(it.a[0]);
+  return {kind:'ex',label:'Exemple résolu',title:it.q,lines:[...(it.steps||[]).map(stepTxt),`<b>Réponse :</b> ${/^\$|^</.test(good)?good:'$'+good+'$'}`],nid:id};}
+function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
+  if(st.length>=2){const given=st.slice(0,st.length-1);it.q=it.q+`<div class="given"><div class="gv-h">✍️ Le début est fait, termine :</div>${given.map(s=>`<div>${stepTxt(s)}</div>`).join('')}</div>`;}
+  it.guided=true;return {kind:'item',nid:id,label,it};}
+function solo(id,i,label){return {kind:'item',nid:id,label,it:seqItem(id,i)};}
+function reviewItem(id){const n=NOT(id).n;const L=n.seq.length;const i=ri(Math.floor(L/3),L-1);return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
+
+/* ---------- la séance du jour ---------- */
+function startLesson(){
+  if(typeof diffDue==='function'&&diffDue())return startDiff(true);
+  const p=M(),id=current();
+  if(!id)return toast('🎉 Tout le programme est acquis !');
+  const n=NOT(id).n,L=n.seq.length,pos=Math.min(p.pos[id]||0,L-1),q=[];
+  const revs=dueReviews(5);
+  const tag='📘 '+n.title;
+  if(!p.intro[id]){
+    // 1re rencontre : concret → règle → exemple résolu → guidé → seul
+    q.push(introCard(id));
+    const i0=firstWithSteps(id,pos);
+    q.push(workedEx(id,i0));
+    q.push(guided(id,i0,'✍️ À toi, guidé · '+n.title));
+    q.push(solo(id,i0,tag));
+    q.push(solo(id,Math.min(i0+1,L-1),tag));
+    if(revs.length<3)q.push(solo(id,Math.min(i0+2,L-1),tag));
+  }else{
+    if(p.err[id]){q.push(workedEx(id,firstWithSteps(id,pos)));q.push(guided(id,pos,'✍️ À toi, guidé · '+n.title));}
+    const k=revs.length>=4?3:5;for(let j=0;j<k;j++)q.push(solo(id,Math.min(pos+j,L-1),tag));
+  }
+  revs.forEach(r=>q.push(reviewItem(r)));
+  const items=q.filter(x=>x.kind==='item');
+  openSession({mode:'practice',title:'Séance du jour',icon:'📘',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;M().intro[id]=1;if(S.introNext)M().intro[S.introNext]=1;save();endScreen({bonus:20,perfect:true});}});
+  S.adaptive=true;S.lesson=id;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
+  S.ids=[...new Set(items.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
+  S.errHere=0;
+  S.onItem=onItemL;
+}
+function onItemL(s,ok){
+  if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
+  if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
+  const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');
+  const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
+  if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
+    if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}
+    else{r.l=0;r.d=Date.now()+DAY;addDiff();r.miss=(r.miss||0)+1;if(r.miss>=2){delete p.acq[id];r.miss=0;p.pos[id]=Math.floor(NOT(id).n.seq.length/3);p.err[id]=1;}}
+    if(clean)r.miss=0;setTimeout(save,0);return;}
+  if(id!==S.lesson){setTimeout(save,0);return;}
+  if(s.it&&s.it.guided){if(!clean)S.errHere++;setTimeout(save,0);return;}   // l'exercice guidé n'est pas noté
+  const L=NOT(id).n.seq.length;
+  if(clean){p.stk[id]=(p.stk[id]||0)+1;p.pos[id]=Math.max(p.pos[id]||0,(s.it.seqIdx||0)+1);
+    if(p.stk[id]>=3&&!p.acq[id]){p.acq[id]=1;p.sr[id]={l:0,d:Date.now()+DAY};st.m[id]=Math.max(st.m[id]??0,.85);delete p.err[id];
+      toast('✅ Acquis : '+NOT(id).n.title+(nextOf(id)?' · prochaine notion : '+NOT(nextOf(id)).n.title:''));
+      // notion acquise : on enchaîne sur la découverte de la notion suivante (situation, exemple résolu, exercice guidé)
+      S.queue=S.queue.filter((x,i)=>i===0||x.nid!==id||x.review);
+      const nx=nextOf(id);
+      if(nx&&!p.intro[nx]&&NOT(nx).n.seq){const i0=firstWithSteps(nx,0);const ins=[introCard(nx),workedEx(nx,i0),guided(nx,i0,'✍️ À toi, guidé · '+NOT(nx).n.title)];
+        const at=S.queue.findIndex((x,i)=>i>0&&x.review);S.queue.splice(at<0?S.queue.length:at,0,...ins);S.introNext=nx;}}}
+  else{p.stk[id]=0;p.err[id]=1;S.errHere++;addDiff();}
+  setTimeout(save,0);
+}
+window.startLesson=startLesson;
+
+/* ---------- accueil ---------- */
+const _homeM=home;
+home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current();
+  const due=typeof diffDue==='function'&&diffDue(),revs=dueReviews(5).length;
+  if(due){go.onclick=startLesson;return;}
+  const fresh=id&&!p.intro[id];
+  go.innerHTML=`<span class="go-k">▶ Séance ${p.nSess+1} · 5 minutes</span><span class="go-t">${id?(fresh?'Nouvelle notion : ':'On continue : ')+NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span><span class="go-s">${fresh?'Explication, exemple résolu, exercices guidés':'Exercices sur cette notion'}${revs?` · ${revs} rappel${revs>1?'s':''}`:''}</span>`;
+  go.onclick=startLesson;
+};
+window.startDaily=startLesson;
+
+/* fin de séance : ce qui vient ensuite */
+const _endM=endScreen;
+endScreen=function(o){const id=S&&S.lesson;const r=_endM(o);
+  if(id){try{const p=M(),nx=current(),el=[...document.querySelectorAll('p.muted')].find(x=>/Demain|difficult|séance/i.test(x.textContent));
+    const t=acquired(id)?`✅ « ${NOT(id).n.title} » est acquise. Prochaine séance : ${nx?'nouvelle notion « '+NOT(nx).n.title+' »':'révisions'}.`
+      :`Prochaine séance : on continue « ${NOT(id).n.title} »${p.err[id]?', avec un nouvel exemple résolu':''}.`;
+    if(el)el.textContent=t;}catch(e){}}
+  return r;};
+
+/* styles */
+const css=document.createElement('style');css.textContent=`.sit{font-size:19px;line-height:1.45}.say{background:#f0fdf4;color:#14532d;border-radius:14px;padding:10px 12px;font-size:17px}
+.given{margin-top:10px;background:#f5f3ff;border:2px dashed #c4b5fd;border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.4}.gv-h{font-weight:800;color:#5b21b6;margin-bottom:4px}
+.exs .rcard{margin-top:4px}`;document.head.appendChild(css);
+})();
