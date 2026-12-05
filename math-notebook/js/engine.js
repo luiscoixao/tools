@@ -128,13 +128,18 @@ function renderItem(s,box,onAnswer){
     card.addEventListener('pointermove',e=>{if(x0!==null)card.style.transform=`translateX(${e.clientX-x0}px) rotate(${(e.clientX-x0)/20}deg)`;});
     card.addEventListener('pointerup',e=>{const d=e.clientX-x0;x0=null;card.style.transform='';if(Math.abs(d)>70&&!done)choose(d>0?1:0);});
   }else if(T==='input'){
-    zone.innerHTML=`<div class="inp"><span id="iv">&nbsp;</span></div><div class="kpad">${['7','8','9','⌫','4','5','6','−','1','2','3',',','0'].map(k=>k==='⌫'?'<button class="key del">⌫</button>':`<button class="key">${k}</button>`).join('')}<button class="key okk">Valider</button></div>`;
-    let v='';const iv=zone.querySelector('#iv');window._setAns=x=>{v=String(x).slice(0,12);iv.textContent=v||' ';};
+    const KEYS=['7','8','9','÷','⌫','4','5','6','×','(','1','2','3','−',')','0',',','+'];
+    zone.innerHTML=`<div class="inp"><span id="iv">&nbsp;</span><div id="ivr"></div></div><div class="kpad">${KEYS.map(k=>k==='⌫'?'<button class="key del">⌫</button>':`<button class="key${'÷×−+()'.includes(k)?' op':''}">${k}</button>`).join('')}<button class="key okk">Valider</button></div>`;
+    let v='';const iv=zone.querySelector('#iv'),ivr=zone.querySelector('#ivr');
+    // calcul de la saisie : chiffres, virgule, + − × ÷ et parenthèses
+    const evalv=x=>{const e=x.replace(/,/g,'.').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/');if(!/^[0-9.+\-*/() ]+$/.test(e))return NaN;try{const r=Function('"use strict";return ('+e+')')();return typeof r==='number'&&isFinite(r)?r:NaN;}catch(_){return NaN;}};
+    const show=()=>{iv.textContent=v||' ';const hasOp=/[+×÷()]|.−/.test(v);const r=evalv(v);ivr.textContent=hasOp&&!isNaN(r)?'= '+String(Math.round(r*1e6)/1e6).replace('.',','):'';};
+    window._setAns=x=>{v=String(x).slice(0,24);show();};
     zone.querySelectorAll('.key').forEach(k=>k.onclick=()=>{
       const t=k.textContent;
-      if(k.classList.contains('okk')){if(!v)return;const n=parseFloat(v.replace(',','.').replace('−','-'));const ok=Math.abs(n-s.ans)<1e-6;iv.parentNode.classList.add(ok?'ok':'ko');finish(ok,false,{val:n});return;}
-      if(k.classList.contains('del'))v=v.slice(0,-1);else if(t==='−'){v=v.startsWith('−')?v.slice(1):'−'+v;}else if(v.length<9)v+=t;
-      iv.textContent=v||' ';});
+      if(k.classList.contains('okk')){if(!v)return;const n=evalv(v);if(isNaN(n)){iv.parentNode.classList.add('shake');setTimeout(()=>iv.parentNode.classList.remove('shake'),400);return;}const ok=Math.abs(n-s.ans)<1e-6;iv.parentNode.classList.add(ok?'ok':'ko');finish(ok,false,{val:n});return;}
+      if(k.classList.contains('del'))v=v.slice(0,-1);else if(v.length<24)v+=t;
+      show();});
   }else if(T==='match'){
     const L=s.pairs.map((p,i)=>({t:p[0],i})),R=shuffle(s.pairs.map((p,i)=>({t:p[1],i})));
     zone.innerHTML=`<div class="match"><div class="mcol">${L.map(x=>`<button class="mt" data-s="L" data-i="${x.i}">${x.t}</button>`).join('')}</div><div class="mcol">${R.map(x=>`<button class="mt" data-s="R" data-i="${x.i}">${x.t}</button>`).join('')}</div></div>`;
