@@ -51,6 +51,7 @@ function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id)
 /* ---------- la séance du jour ---------- */
 function startLesson(){
   if(typeof diffDue==='function'&&diffDue())return startDiff(true);
+  if(fundDue())return startFund();
   const p=M(),id=current();
   if(!id)return toast('Tout le programme rédigé est acquis.');
   /* séance sobre : uniquement des exercices (effet de renversement de l'expertise : pour quelqu'un qui a
@@ -92,6 +93,51 @@ function onItemL(s,ok){
   setTimeout(save,0);
 }
 window.startLesson=startLesson;
+/* ---------- « Mes difficultés » : chaque difficulté est présentée autrement à chaque passage ----------
+   On fait tourner 5 méthodes reconnues : exemple résolu jumeau (Sweller), analyse d'une erreur
+   (exemples incorrects, Große & Renkl), étapes guidées (estompage, Renkl), marche intermédiaire plus
+   simple (étayage), rappel de la règle avant l'exercice (récupération avec indice). */
+const DMETH=['Exemple résolu jumeau','Trouver l\'erreur','Pas à pas guidé','Marche intermédiaire','Rappel de la règle'];
+function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2);
+  let m=(d.m||0)%DMETH.length;const out=[],lab=k=>'🩹 '+DMETH[k]+' · '+n.title;
+  const main=it=>({kind:'item',nid:d.id,label:lab(m),it,dkey:d.k});
+  if(m===1){const it=seqItem(d.id,i);if(it.type==='qcm'&&it.a.length>1&&it.errs&&it.errs[0]){const w=String(it.a[1]);
+      it.q=`<div class="given"><div class="gv-h">🔎 Un élève a répondu ${/^\$|^</.test(w)?w:'$'+w+'$'} : c'est faux.</div>${it.errs[0]}</div>`+it.q+'<div style="font-size:.85em;color:#5b21b6;margin-top:4px">Quelle est la bonne réponse ?</div>';out.push(main(it));d.m=(d.m||0)+1;return out;}
+    m=2;d.m=(d.m||0)+1;}   // pas de mauvaise réponse à analyser : on passe au pas à pas, et la prochaine fois à la méthode suivante
+  if(m===0){out.push(workedEx(d.id,i));out.push(main(seqItem(d.id,i)));}
+  else if(m===2){const g=guided(d.id,i,lab(2));g.dkey=d.k;out.push(g);}
+  else if(m===3){out.push({kind:'item',nid:d.id,label:lab(3)+' (échauffement)',it:seqItem(d.id,Math.max(0,i-2)),warm:true});out.push(main(seqItem(d.id,i)));}
+  else{out.push({kind:'ex',label:lab(4),title:n.title,lines:[`<div class="rcard"><div class="rc-b">${n.rule||''}</div></div>`],nid:d.id});out.push(main(seqItem(d.id,i)));}
+  d.m=(d.m||0)+1;return out;}
+startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente');return;}
+  const list=[...p.diff].sort((a,b)=>a.t-b.t).slice(0,5);const q=list.flatMap(diffBlock);
+  if(!q.length){p.diff=[];save();return;}
+  openSession({mode:'practice',title:forced?'Séance obligatoire · Mes difficultés':'Mes difficultés',icon:'🩹',color:'#dc2626',queue:q,
+    onEnd:()=>{const P=M();if(forced&&!P.diff.length)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+  S.adaptive=true;S.lean=true;S.diffMode=true;S.lesson=null;S.remedied=new Proxy({},{get:()=>1});S.acqNow=[];
+  S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
+  S.onItem=(s,ok)=>{if(s.cnt)return;s.cnt=1;const P=M();if(!s.dkey){setTimeout(save,0);return;}
+    const clean=ok&&!(s.it&&s.it.penalty);if(clean)P.diff=P.diff.filter(x=>x.k!==s.dkey);else{const x=P.diff.find(x=>x.k===s.dkey);if(x){x.n++;x.t=Date.now();}}setTimeout(save,0);};};
+window.startDiff=startDiff;
+/* ---------- révision des fondamentaux : toutes les 10 séances (séances 6, 16, 26…) ----------
+   10 exercices sur 10 notions de base différentes, déjà acquises ; à chaque fois d'autres notions
+   et d'autres types d'exercices (on évite ceux des révisions précédentes). */
+const FUND=['fr2','fr3','fr4','fr5','fr6','pp1','pp2','pc1','re1','pr1','mr1','mu1','ex1','pu1','pu2','pu3','rc1','dv1','fc1','eq1','ep1','py1','th1','tg1','pe1','ar1','vo1','an1','tr1','mo1','md1','pb1','fn1','fa1','vi1',
+  's2n2','s2n4','s2c1','s2c2','s2f1','s2g1','s2g2','s2p1','p1a','p1c','p1d','p1f','p1h'];
+function fundDue(){const p=M();return p.nSess>0&&p.nSess%10===5;}
+function startFund(){const p=M();p.fund=p.fund||{};const now=Date.now();
+  let pool=FUND.filter(id=>NOT(id)&&NOT(id).n.seq&&p.acq[id]);
+  if(pool.length<10)pool=pool.concat(FUND.filter(id=>NOT(id)&&NOT(id).n.seq&&!pool.includes(id)&&LV(id)<=frontier()));
+  // les notions les moins récemment révisées d'abord, un peu de hasard
+  pool.sort((a,b)=>((p.fund[a]&&p.fund[a].t)||0)-((p.fund[b]&&p.fund[b].t)||0)||Math.random()-.5);
+  const ids=pool.slice(0,10).sort(()=>Math.random()-.5);
+  const q=ids.map(id=>{const n=NOT(id).n,L=n.seq.length,f=p.fund[id]||{u:[]};
+    let c=[];for(let i=0;i<L;i++)if(!f.u.includes(i))c.push(i);if(!c.length){f.u=[];c=[...Array(L).keys()];}
+    const i=pick(c);f.u.push(i);f.t=now;p.fund[id]=f;
+    return {kind:'item',nid:id,label:'🧱 Fondamentaux · '+n.title+' ('+PARC[LV(id)].t+')',it:seqItem(id,i),review:true};});
+  openSession({mode:'practice',title:'Révision des fondamentaux',icon:'🧱',color:'#0f766e',queue:q,onEnd:()=>{M().nSess++;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+  S.adaptive=true;S.lean=true;S.fund=true;S.lesson=null;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
+  S.ids=[...new Set(ids)];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));S.acqNow=[];S.onItem=onItemL;}
 const _toastM=toast;toast=function(t){if(S&&S.lean&&!/mémoire|enregistr/i.test(t))return;_toastM(t);};
 
 /* ---------- accueil ---------- */
@@ -99,6 +145,7 @@ const _homeM=home;
 home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current();
   const due=typeof diffDue==='function'&&diffDue(),revs=dueReviews(3).length;
   if(due){go.onclick=startLesson;return;}
+  if(fundDue()){go.innerHTML=`<span class="go-k">🧱 Toutes les 10 séances</span><span class="go-t">Révision des fondamentaux <span class="go-a">→</span></span><span class="go-s">10 exercices sur 10 notions de base différentes</span>`;go.onclick=startLesson;return;}
   go.innerHTML=`<span class="go-k">▶ ${id?PARC[LV(id)].t:''} · 10 exercices</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
   go.onclick=startLesson;
   const pp=$('ppath');if(pp){const lv=id?LV(id):PARC.length-1;
@@ -126,7 +173,7 @@ const _endM=endScreen;
 endScreen=function(o){const id=S&&S.lesson,lean=S&&S.lean,acqNow=S&&S.acqNow||[],nq=S?S.nq:0,miss=S?[...S.missed].length:0;const r=_endM(o);
   if(lean){try{const nx=current();$B().innerHTML=`<div class="end" style="padding-top:2em"><h2>${nq-miss} / ${nq}</h2><p class="muted">du premier coup</p>
     ${acqNow.length?`<p>✅ Acquis : <b>${acqNow.map(x=>NOT(x).n.title).join(', ')}</b></p>`:''}
-    <p>Prochaine séance : <b>${nx?NOT(nx).n.title:'révisions'}</b></p>${M().diff.length?`<p class="muted">🩹 ${M().diff.length} difficulté${M().diff.length>1?'s':''} en attente</p>`:''}</div>`;cta('Retour',closeSession);}catch(e){}return r;}try{document.querySelectorAll('.row .box').forEach(b=>{if(/XP\s*$/.test(b.textContent))b.remove();});document.querySelectorAll('.unlock').forEach(u=>{if(/XP/.test(u.textContent))u.remove();});}catch(e){}
+    <p>Prochaine séance : <b>${fundDue()?'révision des fondamentaux':(typeof diffDue==='function'&&diffDue())?'vider tes difficultés':nx?NOT(nx).n.title:'révisions'}</b></p>${M().diff.length?`<p class="muted">🩹 ${M().diff.length} difficulté${M().diff.length>1?'s':''} en attente</p>`:''}</div>`;cta('Retour',closeSession);}catch(e){}return r;}try{document.querySelectorAll('.row .box').forEach(b=>{if(/XP\s*$/.test(b.textContent))b.remove();});document.querySelectorAll('.unlock').forEach(u=>{if(/XP/.test(u.textContent))u.remove();});}catch(e){}
   if(id){try{const p=M(),nx=current(),el=[...document.querySelectorAll('p.muted')].find(x=>/Demain|difficult|séance/i.test(x.textContent));
     const t=acquired(id)?`✅ « ${NOT(id).n.title} » est acquise. Prochaine séance : ${nx?'nouvelle notion « '+NOT(nx).n.title+' »':'révisions'}.`
       :`Prochaine séance : on continue « ${NOT(id).n.title} »${p.err[id]?', avec un nouvel exemple résolu':''}.`;
