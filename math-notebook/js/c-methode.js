@@ -93,6 +93,12 @@ function onItemL(s,ok){
   setTimeout(save,0);
 }
 window.startLesson=startLesson;
+/* rappel de cours abrégé : la ligne de la règle qui ressemble le plus à la question */
+window.shortRule=function(it){try{const n=it&&it.nid&&NOT(it.nid)&&NOT(it.nid).n;if(!n||!n.rule)return '';
+  const d=document.createElement('div');d.innerHTML=n.rule;let lines=[...d.querySelectorAll('.legend > div')].map(x=>x.innerHTML);if(!lines.length)lines=[n.rule];
+  const words=t=>new Set(String(t).toLowerCase().replace(/<[^>]+>/g,' ').replace(/\\[a-z]+/g,' ').match(/[a-zà-ÿ0-9√²³π%]{2,}/g)||[]);
+  const q=words(it.q+' '+(it.steps||[]).map(x=>x.join(' ')).join(' '));let best=lines[0],bs=-1;
+  lines.forEach(l=>{let sc=0;words(l).forEach(w=>{if(q.has(w))sc++;});if(sc>bs){bs=sc;best=l;}});return best;}catch(e){return '';}};
 /* ---------- « Mes difficultés » : chaque difficulté est présentée autrement à chaque passage ----------
    On fait tourner 5 méthodes reconnues : exemple résolu jumeau (Sweller), analyse d'une erreur
    (exemples incorrects, Große & Renkl), étapes guidées (estompage, Renkl), marche intermédiaire plus
