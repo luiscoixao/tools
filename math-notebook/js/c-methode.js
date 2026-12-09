@@ -20,7 +20,12 @@ const DAY=864e5,GAPS=[1,3,7,21,60];
 const ORDER=()=>PARC.flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq);   // seulement les notions rédigées
 function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
 const acquired=id=>!!M().acq[id];
-function current(){return ORDER().find(id=>!acquired(id));}
+/* niveau en cours = le plus haut niveau déjà commencé ; les notions non validées des niveaux en dessous
+   (trous laissés par l'ancienne méthode) ne ramènent PAS en arrière : elles passent en rappels. */
+const LV=id=>PARC.findIndex(s=>s.units.some(u=>realN(u).includes(id)));
+function frontier(){const p=M();let f=0;Object.keys(p.intro).concat(Object.keys(p.acq)).forEach(id=>{if(NOT(id)&&NOT(id).n.seq){const l=LV(id);if(l>f)f=l;}});return f;}
+function fillGaps(){const p=M(),f=frontier(),now=Date.now();ORDER().forEach(id=>{if(!p.acq[id]&&LV(id)<f){p.acq[id]=1;p.sr[id]={l:0,d:now};}});}
+function current(){fillGaps();const f=frontier();return ORDER().find(id=>!acquired(id)&&LV(id)>=f);}
 function nextOf(id){const o=ORDER(),i=o.indexOf(id);return o.slice(i+1).find(x=>!acquired(x));}
 function dueReviews(n){const p=M(),now=Date.now();
   Object.keys(p.acq).forEach(id=>{if(!p.sr[id])p.sr[id]={l:0,d:now};});
@@ -41,7 +46,7 @@ function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
   if(st.length>=2){const given=st.slice(0,st.length-1);it.q=it.q+`<div class="given"><div class="gv-h">✍️ Le début est fait, termine :</div>${given.map(s=>`<div>${stepTxt(s)}</div>`).join('')}</div>`;}
   it.guided=true;return {kind:'item',nid:id,label,it};}
 function solo(id,i,label){return {kind:'item',nid:id,label,it:seqItem(id,i)};}
-function reviewItem(id){const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
+function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel ('+lvn+') · '+n.title,it:seqItem(id,i),review:true};}
 
 /* ---------- la séance du jour ---------- */
 function startLesson(){
@@ -49,7 +54,7 @@ function startLesson(){
   const p=M(),id=current();
   if(!id)return toast('🎉 Tout le programme est acquis !');
   const n=NOT(id).n,L=n.seq.length,pos=Math.min(p.pos[id]||0,L-1),q=[];
-  const revs=dueReviews(5);
+  const revs=dueReviews(3);
   const tag='📘 '+n.title;
   if(!p.intro[id]){
     // 1re rencontre : concret → règle → exemple résolu → guidé → seul
@@ -80,7 +85,7 @@ function onItemL(s,ok){
   const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}
-    else{r.l=0;r.d=Date.now()+DAY;addDiff();r.miss=(r.miss||0)+1;if(r.miss>=2){delete p.acq[id];r.miss=0;p.pos[id]=Math.floor(NOT(id).n.seq.length/3);p.err[id]=1;}}
+    else{r.l=0;r.d=Date.now()+DAY;addDiff();r.miss=(r.miss||0)+1;/* reste acquise : l'exercice raté va dans « Mes difficultés » */}
     if(clean)r.miss=0;setTimeout(save,0);return;}
   if(id!==S.lesson){setTimeout(save,0);return;}
   if(s.it&&s.it.guided){if(!clean)S.errHere++;setTimeout(save,0);return;}   // l'exercice guidé n'est pas noté
@@ -101,13 +106,21 @@ window.startLesson=startLesson;
 /* ---------- accueil ---------- */
 const _homeM=home;
 home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current();
-  const due=typeof diffDue==='function'&&diffDue(),revs=dueReviews(5).length;
+  const due=typeof diffDue==='function'&&diffDue(),revs=dueReviews(3).length;
   if(due){go.onclick=startLesson;return;}
   const fresh=id&&!p.intro[id];
-  go.innerHTML=`<span class="go-k">▶ Séance ${p.nSess+1} · 5 minutes</span><span class="go-t">${id?(fresh?'Nouvelle notion : ':'On continue : ')+NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span><span class="go-s">${fresh?'Explication, exemple résolu, exercices guidés':'Exercices sur cette notion'}${revs?` · ${revs} rappel${revs>1?'s':''}`:''}</span>`;
+  go.innerHTML=`<span class="go-k">▶ Séance ${p.nSess+1} · ${id?PARC[LV(id)].t:''} · 5 minutes</span><span class="go-t">${id?(fresh?'Nouvelle notion : ':'On continue : ')+NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span><span class="go-s">${fresh?'Explication, exemple résolu, exercices guidés':'Exercices sur cette notion'}${revs?` · ${revs} rappel${revs>1?'s':''}`:''}</span>`;
   go.onclick=startLesson;
 };
 window.startDaily=startLesson;
+const _homeW=home;
+home=function(){_homeW();const ms=$('meStats');if(!ms)return;const p=M(),id=current();
+  let d=document.getElementById('whereBox');if(!d){d=document.createElement('div');d.id='whereBox';ms.insertBefore(d,ms.firstChild);}
+  const rows=PARC.map(sec=>{const ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq);if(!ids.length)return '';const a=ids.filter(x=>p.acq[x]).length;
+    return `<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${sec.t}</span><b>${a} / ${ids.length}</b></div>`;}).join('');
+  [...ms.children].forEach(c=>{if(c!==d&&/notions\s*maîtrisées|premiers tests/.test(c.innerText||''))c.style.display='none';});
+  d.style.cssText='margin:.8em 0;padding:.8em 1em;border-radius:16px;background:#f5f3ff;border:2px solid #c4b5fd';
+  d.innerHTML=`<div style="font-weight:800;font-size:1.05em">📍 Où j'en suis</div><div style="margin:.3em 0 .5em">${id?`Notion en cours : <b>${NOT(id).n.title}</b> (${PARC[LV(id)].t})`:'Tout le programme rédigé est acquis'}</div><div style="font-size:.9em">${rows}</div><div style="font-size:.8em;color:#5b21b6;margin-top:.4em">Notions acquises par niveau. Les rappels « 🔁 » reviennent sur des notions déjà vues, pour ne pas les oublier.</div>`;};
 
 /* fin de séance : ce qui vient ensuite */
 const _endM=endScreen;
