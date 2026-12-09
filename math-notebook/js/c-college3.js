@@ -13,7 +13,7 @@ const T=x=>String(Math.round(x*1000)/1000).replace('.',',');
 const P=x=>x<0?`(${x})`:String(x);
 const sg=x=>x<0?`- ${-x}`:`+ ${x}`;
 const uniq=(good,arr)=>arr.filter((x,i)=>x[0]!==good&&arr.findIndex(y=>y[0]===x[0])===i);
-const I=(q,a,s,h)=>({q,a:String(a),t:'input',s,h});
+const I=(q,a,s,h)=>({q,a:typeof a==='number'?String(Math.round(a*1e6)/1e6).replace('.','{,}'):String(a),t:'input',s,h});
 const C=(q,a,d,s,h)=>({q,a,d:uniq(a,d),s,h});
 const YN=(q,yes,whyNo,whyYes,s)=>({q,a:B(yes?'Oui':'Non'),d:[[B(yes?'Non':'Oui'),yes?whyNo:whyYes]],s});
 const TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[12,16,20],[8,6,10],[4,3,5],[30,40,50]];

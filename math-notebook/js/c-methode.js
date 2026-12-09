@@ -17,8 +17,7 @@
    ===================================================================== */
 (function(){
 const DAY=864e5,GAPS=[1,3,7,21,60];
-const ORDER=()=>PARC.filter(s=>['6e','5e','4e','3e'].includes(s.t)).flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq)
-  .concat(PARC.filter(s=>!['6e','5e','4e','3e'].includes(s.t)).flatMap(s=>s.units.flatMap(realN)));
+const ORDER=()=>PARC.flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq);   // seulement les notions rédigées
 function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
 const acquired=id=>!!M().acq[id];
 function current(){return ORDER().find(id=>!acquired(id));}
@@ -42,7 +41,7 @@ function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
   if(st.length>=2){const given=st.slice(0,st.length-1);it.q=it.q+`<div class="given"><div class="gv-h">✍️ Le début est fait, termine :</div>${given.map(s=>`<div>${stepTxt(s)}</div>`).join('')}</div>`;}
   it.guided=true;return {kind:'item',nid:id,label,it};}
 function solo(id,i,label){return {kind:'item',nid:id,label,it:seqItem(id,i)};}
-function reviewItem(id){const n=NOT(id).n;const L=n.seq.length;const i=ri(Math.floor(L/3),L-1);return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
+function reviewItem(id){const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
 
 /* ---------- la séance du jour ---------- */
 function startLesson(){
@@ -58,12 +57,13 @@ function startLesson(){
     const i0=firstWithSteps(id,pos);
     q.push(workedEx(id,i0));
     q.push(guided(id,i0,'✍️ À toi, guidé · '+n.title));
-    q.push(solo(id,i0,tag));
-    q.push(solo(id,Math.min(i0+1,L-1),tag));
-    if(revs.length<3)q.push(solo(id,Math.min(i0+2,L-1),tag));
+    [i0,i0+1,i0+2].slice(0,revs.length<3?3:2).map(i=>i%L).forEach(i=>q.push(solo(id,i,tag)));
   }else{
     if(p.err[id]){q.push(workedEx(id,firstWithSteps(id,pos)));q.push(guided(id,pos,'✍️ À toi, guidé · '+n.title));}
-    const k=revs.length>=4?3:5;for(let j=0;j<k;j++)q.push(solo(id,Math.min(pos+j,L-1),tag));
+    const k=revs.length>=4?3:5,idx=[];for(let j=pos;j<L&&idx.length<k;j++)idx.push(j);
+    const rest=[];for(let j=0;j<L;j++)if(!idx.includes(j))rest.push(j);rest.sort(()=>Math.random()-.5);
+    while(idx.length<k&&rest.length)idx.push(rest.pop());
+    idx.forEach(i=>q.push(solo(id,i,tag)));
   }
   revs.forEach(r=>q.push(reviewItem(r)));
   const items=q.filter(x=>x.kind==='item');

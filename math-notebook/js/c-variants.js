@@ -15,7 +15,7 @@ const N=x=>String(Math.round(x*1000)/1000).replace('.',',');
 const M=x=>'$'+x+'$';
 const PARTS={2:'demis',3:'tiers',4:'quarts',5:'cinquièmes',6:'sixièmes',7:'septièmes',8:'huitièmes',9:'neuvièmes',10:'dixièmes',12:'douzièmes'};
 const uniq=(good,arr)=>arr.filter((x,i)=>x[0]!==good&&arr.findIndex(y=>y[0]===x[0])===i);
-const I=(q,a,s,h)=>({q,a:String(a),t:'input',s,h});
+const I=(q,a,s,h)=>({q,a:typeof a==='number'?String(Math.round(a*1e6)/1e6).replace('.','{,}'):String(a),t:'input',s,h});
 const C=(q,a,d,s,h)=>({q,a,d:uniq(a,d),s,h});
 const YN=(q,yes,whyNo,whyYes,s)=>({q,a:B(yes?'Oui':'Non'),d:[[B(yes?'Non':'Oui'),yes?whyNo:whyYes]],s});
 
