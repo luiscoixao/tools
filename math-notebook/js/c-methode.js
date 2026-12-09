@@ -64,11 +64,13 @@ function startLesson(){
     q.push(guided(id,i0,'✍️ À toi, guidé · '+n.title));
     [i0,i0+1,i0+2].slice(0,revs.length<3?3:2).map(i=>i%L).forEach(i=>q.push(solo(id,i,tag)));
   }else{
-    if(p.err[id]){q.push(workedEx(id,firstWithSteps(id,pos)));q.push(guided(id,pos,'✍️ À toi, guidé · '+n.title));}
+    // après une erreur : UN exemple résolu, sur le type d'exercice raté (autres nombres), puis on n'y revient plus
+    if(p.err[id]){const fi=Math.min(Math.max((+p.err[id]||1)-1,0),L-1);const st0=seqItem(id,fi).steps||[];const ei=st0.length>=2?fi:firstWithSteps(id,fi);
+      q.push(workedEx(id,ei));q.push(guided(id,fi,'✍️ À toi, guidé · '+n.title));delete p.err[id];}
     const k=revs.length>=4?3:5,idx=[];for(let j=pos;j<L&&idx.length<k;j++)idx.push(j);
     const rest=[];for(let j=0;j<L;j++)if(!idx.includes(j))rest.push(j);rest.sort(()=>Math.random()-.5);
     while(idx.length<k&&rest.length)idx.push(rest.pop());
-    idx.forEach(i=>q.push(solo(id,i,tag)));
+    idx.sort(()=>Math.random()-.5).forEach(i=>q.push(solo(id,i,tag)));   // ordre varié d'une séance à l'autre
   }
   revs.forEach(r=>q.push(reviewItem(r)));
   const items=q.filter(x=>x.kind==='item');
@@ -98,7 +100,7 @@ function onItemL(s,ok){
       const nx=nextOf(id);
       if(nx&&!p.intro[nx]&&NOT(nx).n.seq){const i0=firstWithSteps(nx,0);const ins=[introCard(nx),workedEx(nx,i0),guided(nx,i0,'✍️ À toi, guidé · '+NOT(nx).n.title)];
         const at=S.queue.findIndex((x,i)=>i>0&&x.review);S.queue.splice(at<0?S.queue.length:at,0,...ins);S.introNext=nx;}}}
-  else{p.stk[id]=0;p.err[id]=1;S.errHere++;addDiff();}
+  else{p.stk[id]=0;p.err[id]=(s.it&&s.it.seqIdx!=null?s.it.seqIdx:0)+1;S.errHere++;addDiff();}
   setTimeout(save,0);
 }
 window.startLesson=startLesson;
