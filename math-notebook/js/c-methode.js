@@ -111,6 +111,15 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   const fresh=id&&!p.intro[id];
   go.innerHTML=`<span class="go-k">▶ Séance ${p.nSess+1} · ${id?PARC[LV(id)].t:''} · 5 minutes</span><span class="go-t">${id?(fresh?'Nouvelle notion : ':'On continue : ')+NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span><span class="go-s">${fresh?'Explication, exemple résolu, exercices guidés':'Exercices sur cette notion'}${revs?` · ${revs} rappel${revs>1?'s':''}`:''}</span>`;
   go.onclick=startLesson;
+  const pp=$('ppath');if(pp){const lv=id?LV(id):PARC.length-1;
+    const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
+    const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
+    pp.innerHTML=`<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:1.15em">📍 Où tu en es</b><b style="color:#16a34a;font-size:1.3em">${acq} / ${tot}</b></div>
+     <div style="font-size:.85em;color:#64748b">notions acquises sur tout le programme rédigé</div>
+     <div style="margin:.6em 0 .2em"><b>${sec.t}</b> : ${a} / ${ids.length} notions</div>
+     <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
+     ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:''}
+     ${p.diff.length?`<div style="margin-top:.3em">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir (onglet Moi)</div>`:''}</div>`;}
 };
 window.startDaily=startLesson;
 const _homeW=home;
@@ -124,7 +133,7 @@ home=function(){_homeW();const ms=$('meStats');if(!ms)return;const p=M(),id=curr
 
 /* fin de séance : ce qui vient ensuite */
 const _endM=endScreen;
-endScreen=function(o){const id=S&&S.lesson;const r=_endM(o);
+endScreen=function(o){const id=S&&S.lesson;const r=_endM(o);try{document.querySelectorAll('.row .box').forEach(b=>{if(/XP\s*$/.test(b.textContent))b.remove();});document.querySelectorAll('.unlock').forEach(u=>{if(/XP/.test(u.textContent))u.remove();});}catch(e){}
   if(id){try{const p=M(),nx=current(),el=[...document.querySelectorAll('p.muted')].find(x=>/Demain|difficult|séance/i.test(x.textContent));
     const t=acquired(id)?`✅ « ${NOT(id).n.title} » est acquise. Prochaine séance : ${nx?'nouvelle notion « '+NOT(nx).n.title+' »':'révisions'}.`
       :`Prochaine séance : on continue « ${NOT(id).n.title} »${p.err[id]?', avec un nouvel exemple résolu':''}.`;
@@ -134,5 +143,5 @@ endScreen=function(o){const id=S&&S.lesson;const r=_endM(o);
 /* styles */
 const css=document.createElement('style');css.textContent=`.sit{font-size:19px;line-height:1.45}.say{background:#f0fdf4;color:#14532d;border-radius:14px;padding:10px 12px;font-size:17px}
 .given{margin-top:10px;background:#f5f3ff;border:2px dashed #c4b5fd;border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.4}.gv-h{font-weight:800;color:#5b21b6;margin-bottom:4px}
-.exs .rcard{margin-top:4px}`;document.head.appendChild(css);
+.exs .rcard{margin-top:4px}#sXp,#sLvl,.goal,#nxt{display:none!important}.fb h3 small{display:none}`;document.head.appendChild(css);
 })();
