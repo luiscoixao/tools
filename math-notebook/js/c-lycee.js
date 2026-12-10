@@ -143,7 +143,7 @@ mk('s2f1','Fonctions de référence',`<p>Si 2 < x < 3, que peut-on dire de x² ?
 mk('s2f2','Variations et signe',`<p>Une droite y = −2x + 6 : où coupe-t-elle l'axe des x ?</p>`,
  `<div class="legend"><div>f(x) = ax + b : croissante si a > 0, décroissante si a < 0 ; s'annule en x = −b/a.</div><div>Signe de ax + b : du signe de a à droite de −b/a.</div><div>Signe d'un produit : règle des signes, avec un tableau.</div></div>`,[
  ()=>{const a=pk([-3,-2,2,3,4]),b=rr(-5,5);return C(`$f(x)=${lin(a,b)}$ est…`,B(a>0?'croissante':'décroissante'),[[B(a>0?'décroissante':'croissante'),`C'est le signe de a = ${a} qui décide.`]]);},
- ()=>{const a=rr(2,5),x=rr(-4,5);return I(`$f(x)=${lin(a,-a*x)}$. Pour quelle valeur $f(x)=0$ ?`,x,[['Résoudre',`${a}x = ${a*x}`],['x',`${x}`]]);},
+ ()=>{const a=rr(2,5),x=rr(-4,5);return I(`$f(x)=${lin(a,-a*x)}$. Pour quelle valeur de $x$ a-t-on $f(x)=0$ ?`,x,[['Équation',`${lin(a,-a*x)} = 0`],['On isole x',`${a}x = ${a*x}`],['Donc',`x = ${a*x} ÷ ${a} = ${x}`]]);},
  ()=>{const a=rr(2,4),x=rr(1,5);return C(`Signe de $${lin(a,-a*x)}$ pour $x>${x}$ ?`,B('positif'),[[B('négatif'),`a = ${a} > 0 : la fonction est croissante, positive après ${x}.`]],[['Zéro',`x = ${x}`],['a > 0','négatif avant, positif après']]);},
  ()=>{const a=rr(2,4),x=rr(1,5);return C(`Signe de $${lin(-a,a*x)}$ pour $x>${x}$ ?`,B('négatif'),[[B('positif'),`a = −${a} < 0 : décroissante, donc négative après ${x}.`]]);},
  ()=>{const a=rr(1,4),b=rr(1,4);return C(`Solutions de $(x-${a})(x+${b})<0$ ?`,`]-${b}\\,;\\,${a}[`,[[`]-\\infty\\,;\\,-${b}[\\cup]${a}\\,;\\,+\\infty[`,'Ça, c\'est là où le produit est positif. Entre les deux racines, les facteurs ont des signes contraires.'],[`]-${a}\\,;\\,${b}[`,`Les racines sont ${a} et −${b}.`]],[['Racines',`${a} et −${b}`],['Négatif','entre les racines']]);},
@@ -196,7 +196,7 @@ mk('s2s1','Statistiques',`<p>Si on ajoute 2 points à toutes les notes, que devi
  ()=>{const v=[rr(8,10),rr(11,13),rr(14,16)],e=[rr(1,3),rr(2,4),1];const s=v.reduce((a,x,i)=>a+x*e[i],0),n=e.reduce((a,b)=>a+b,0);return Number.isInteger(s/n)?I(`Notes ${v.join(', ')} avec effectifs ${e.join(', ')}. Moyenne ?`,s/n,[['Somme pondérée',`${v.map((x,i)=>x+'×'+e[i]).join(' + ')} = ${s}`],['Effectif total',`${n}`],['Moyenne',`${s} ÷ ${n} = ${s/n}`]]):I('Notes 10, 12, 14 avec effectifs 1, 2, 1. Moyenne ?',12,[['Somme','10 + 24 + 14 = 48'],['Moyenne','48 ÷ 4 = 12']]);},
  ()=>C('Qu\'est-ce qui résiste le mieux à une valeur extrême ?',B('la médiane'),[[B('la moyenne'),'Une seule grosse valeur tire la moyenne ; la médiane reste au milieu.'],[B('l\'étendue'),'L\'étendue dépend directement de la plus grande valeur.']]),
  ()=>{const v=Array.from({length:7},()=>rr(2,18)).sort((a,b)=>a-b);return I(`Série rangée : ${v.join(' ; ')}. Médiane ?`,v[3],[['7 valeurs','la 4e'],['Médiane',`${v[3]}`]]);},
- ()=>{const q1=rr(5,9),q3=q1+rr(3,8);return I(`Q1 = ${q1}, Q3 = ${q3}. Écart interquartile ?`,q3-q1,[['Q3 − Q1',`${q3-q1}`]]);},
+ ()=>{const q1=rr(5,9),q3=q1+rr(3,8);return I(`Q1 = ${q1}, Q3 = ${q3}. Écart interquartile ?`,q3-q1,[['Q3 − Q1',`${q3} − ${q1} = ${q3-q1}`]]);},
  ()=>C('Deux classes ont la même moyenne, mais l\'écart-type de A est plus grand. Cela signifie…',B('que les notes de A sont plus dispersées'),[[B('que A a de meilleures notes'),'Même moyenne : l\'écart-type mesure seulement la dispersion autour de la moyenne.']]),
 ]);
 
@@ -288,7 +288,7 @@ mk('p1f','Calculer des dérivées',`<p>Dérivée de x³ + 5x ?</p>`,
 mk('p1g','Variations par la dérivée',`<p>Si f'(x) > 0 sur un intervalle, que fait f ?</p>`,
  `<div class="legend"><div>f' > 0 sur I ⟹ f croissante ; f' < 0 ⟹ décroissante.</div><div>Un extremum en a (à l'intérieur) ⟹ f'(a) = 0, avec changement de signe de f'.</div></div>`,[
  ()=>C("Si $f'(x)<0$ sur [1 ; 4], alors f est…",B('décroissante sur [1 ; 4]'),[[B('négative sur [1 ; 4]'),'Le signe de f\' donne le sens de variation de f, pas le signe de f.']]),
- ()=>{const a=rr(1,4);return I(`$f(x)=x^2-${2*a}x$. Pour quelle valeur $f'(x)=0$ ?`,a,[["f'(x)",`2x − ${2*a}`],['= 0',`x = ${a}`]]);},
+ ()=>{const a=rr(1,4);return I(`$f(x)=x^2-${2*a}x$. Pour quelle valeur de $x$ a-t-on $f'(x)=0$ ?`,a,[["f'(x)",`2x − ${2*a}`],['= 0',`x = ${a}`]]);},
  ()=>{const a=rr(1,3);return C(`$f'(x)=x-${a}$. f est croissante sur…`,`[${a}\\,;\\,+\\infty[`,[[`]-\\infty\\,;\\,${a}]`,`Là, f'(x) < 0 : f décroît.`]]);},
  ()=>{const a=rr(1,3);return C(`f' s'annule en ${a} en passant de − à +. En ${a}, f admet…`,B('un minimum'),[[B('un maximum'),'f décroît puis croît : c\'est un creux, un minimum.']]);},
  ()=>YN("f'(a) = 0 implique-t-il toujours un extremum en a ?",false,'',"Contre-exemple : f(x) = x³, f'(0) = 0 mais f est croissante (pas de changement de signe de f').",[['Il faut','que f\' change de signe']]),
@@ -341,7 +341,7 @@ mk('p1k','Probabilités conditionnelles',`<p>Dans un arbre, comment calcule-t-on
  ()=>{const ab=pk([0.1,0.2,0.3]),a=pk([0.4,0.5]);return I(`P(A ∩ B) = ${T(ab)}, P(A) = ${T(a)}. Calcule $P_A(B)$.`,ab/a,[['Formule','P(A ∩ B) ÷ P(A)'],['Calcul',`${T(ab)} ÷ ${T(a)} = ${T(ab/a)}`]]);},
  ()=>C('$P_A(B)$ se lit…',B('probabilité de B sachant A'),[[B('probabilité de A et B'),'Ça, c\'est P(A ∩ B).'],[B('probabilité de A sachant B'),'C\'est l\'inverse : P_B(A).']]),
  ()=>YN('A et B indépendants : a-t-on $P(A\\cap B)=P(A)\\times P(B)$ ?',true,'C\'est la définition de l\'indépendance.',''),
- ()=>{const [n,f,g]=pk([[100,30,10],[200,60,20],[50,20,5]]);return I(`Sur ${n} personnes, ${f} portent des lunettes, dont ${g} sont blondes. Probabilité qu'une personne à lunettes soit blonde (en fraction décimale) ?`,g/f,[['On se restreint aux lunettes',`${g} sur ${f}`],['P',`${T(g/f)}`]]);},
+ ()=>{const [n,f,g]=pk([[100,40,10],[200,50,20],[150,60,30],[80,20,5]]);return I(`Sur ${n} personnes, ${f} portent des lunettes, dont ${g} sont blondes. Probabilité qu'une personne à lunettes soit blonde (nombre décimal) ?`,g/f,[['On se restreint aux lunettes',`${g} sur ${f}`],['P',`${g} ÷ ${f} = ${T(g/f)}`]]);},
  ()=>{const p=pk([0.9,0.8]),q=pk([0.95,0.9]);return I(`Un test détecte une maladie avec probabilité ${T(p)} ; la maladie touche 1 personne sur 10. Probabilité d'être malade ET détecté ?`,0.1*p,[['Chemin',`0,1 × ${T(p)}`],['Calcul',`${T(0.1*p)}`]]);},
 ]);
 
