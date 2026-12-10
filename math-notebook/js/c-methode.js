@@ -98,7 +98,12 @@ window.shortRule=function(it){try{const n=it&&it.nid&&NOT(it.nid)&&NOT(it.nid).n
   const d=document.createElement('div');d.innerHTML=n.rule;let lines=[...d.querySelectorAll('.legend > div')].map(x=>x.innerHTML);if(!lines.length)lines=[n.rule];
   const words=t=>new Set(String(t).toLowerCase().replace(/<[^>]+>/g,' ').replace(/\\[a-z]+/g,' ').match(/[a-zà-ÿ0-9√²³π%]{2,}/g)||[]);
   const q=words(it.q+' '+(it.steps||[]).map(x=>x.join(' ')).join(' '));let best=lines[0],bs=-1;
-  lines.forEach(l=>{let sc=0;words(l).forEach(w=>{if(q.has(w))sc++;});if(sc>bs){bs=sc;best=l;}});return best;}catch(e){return '';}};
+  lines.forEach(l=>{let sc=0;words(l).forEach(w=>{if(q.has(w))sc++;});if(sc>bs){bs=sc;best=l;}});
+  if(it.steps&&it.steps.length&&bs<2)return '';   // le calcul suffit si aucune règle ne colle vraiment
+  // une seule phrase : la plus proche de la question
+  const parts=best.split(/(?<=[.;])\s+(?=[A-ZÀ-Ý$⚠<(])/).filter(x=>x.replace(/<[^>]+>/g,'').trim().length>3);
+  if(parts.length>1){let b2=parts[0],s2=-1;parts.forEach(l=>{let sc=0;words(l).forEach(w=>{if(q.has(w))sc++;});if(sc>s2){s2=sc;b2=l;}});best=b2;}
+  return best.replace(/\s*[;,]\s*$/,'');}catch(e){return '';}};
 /* ---------- « Mes difficultés » : chaque difficulté est présentée autrement à chaque passage ----------
    On fait tourner 5 méthodes reconnues : exemple résolu jumeau (Sweller), analyse d'une erreur
    (exemples incorrects, Große & Renkl), étapes guidées (estompage, Renkl), marche intermédiaire plus
