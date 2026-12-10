@@ -12,6 +12,10 @@ const df=(a,b)=>`\\dfrac{${a}}{${b}}`;
 function seqItem(id,i){
   const n=NOT(id).n,d0=n.seq[i],vf=window.VAR&&VAR[id]&&VAR[id][i];
   let d=d0;if(vf){try{d=Object.assign({},d0,{d:null,s:null,h:null},vf());}catch(e){d=d0;}}
+  /* « < » ou « > » collé à une lettre dans une formule serait lu comme une balise HTML : on écrit \lt / \gt */
+  {const fx=t=>typeof t!=='string'?t:t.replace(/\$([^$]+)\$/g,(m,x)=>'$'+x.replace(/<(?=[a-zA-Z\\\/])/g,'\\lt ').replace(/>(?=[a-zA-Z\\])/g,'\\gt ')+'$');
+   const fo=t=>typeof t!=='string'||/^<|^\$/.test(t)?fx(t):t.replace(/<(?=[a-zA-Z\\\/])/g,'\\lt ').replace(/>(?=[a-zA-Z\\])/g,'\\gt ');
+   d=Object.assign({},d,{q:fx(d.q),a:fo(d.a),d:(d.d||[]).map(x=>[fo(x[0]),x[1]])});}
   if(window.FIGS&&FIGS[id]&&FIGS[id][i]&&!/<svg/.test(d.q)){try{const f=FIGS[id][i](d.q);if(f)d=Object.assign({},d,{q:d.q+f});}catch(e){}}
   const it=Q(d.q,d.a,(d.d||[]).map(x=>x[0]),d.w||'',d.h||null);
   it.errs=(d.d||[]).map(x=>x[1]);it.steps=d.s||null;it.hints=d.h?[d.h]:undefined;
