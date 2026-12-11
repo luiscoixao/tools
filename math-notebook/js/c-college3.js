@@ -16,7 +16,7 @@ const uniq=(good,arr)=>arr.filter((x,i)=>x[0]!==good&&arr.findIndex(y=>y[0]===x[
 const I=(q,a,s,h)=>({q,a:typeof a==='number'?String(Math.round(a*1e6)/1e6).replace('.','{,}'):String(a),t:'input',s,h});
 const C=(q,a,d,s,h)=>({q,a,d:uniq(a,d),s,h});
 const YN=(q,yes,whyNo,whyYes,s)=>({q,a:B(yes?'Oui':'Non'),d:[[B(yes?'Non':'Oui'),yes?whyNo:whyYes]],s});
-const TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[12,16,20],[8,6,10],[4,3,5],[30,40,50]];
+const TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,6,10],[4,3,5],[30,40,50]];
 
 /* ---------- schémas SVG ---------- */
 const COL='#1e1b4b',HL='#7c3aed';
@@ -214,7 +214,7 @@ mk('tg1','La trigonométrie',`<p>Dans un triangle rectangle, avec l'hypoténuse 
  ()=>C(`Triangle rectangle en A. Que vaut $\\cos\\widehat{B}$ ?${rt({},'B')}`,'\\dfrac{AB}{BC}',[['\\dfrac{AC}{BC}','AC est le côté OPPOSÉ à l\'angle B : c\'est le sinus. Le cosinus utilise le côté ADJACENT, AB.'],['\\dfrac{AC}{AB}','C\'est opposé / adjacent : la tangente.']],[['Hypoténuse','BC'],['Adjacent à B','AB'],['cos','adjacent / hypoténuse = AB/BC']]),
  ()=>C(`Triangle rectangle en A. Que vaut $\\sin\\widehat{B}$ ?${rt({},'B')}`,'\\dfrac{AC}{BC}',[['\\dfrac{AB}{BC}','AB est adjacent à B : c\'est le cosinus. Le sinus utilise le côté opposé, AC.'],['\\dfrac{AC}{AB}','Opposé / adjacent : c\'est la tangente.']],[['Opposé à B','AC'],['sin','opposé / hypoténuse = AC/BC']]),
  ()=>C(`Triangle rectangle en A. Que vaut $\\tan\\widehat{C}$ ?${rt({},'C')}`,'\\dfrac{AB}{AC}',[['\\dfrac{AC}{AB}','Pour l\'angle C, le côté opposé est AB et le côté adjacent AC : tan = AB/AC.'],['\\dfrac{AB}{BC}','C\'est opposé / hypoténuse : le sinus.']],[['Opposé à C','AB'],['Adjacent à C','AC'],['tan','opposé / adjacent']]),
- ()=>{const [a,b,c]=pk(TRIPLES.slice(0,5));return C(`Que vaut $\\cos\\widehat{B}$ ?${rt({AB:a,AC:b,BC:c},'B')}`,FS(a,c),[[FS(b,c),`${b}/${c} utilise AC, le côté opposé à B : c'est le sinus.`],[FS(a,b),'Le cosinus se calcule avec l\'hypoténuse (BC) au dénominateur.']],[['cos B','AB / BC'],['Ici',`${a}/${c}`]]);},
+ ()=>{const [a,b,c]=pk(TRIPLES.slice(0,5));return C(`Que vaut $\\cos\\widehat{B}$ ?${rt({AB:a,AC:b,BC:c},'B')}`,FS(a,c),[[FS(b,c),`${b}/${c} utilise AC, le côté opposé à B : c'est le sinus.`],[FS(a,b),'Le cosinus se calcule avec l\'hypoténuse (BC) au dénominateur.']],[['cos B','AB / BC'],['Ici',`${a}/${c}${gc(a,c)>1?' = '+(a/gc(a,c))+'/'+(c/gc(a,c)):''}`]]);},
  ()=>{const h=2*rr(2,9);return I(`$\\widehat{B}=60°$, $BC=${h}$. Combien mesure AB ?${rt({AB:'?',BC:h},'B','60°')}`,h/2,[['Côté adjacent à B','AB'],['cos 60° = 1/2',`AB = BC × cos 60° = ${h} × 1/2 = ${h/2}`]],'cos 60° = 1/2.');},
  ()=>{const h=2*rr(2,9);return I(`$\\widehat{B}=30°$, $BC=${h}$. Combien mesure AC ?${rt({AC:'?',BC:h},'B','30°')}`,h/2,[['Côté opposé à B','AC'],['sin 30° = 1/2',`AC = BC × sin 30° = ${h} × 1/2 = ${h/2}`]],'sin 30° = 1/2.');},
  ()=>C('On connaît l\'hypoténuse et l\'angle, on cherche le côté opposé. On utilise…',B('le sinus'),[[B('le cosinus'),'Le cosinus relie l\'adjacent et l\'hypoténuse. Opposé + hypoténuse : sinus (SOH).'],[B('la tangente'),'La tangente relie opposé et adjacent, sans l\'hypoténuse.']]),

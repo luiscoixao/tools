@@ -67,7 +67,7 @@ mk('s2n1','Les ensembles de nombres',`<p>1/3 est-il un nombre décimal ?</p>`,
 ]);
 
 mk('s2n2','Intervalles et inégalités',`<p>x ∈ [2 ; 5[ : x peut-il valoir 5 ?</p>`,
- `<div class="legend"><div>[a ; b] : a ≤ x ≤ b. Crochet tourné vers l'extérieur (]a ou b[) : la borne est exclue.</div><div>∩ : ce qui est dans les deux ; ∪ : dans l'un ou l'autre.</div><div>On peut ajouter un nombre aux deux membres d'une inégalité ; multiplier par un <b>négatif</b> change le sens.</div></div>`,[
+ `<div class="legend"><div>[a ; b] : a ≤ x ≤ b. Crochet tourné vers l'extérieur (]a ou b[) : la borne est exclue.</div><div>∩ : ce qui est dans les deux ; ∪ : dans l'un ou l'autre.</div><div>On peut ajouter un nombre aux deux membres d'une inégalité ; multiplier par un <b>négatif</b> change le sens.</div><div>Ex. : −2x > 6 → on divise par −2, le sens change → x < −3.</div></div>`,[
  ()=>{const a=rr(-3,3),b=a+rr(3,6);return C(`Quel intervalle correspond à $${a}\\leq x<${b}$ ?${axisLine([[a,b,1,0]])}`,`[${a}\\,;\\,${b}[`,[[`[${a}\\,;\\,${b}]`,`x < ${b} : ${b} est exclu, le crochet est tourné vers l'extérieur.`],[`]${a}\\,;\\,${b}[`,`x ≥ ${a} : ${a} est inclus, crochet fermé.`]],[['≤','borne incluse ['],['<','borne exclue [']]);},
  ()=>{const a=rr(-2,3),b=a+rr(2,5);return YN(`${b} appartient-il à $]${a}\\,;\\,${b}[$ ?`,false,'',`Le crochet est tourné vers l'extérieur en ${b} : la borne est exclue.`,[['Crochet','] … [ : bornes exclues']]);},
  ()=>{const a=rr(-3,1),b=a+rr(4,6),c=a+rr(1,3),d=b+rr(1,3);return C(`$[${a}\\,;\\,${b}]\\cap[${c}\\,;\\,${d}]$ ?${axisLine([[a,b,1,1],[c,d,1,1]])}`,`[${c}\\,;\\,${b}]`,[[`[${a}\\,;\\,${d}]`,'Ça, c\'est la réunion ∪. L\'intersection ∩, c\'est la partie commune.'],[`[${a}\\,;\\,${c}]`,'C\'est la partie qui n\'est que dans le premier.']],[['Commun',`de ${c} à ${b}`]]);},
@@ -105,7 +105,7 @@ mk('s2n4','Racines carrées et puissances',`<p>√12 peut-il s'écrire plus simp
 mk('s2c1','Équations et inéquations',`<p>−2x > 6 : x > −3 ou x < −3 ?</p>`,
  `<div class="legend"><div>On isole x en faisant la même opération des deux côtés.</div><div>Inéquation : multiplier ou diviser par un <b>négatif</b> inverse le sens.</div><div>Équation produit : A × B = 0 ⟺ A = 0 ou B = 0.</div></div>`,[
  ()=>{const k=rr(2,7),x=rr(-6,8),b=rr(-9,9);return I(`Résous $${lin(k,b)}=${k*x+b}$`,x,[['Isoler',`${k}x = ${k*x+b} ${b<0?'+ '+(-b):'− '+b} = ${k*x}`],['Diviser',`x = ${x}`]]);},
- ()=>{const k=rr(2,4),m=k+rr(1,3),x=rr(-4,6),b=rr(-6,6),c=(m-k)*x+b;return I(`Résous $${m}x${sg(b)}=${k}x${sg(c)}$`,x,[['Regrouper',`${m-k}x = ${c} ${b<0?'+ '+(-b):'− '+b}`],['Diviser',`x = ${x}`]]);},
+ ()=>{const k=rr(2,4),m=k+rr(1,3),x=rr(-4,6),b=rr(-6,6),c=(m-k)*x+b;return I(`Résous $${m}x${sg(b)}=${k}x${sg(c)}$`,x,[['Regrouper',`${m-k===1?'':m-k}x = ${c} ${b<0?'+ '+(-b):'− '+b} = ${(m-k)*x}`],['Diviser',`x = ${(m-k)*x} ÷ ${m-k} = ${x}`]]);},
  ()=>{const k=rr(2,5),x=rr(1,6);return C(`Résous $-${k}x>${-k*x}$`,`x<${x}`,[[`x>${x}`,`On divise par −${k}, négatif : le sens s'inverse.`],[`x>-${x}`,`−${k*x} ÷ (−${k}) = ${x}, et le sens s'inverse.`]]);},
  ()=>{const a=rr(1,6),b=rr(1,6);return C(`Solutions de $(x-${a})(x+${b})=0$ ?`,B(`${a} et −${b}`),[[B(`−${a} et ${b}`),`x − ${a} = 0 donne x = ${a}.`]]);},
  ()=>{const k=rr(2,5),x=rr(1,8);return I(`Résous $\\dfrac{x}{${k}}=${x}$`,k*x,[['Multiplier par '+k,`x = ${k*x}`]]);},
@@ -115,7 +115,7 @@ mk('s2c1','Équations et inéquations',`<p>−2x > 6 : x > −3 ou x < −3 ?</p
 ]);
 
 mk('s2c2','Évolutions en pourcentage',`<p>+20 % puis −20 % : revient-on au prix de départ ?</p>`,
- `<div class="legend"><div>Augmenter de t % : × (1 + t/100). Baisser de t % : × (1 − t/100). Ce nombre est le <b>coefficient multiplicateur</b>.</div><div>Évolutions successives : on <b>multiplie</b> les coefficients (on n'additionne pas les pourcentages).</div><div>Évolution réciproque : coefficient 1/CM.</div></div>`,[
+ `<div class="legend"><div>Augmenter de t % : × (1 + t/100). Baisser de t % : × (1 − t/100). Ce nombre est le <b>coefficient multiplicateur</b>.</div><div>Évolutions successives : on <b>multiplie</b> les coefficients (on n'additionne pas les pourcentages).</div><div>Évolution réciproque : coefficient 1/CM.</div><div>Ex. : +20 % puis −20 % → 1,2 × 0,8 = 0,96 → −4 % au total (et non 0 %).</div></div>`,[
  ()=>{const t=pk([5,10,20,25,30,50]);return C(`Augmenter de ${t} %, c'est multiplier par…`,N(1+t/100),[[N(t/100),`× ${N(t/100)} donnerait seulement les ${t} %, pas le nouveau prix.`],[N(1-t/100),`C'est le coefficient d'une BAISSE de ${t} %.`]],[['Coefficient',`1 + ${t}/100 = ${T(1+t/100)}`]]);},
  ()=>{const t=pk([10,20,25,40]);return C(`Baisser de ${t} %, c'est multiplier par…`,N(1-t/100),[[N(1+t/100),'C\'est une hausse.'],[N(t/100),'Ça donnerait la baisse elle-même, pas le prix final.']]);},
  ()=>{const P0=pk([40,50,80,120,200]),t=pk([10,20,25,50]);return I(`Un prix de ${P0} € augmente de ${t} %. Nouveau prix ?`,P0*(1+t/100),[['Coefficient',T(1+t/100)],['Calcul',`${P0} × ${T(1+t/100)} = ${T(P0*(1+t/100))} €`]]);},
@@ -123,7 +123,7 @@ mk('s2c2','Évolutions en pourcentage',`<p>+20 % puis −20 % : revient-on au pr
  ()=>{const [a,b]=pk([[10,10],[20,10],[50,20],[10,20]]);const r=(1+a/100)*(1+b/100);return C(`+${a} % puis +${b} % : évolution globale ?`,B(`+${T(Math.round((r-1)*10000)/100)} %`),[[B(`+${a+b} %`),`On multiplie les coefficients : ${T(1+a/100)} × ${T(1+b/100)} = ${T(r)}.`]]);},
  ()=>{const [P1,t]=pk([[110,10],[120,20],[150,50],[125,25],[60,20]]);return I(`Après une hausse de ${t} %, un prix vaut ${P1} €. Prix avant la hausse ?`,P1/(1+t/100),[['Retour en arrière',`${P1} ÷ ${T(1+t/100)}`],['Prix initial',`${T(P1/(1+t/100))} €`]],`On divise par le coefficient multiplicateur.`);},
  ()=>{const [v1,v2]=pk([[40,50],[80,100],[50,60],[200,250],[60,45]]);const t=Math.round((v2-v1)/v1*1000)/10;return I(`Un prix passe de ${v1} € à ${v2} €. Évolution en % ?`,t,[['Formule','(arrivée − départ) ÷ départ × 100'],['Calcul',`(${v2} − ${v1}) ÷ ${v1} × 100 = ${T(t)} %`]]);},
- ()=>{const t=pk([20,25,50]);const back=Math.round((1/(1+t/100)-1)*10000)/100;return C(`Après une hausse de ${t} %, quelle baisse ramène au prix de départ ?`,B(`${T(back)} %`),[[B(`−${t} %`),`La baisse s'applique à un prix plus grand : il faut un pourcentage plus petit. Coefficient : 1 ÷ ${T(1+t/100)} = ${T(1/(1+t/100))}.`]]);},
+ ()=>{const t=pk([25,100]);const back=Math.round((1/(1+t/100)-1)*10000)/100;return C(`Après une hausse de ${t} %, quelle baisse ramène au prix de départ ?`,B(`${T(back)} %`),[[B(`−${t} %`),`La baisse s'applique à un prix plus grand : il faut un pourcentage plus petit. Coefficient : 1 ÷ ${T(1+t/100)} = ${T(1/(1+t/100))}.`]]);},
 ]);
 
 mk('s2f1','Fonctions de référence',`<p>Si 2 < x < 3, que peut-on dire de x² ?</p>`,
@@ -141,7 +141,7 @@ mk('s2f1','Fonctions de référence',`<p>Si 2 < x < 3, que peut-on dire de x² ?
 ]);
 
 mk('s2f2','Variations et signe',`<p>Une droite y = −2x + 6 : où coupe-t-elle l'axe des x ?</p>`,
- `<div class="legend"><div>f(x) = ax + b : croissante si a > 0, décroissante si a < 0 ; s'annule en x = −b/a.</div><div>Signe de ax + b : du signe de a à droite de −b/a.</div><div>Signe d'un produit : règle des signes, avec un tableau.</div></div>`,[
+ `<div class="legend"><div>f(x) = ax + b : croissante si a > 0, décroissante si a < 0 ; s'annule en x = −b/a.</div><div>Signe de ax + b : du signe de a à droite de −b/a.</div><div>Signe d'un produit : règle des signes, avec un tableau.</div><div>Ex. : f(x) = 2x − 6 s'annule en x = 3 (2x = 6) ; a = 2 > 0 → négatif avant 3, positif après.</div></div>`,[
  ()=>{const a=pk([-3,-2,2,3,4]),b=rr(-5,5);return C(`$f(x)=${lin(a,b)}$ est…`,B(a>0?'croissante':'décroissante'),[[B(a>0?'décroissante':'croissante'),`C'est le signe de a = ${a} qui décide.`]]);},
  ()=>{const a=rr(2,5),x=rr(-4,5);return I(`$f(x)=${lin(a,-a*x)}$. Pour quelle valeur de $x$ a-t-on $f(x)=0$ ?`,x,[['Équation',`${lin(a,-a*x)} = 0`],['On isole x',`${a}x = ${a*x}`],['Donc',`x = ${a*x} ÷ ${a} = ${x}`]]);},
  ()=>{const a=rr(2,4),x=rr(1,5);return C(`Signe de $${lin(a,-a*x)}$ pour $x>${x}$ ?`,B('positif'),[[B('négatif'),`a = ${a} > 0 : la fonction est croissante, positive après ${x}.`]],[['Zéro',`x = ${x}`],['a > 0','négatif avant, positif après']]);},
@@ -153,7 +153,7 @@ mk('s2f2','Variations et signe',`<p>Une droite y = −2x + 6 : où coupe-t-elle 
 ]);
 
 mk('s2g1','Vecteurs',`<p>Si AB→ = DC→, que peut-on dire de ABCD ?</p>`,
- `<div class="legend"><div>Un vecteur a une direction, un sens et une longueur. Coordonnées de AB→ : (x_B − x_A ; y_B − y_A).</div><div>Somme : on ajoute les coordonnées (relation de Chasles AB→ + BC→ = AC→).</div><div>u→ et v→ colinéaires ⟺ coordonnées proportionnelles (x y' − x' y = 0). AB→ = DC→ ⟺ ABCD parallélogramme.</div></div>`,[
+ `<div class="legend"><div>Un vecteur a une direction, un sens et une longueur. Coordonnées de AB→ : (x_B − x_A ; y_B − y_A).</div><div>Somme : on ajoute les coordonnées (relation de Chasles AB→ + BC→ = AC→).</div><div>u→ et v→ colinéaires ⟺ coordonnées proportionnelles (x y' − x' y = 0). AB→ = DC→ ⟺ ABCD parallélogramme.</div><div>Ex. : A(1 ; 2), B(4 ; 6) → AB→(4 − 1 ; 6 − 2) = (3 ; 4), longueur √(3² + 4²) = 5.</div></div>`,[
  ()=>{const xa=rr(-4,1),ya=rr(-4,1),dx=rr(1,4),dy=rr(-2,4);return C(`Coordonnées de $\\vec{AB}$ ?${grid([{pt:[xa,ya,'A']},{pt:[xa+dx,ya+dy,'B']},{seg:[xa,ya,xa+dx,ya+dy,'#7c3aed','']}])}`,`(${dx}\\,;\\,${dy})`,[[`(${dy}\\,;\\,${dx})`,'On commence par l\'abscisse (déplacement horizontal).'],[`(${-dx}\\,;\\,${-dy})`,'C\'est BA→ : arrivée − départ, B − A.']],[['Horizontal',`${xa+dx} − ${P(xa)} = ${dx}`],['Vertical',`${ya+dy} − ${P(ya)} = ${dy}`]]);},
  ()=>{let a,b,c,d;do{a=rr(-3,4);b=rr(-3,4);c=rr(-3,4);d=rr(-3,4);}while(a*c===a+c&&b*d===b+d);return C(`$\\vec u(${a}\\,;\\,${b})+\\vec v(${c}\\,;\\,${d})$ ?`,`(${a+c}\\,;\\,${b+d})`,[[`(${a*c}\\,;\\,${b*d})`,'On additionne les coordonnées, on ne les multiplie pas.']]);},
  ()=>{const k=rr(2,4),a=rr(-3,3)||1,b=rr(-3,3)||2;return C(`$${k}\\vec u$ avec $\\vec u(${a}\\,;\\,${b})$ ?`,`(${k*a}\\,;\\,${k*b})`,[[`(${k*a}\\,;\\,${b})`,'On multiplie les deux coordonnées.']]);},
@@ -165,7 +165,7 @@ mk('s2g1','Vecteurs',`<p>Si AB→ = DC→, que peut-on dire de ABCD ?</p>`,
 ]);
 
 mk('s2g2','Équations de droites',`<p>Une droite passe par (0 ; 2) et (1 ; 5) : quelle est sa pente ?</p>`,
- `<div class="legend"><div>Droite non verticale : y = mx + p. m = <b>pente</b> (coefficient directeur) = (y_B − y_A)/(x_B − x_A) ; p = <b>ordonnée à l'origine</b>.</div><div>Deux droites sont parallèles ⟺ même pente.</div><div>Droite verticale : x = c.</div></div>`,[
+ `<div class="legend"><div>Droite non verticale : y = mx + p. m = <b>pente</b> (coefficient directeur) = (y_B − y_A)/(x_B − x_A) ; p = <b>ordonnée à l'origine</b>.</div><div>Deux droites sont parallèles ⟺ même pente.</div><div>Droite verticale : x = c.</div><div>Ex. : A(1 ; 2), B(3 ; 6) → pente (6 − 2) ÷ (3 − 1) = 2 ; y = 2x + p passe par A : 2 = 2 + p → p = 0.</div></div>`,[
  ()=>{const m=rr(-3,3)||1,p=rr(-3,3);return I(`Droite $y=${lin(m,p)}$. Pente ?${grid([{line:[m,p]}])}`,m,[['Forme y = mx + p',`m = ${m}`]]);},
  ()=>{const m=rr(-3,3)||2,p=rr(-3,3);return I(`Droite $y=${lin(m,p)}$. Ordonnée à l'origine ?`,p,[['y = mx + p',`p = ${p} (point d'abscisse 0)`]]);},
  ()=>{const m=rr(-3,3)||1,xa=rr(-2,1),dx=rr(1,3),p=rr(-2,2);const ya=m*xa+p,yb=m*(xa+dx)+p;return I(`Pente de la droite passant par A(${xa} ; ${ya}) et B(${xa+dx} ; ${yb}) ?${grid([{pt:[xa,ya,'A']},{pt:[xa+dx,yb,'B']},{line:[m,p]}])}`,m,[['Formule','(y_B − y_A) ÷ (x_B − x_A)'],['Calcul',`(${yb} − ${P(ya)}) ÷ (${xa+dx} − ${P(xa)}) = ${yb-ya} ÷ ${dx} = ${m}`]]);},
@@ -177,7 +177,7 @@ mk('s2g2','Équations de droites',`<p>Une droite passe par (0 ; 2) et (1 ; 5) : 
 ]);
 
 mk('s2g3','Systèmes d\'équations',`<p>Un café et deux croissants coûtent 4 €, un café et un croissant 2,80 € : prix d'un croissant ?</p>`,
- `<div class="legend"><div>Système de deux équations à deux inconnues : on cherche le couple (x ; y) qui vérifie les deux.</div><div><b>Combinaison</b> : soustraire les équations pour éliminer une inconnue. <b>Substitution</b> : exprimer une inconnue et remplacer.</div></div>`,[
+ `<div class="legend"><div>Système de deux équations à deux inconnues : on cherche le couple (x ; y) qui vérifie les deux.</div><div><b>Combinaison</b> : soustraire les équations pour éliminer une inconnue. <b>Substitution</b> : exprimer une inconnue et remplacer.</div><div>Ex. : x + y = 10 et x − y = 2 → on additionne : 2x = 12, x = 6, puis y = 10 − 6 = 4.</div></div>`,[
  ()=>{const x=rr(1,9),y=rr(1,9);const k=x-y,ks=k<0?`(${k})`:`${k}`;return I(`$\\begin{cases}x+y=${x+y}\\\\x-y=${x-y}\\end{cases}$ Combien vaut $x$ ?`,x,[['On additionne les deux lignes',`(x + y) + (x − y) = ${x+y} + ${ks}`],['Les y s\'annulent',`x + x + y − y = 2x, donc 2x = ${2*x}`],['Donc',`x = ${2*x} ÷ 2 = ${x}`]],'Additionne les deux équations : y disparaît.');},
  ()=>{const x=rr(1,9),y=rr(1,9);const k=x-y,ks=k<0?`(${k})`:`${k}`;return I(`$\\begin{cases}x+y=${x+y}\\\\x-y=${x-y}\\end{cases}$ Combien vaut $y$ ?`,y,[['On soustrait la 2e ligne de la 1re',`(x + y) − (x − y) = ${x+y} − ${ks}`],['Les x s\'annulent',`x − x + y + y = 2y, donc 2y = ${2*y}`],['Donc',`y = ${2*y} ÷ 2 = ${y}`]]);},
  ()=>{const x=rr(1,6),y=rr(1,6),a=rr(2,3);return I(`$\\begin{cases}y=${a}x\\\\x+y=${x+a*x}\\end{cases}$ Combien vaut $x$ ?`,x,[['On remplace y par '+a+'x dans la 2e ligne',`x + ${a}x = ${x+a*x}`],['Regrouper',`${a+1}x = ${x+a*x}`],['Donc',`x = ${x+a*x} ÷ ${a+1} = ${x}`]]);},
@@ -189,9 +189,9 @@ mk('s2g3','Systèmes d\'équations',`<p>Un café et deux croissants coûtent 4 �
 ]);
 
 mk('s2s1','Statistiques',`<p>Si on ajoute 2 points à toutes les notes, que devient la moyenne ?</p>`,
- `<div class="legend"><div>Moyenne (pondérée par les effectifs), médiane, quartiles, étendue.</div><div>Fréquence = effectif ÷ effectif total.</div><div>Ajouter b à toutes les valeurs ajoute b à la moyenne ; les multiplier par a multiplie la moyenne par a.</div></div>`,[
+ `<div class="legend"><div>Moyenne (pondérée par les effectifs), médiane, quartiles, étendue.</div><div>Fréquence = effectif ÷ effectif total.</div><div>Ajouter b à toutes les valeurs ajoute b à la moyenne ; les multiplier par a multiplie la moyenne par a.</div><div>Ex. : notes 8, 10, 10, 12 → moyenne 40 ÷ 4 = 10 ; si on ajoute 2 à chaque note, la moyenne devient 12.</div></div>`,[
  ()=>{const n=pk([20,25,40,50]),k=pk([5,10,4,8].filter(x=>x<n));return I(`${k} élèves sur ${n} viennent à vélo. Fréquence en % ?`,k/n*100,[['Fréquence',`${k} ÷ ${n} = ${T(k/n)}`],['En %',`${T(k/n*100)} %`]]);},
- ()=>{const m=rr(9,13),b=rr(1,3);return I(`La moyenne d'une classe est ${m}. On ajoute ${b} points à chaque note. Nouvelle moyenne ?`,m+b,[['Ajouter '+b+' à tout','la moyenne augmente de '+b]]);},
+ ()=>{const m=rr(9,13),b=rr(1,3);return I(`La moyenne d'une classe est ${m}. On ajoute ${b} point${b>1?'s':''} à chaque note. Nouvelle moyenne ?`,m+b,[['Ajouter '+b+' à tout','la moyenne augmente de '+b]]);},
  ()=>{const m=rr(6,9),a=2;return I(`Moyenne ${m}. On multiplie toutes les valeurs par ${a}. Nouvelle moyenne ?`,m*a,[['Multiplier tout par '+a,'la moyenne est multipliée par '+a]]);},
  ()=>{const v=[rr(8,10),rr(11,13),rr(14,16)],e=[rr(1,3),rr(2,4),1];const s=v.reduce((a,x,i)=>a+x*e[i],0),n=e.reduce((a,b)=>a+b,0);return Number.isInteger(s/n)?I(`Notes ${v.join(', ')} avec effectifs ${e.join(', ')}. Moyenne ?`,s/n,[['Somme pondérée',`${v.map((x,i)=>x+'×'+e[i]).join(' + ')} = ${s}`],['Effectif total',`${n}`],['Moyenne',`${s} ÷ ${n} = ${s/n}`]]):I('Notes 10, 12, 14 avec effectifs 1, 2, 1. Moyenne ?',12,[['Somme','10 + 24 + 14 = 48'],['Moyenne','48 ÷ 4 = 12']]);},
  ()=>C('Qu\'est-ce qui résiste le mieux à une valeur extrême ?',B('la médiane'),[[B('la moyenne'),'Une seule grosse valeur tire la moyenne ; la médiane reste au milieu.'],[B('l\'étendue'),'L\'étendue dépend directement de la plus grande valeur.']]),
@@ -203,7 +203,7 @@ mk('s2s1','Statistiques',`<p>Si on ajoute 2 points à toutes les notes, que devi
 mk('s2p1','Probabilités',`<p>P(A) = 0,5, P(B) = 0,4, P(A et B) = 0,2 : P(A ou B) ?</p>`,
  `<div class="legend"><div>P(Ā) = 1 − P(A).</div><div>P(A ∪ B) = P(A) + P(B) − P(A ∩ B) (on retire ce qui est compté deux fois).</div><div>Issues équiprobables : P = favorables ÷ possibles.</div><div>Deux dés : on distingue le 1er et le 2e dé → 6 × 6 = 36 couples équiprobables, de (1 ; 1) à (6 ; 6). Ex. : un double = 6 couples → 6/36 = 1/6.</div></div>`,[
  ()=>{let p=rr(1,9);if(p===5)p=3;return C(`P(A) = 0,${p}. P(Ā) ?`,`0{,}${10-p}`,[[`0{,}${p}`,`Ā est le contraire de A : 1 − 0,${p}.`]]);},
- ()=>{const a=rr(3,6),b=rr(2,5),c=rr(1,Math.min(a,b)-1);return C(`P(A) = 0,${a}, P(B) = 0,${b}, P(A ∩ B) = 0,${c}. P(A ∪ B) ?`,`0{,}${a+b-c}`,[[`${a+b>=10?'1{,}'+(a+b-10):'0{,}'+(a+b)}`,`On a compté deux fois A ∩ B : il faut retirer 0,${c}.`]],[['Formule','P(A) + P(B) − P(A ∩ B)'],['Calcul',`0,${a} + 0,${b} − 0,${c} = 0,${a+b-c}`]]);},
+ ()=>{const a=rr(3,6),b=rr(2,5),c=rr(1,Math.min(a,b)-1);const dd=v=>v===10?'1':v>10?'1{,}'+(v-10):'0{,}'+v;return C(`P(A) = 0,${a}, P(B) = 0,${b}, P(A ∩ B) = 0,${c}. P(A ∪ B) ?`,dd(a+b-c),[[dd(a+b),`On a compté deux fois A ∩ B : il faut retirer 0,${c}.`]],[['Formule','P(A) + P(B) − P(A ∩ B)'],['Calcul',`0,${a} + 0,${b} − 0,${c} = ${dd(a+b-c).replace('{,}',',')}`]]);},
  ()=>{const n=pk([32,52]);const [w,k]=n===32?pk([['un cœur',8],['un as',4],['une figure (roi, dame, valet)',12]]):pk([['un cœur',13],['un as',4],['une carte rouge',26]]);return C(`On tire une carte dans un jeu de ${n}. Probabilité de tirer ${w} ?`,FS(k,n),[[F(1,k),`Il y a ${k} cartes favorables sur ${n}.`]],[['Favorables',`${k}`],['Possibles',`${n}`]]);},
  ()=>{const [ev,k]=pk([['une somme de 7',6],['une somme de 12',1],['un double',6],['une somme de 2',1]]);const L={'une somme de 7':'(1;6) (2;5) (3;4) (4;3) (5;2) (6;1)','une somme de 12':'(6;6)','un double':'(1;1) (2;2) (3;3) (4;4) (5;5) (6;6)','une somme de 2':'(1;1)'};return C(`On lance deux dés. Probabilité d'obtenir ${ev} ?`,FS(k,36),[[F(k,12),'Il y a 6 × 6 = 36 issues, pas 12.'],[F(1,11),'Les sommes 2 à 12 ne sont pas équiprobables : on compte les 36 couples.']],[['Issues possibles','6 × 6 = 36 couples'],['Favorables',`${L[ev]} → ${k}`],['P',`${k}/36${k>1?' = '+(k/gc(k,36))+'/'+(36/gc(k,36)):''}`]]);},
  ()=>{const a=rr(10,20),b=rr(5,15),c=rr(5,12),d=rr(5,12);const n=a+b+c+d;return I(`Tableau : filles qui font du sport ${a}, filles sans sport ${b}, garçons sport ${c}, garçons sans sport ${d}. Combien d'élèves font du sport ?`,a+c,[['Sport',`${a} + ${c} = ${a+c}`]]);},
@@ -219,7 +219,7 @@ mk('p1a','Le second degré',`<p>x² − 5x + 6 = 0 : peut-on trouver les solutio
  ()=>{let r1,r2;do{r1=rr(-4,4);r2=rr(-4,4);}while(r1===r2||r1===-r2);const fac=r=>r===0?'x':`(x${sg(-r)})`;return C(`Solutions de $${fac(r1)}${fac(r2)}=0$ ?`,B(r1===r2?String(r1):`${Math.min(r1,r2)} et ${Math.max(r1,r2)}`),[[B(`${-r1} et ${-r2}`),'Attention aux signes : x − a = 0 donne x = a.']]);},
  ()=>{const r1=rr(1,5);let r2=rr(1,6);if(r2===r1)r2=r1+1;const s=r1+r2,p=r1*r2;return C(`Solutions de $x^2-${s}x+${p}=0$ ?`,B(`${Math.min(r1,r2)} et ${Math.max(r1,r2)}`),[[B(`−${r1} et −${r2}`),`Somme ${s}, produit ${p} : les racines sont ${r1} et ${r2}, positives.`],[B('aucune'),`Δ = ${s*s} − ${4*p} = ${s*s-4*p} ≥ 0.`]],[['Astuce','deux nombres de somme '+s+' et de produit '+p],['Racines',`${r1} et ${r2}`]],'Cherche deux nombres de somme '+s+' et de produit '+p+'.');},
  ()=>{const ok=pk([1,0,-1]);const [eq,d]=ok===1?['x^2-2x-3','16']:ok===0?['x^2-4x+4','0']:['x^2+x+1','-3'];return C(`Combien de solutions pour $${eq}=0$ ?`,B(ok===1?'deux':ok===0?'une':'aucune'),['deux','une','aucune'].filter(x=>x!==(ok===1?'deux':ok===0?'une':'aucune')).map(x=>[B(x),`Δ = ${d}. Δ > 0 : deux ; Δ = 0 : une ; Δ < 0 : aucune.`]),[['Δ',d]]);},
- ()=>{const a=rr(1,2),r1=rr(-3,0),r2=rr(1,4);return C(`Forme factorisée de $${a===1?'':a}x^2${-a*(r1+r2)?cx(-a*(r1+r2)):''}${sg(a*r1*r2)}$ (racines ${r1} et ${r2}) ?`,`${a===1?'':a}(x${sg(-r1)})(x${sg(-r2)})`.replace(/x\+0|x-0/g,'x'),[[`${a===1?'':a}(x${sg(r1)})(x${sg(r2)})`.replace(/x\+0|x-0/g,'x'),'Racine r → facteur (x − r) : le signe s\'inverse.']]);},
+ ()=>{const a=rr(1,2),r1=rr(-3,0);let r2=rr(1,4);if(r2===-r1)r2=r2%4+1;return C(`Forme factorisée de $${a===1?'':a}x^2${-a*(r1+r2)?cx(-a*(r1+r2)):''}${sg(a*r1*r2)}$ (racines ${r1} et ${r2}) ?`,`${a===1?'':a}(x${sg(-r1)})(x${sg(-r2)})`.replace(/x\+0|x-0/g,'x'),[[`${a===1?'':a}(x${sg(r1)})(x${sg(r2)})`.replace(/x\+0|x-0/g,'x'),'Racine r → facteur (x − r) : le signe s\'inverse.']]);},
  ()=>{const a=rr(1,3);return C(`$${a===1?'':a}x^2+bx+c$ a ses racines ${-1} et 3. Signe pour $x=0$ ?`,B('négatif'),[[B('positif'),`a > 0 : la parabole est positive à l'extérieur des racines, négative entre elles ; 0 est entre −1 et 3.`]]);},
  ()=>{const r=rr(1,6);return I(`$x^2-${2*r}x+${r*r}=0$ a une seule solution. Laquelle ?`,r,[['Identité',`(x − ${r})² = 0`],['Solution',`x = ${r}`]]);},
  ()=>{const r1=rr(-3,3),r2=r1+2*rr(1,3);return I(`Une parabole coupe l'axe des x en ${r1} et ${r2}. Abscisse de son sommet ?`,(r1+r2)/2,[['Symétrie','le sommet est au milieu des racines'],['Milieu',`(${r1} + ${r2}) ÷ 2 = ${(r1+r2)/2}`]]);},
@@ -228,9 +228,9 @@ mk('p1a','Le second degré',`<p>x² − 5x + 6 = 0 : peut-on trouver les solutio
 mk('p1b','Forme canonique et parabole',`<p>f(x) = (x − 2)² + 3 : quel est le minimum ?</p>`,
  `<div class="legend"><div>Forme canonique : f(x) = a(x − α)² + β. Sommet S(α ; β).</div><div>a > 0 : parabole tournée vers le haut, minimum β ; a < 0 : vers le bas, maximum β.</div><div>α = −b/(2a).</div></div>`,[
  ()=>{const al=rr(1,4)*pk([1,-1]),be=rr(-4,4);return C(`Sommet de la parabole $y=(x${sg(-al)})^2${sg(be)}$ ?`.replace(/x\+0|x-0/g,'x').replace(/\+0\$/,'$'),`(${al}\\,;\\,${be})`,[[`(${-al}\\,;\\,${be})`,'Dans (x − α)², α est la valeur qui annule la parenthèse : attention au signe.']]);},
- ()=>{const al=rr(-3,3),be=rr(-3,5);return I(`Minimum de $f(x)=(x${sg(-al)})^2${sg(be)}$ ?`.replace(/x\+0|x-0/g,'x'),be,[['Carré ≥ 0',`f(x) ≥ ${be}`],['Atteint','en x = '+al]]);},
+ ()=>{const al=rr(-3,3),be=rr(-3,5);return I(`Minimum de $f(x)=(x${sg(-al)})^2${sg(be)}$ ?`.replace(/x\+0|x-0/g,'x').replace('(x)^2','x^2'),be,[['Carré ≥ 0',`f(x) ≥ ${be}`],['Atteint','en x = '+al]]);},
  ()=>{const a=pk([-1,-2]),be=rr(1,6);return C(`$f(x)=${a===-1?'-':a}(x-1)^2+${be}$ admet…`,B(`un maximum égal à ${be}`),[[B(`un minimum égal à ${be}`),'a < 0 : la parabole est tournée vers le bas, donc un maximum.']]);},
- ()=>{const a=rr(1,2),al=rr(-3,3);const b=-2*a*al;return I(`Abscisse du sommet de $${a===1?'':a}x^2${sg(b)}x+1$ ?`.replace('+0x',''),al,[['α = −b/(2a)',`−(${b}) ÷ ${2*a} = ${al}`]]);},
+ ()=>{const a=rr(1,2),al=rr(-3,3);const b=-2*a*al;return I(`Abscisse du sommet de $${a===1?'':a}x^2${sg(b)}x+1$ ?`.replace('+0x',''),al,[['α = −b/(2a)',`${b<0?(-b):'−'+b} ÷ ${2*a} = ${al}`]]);},
  ()=>{const al=rr(1,4);return C(`Développe $(x-${al})^2+1$`,`x^2-${2*al}x+${al*al+1}`,[[`x^2+${al*al+1}`,`Il manque le double produit −${2*al}x.`]]);},
  ()=>{const al=rr(1,4),c=rr(1,5);return C(`Forme canonique de $x^2-${2*al}x+${al*al+c}$ ?`,`(x-${al})^2+${c}`,[[`(x-${2*al})^2+${c}`,`(x − ${2*al})² donnerait −${4*al}x. On prend la moitié de ${2*al}.`],[`(x+${al})^2+${c}`,'Le signe dans la parenthèse est celui de −b.']],[['Moitié de '+2*al,`${al}`],['Compléter',`(x − ${al})² = x² − ${2*al}x + ${al*al}, reste ${c}`]]);},
  ()=>{const al=rr(-3,3);return C(`L'axe de symétrie de $y=2(x${sg(-al)})^2-5$ est…`.replace(/x\+0|x-0/g,'x'),`x=${al}`,[[`y=${al}`,'L\'axe de symétrie d\'une parabole est vertical : x = α.'],[`x=${-al}`,'Attention au signe.']]);},
@@ -238,7 +238,7 @@ mk('p1b','Forme canonique et parabole',`<p>f(x) = (x − 2)² + 3 : quel est le 
 ]);
 
 mk('p1c','Suites arithmétiques',`<p>3, 7, 11, 15… quel est le 10e terme ?</p>`,
- `<div class="legend"><div>On ajoute toujours la même raison r : u(n+1) = u(n) + r.</div><div>u(n) = u(0) + n r (ou u(1) + (n − 1) r).</div><div>1 + 2 + … + n = n(n + 1)/2. Somme de termes consécutifs : nombre de termes × (premier + dernier)/2.</div></div>`,[
+ `<div class="legend"><div>On ajoute toujours la même raison r : u(n+1) = u(n) + r.</div><div>u(n) = u(0) + n r (ou u(1) + (n − 1) r).</div><div>1 + 2 + … + n = n(n + 1)/2. Somme de termes consécutifs : nombre de termes × (premier + dernier)/2.</div><div>Ex. : u(0) = 5, r = 3 → u(10) = 5 + 10 × 3 = 35.</div></div>`,[
  ()=>{const u=rr(-5,10),r=rr(-4,6)||3;return I(`Suite : ${u} ; ${u+r} ; ${u+2*r} ; … Raison ?`,r,[['Différence',`${u+r} − ${P(u)} = ${r}`]]);},
  ()=>{const u=rr(1,9),r=rr(2,5);return I(`Suite : ${u} ; ${u+r} ; ${u+2*r} ; … Terme suivant ?`,u+3*r,[['+ '+r,`${u+2*r} + ${r} = ${u+3*r}`]]);},
  ()=>{const u=rr(1,9),r=rr(2,5),n=pk([10,20,50,100]);return I(`$u_0=${u}$, raison ${r}. Calcule $u_{${n}}$.`,u+n*r,[['Formule','u(n) = u(0) + n r'],['Calcul',`${u} + ${n} × ${r} = ${u+n*r}`]]);},
@@ -250,7 +250,7 @@ mk('p1c','Suites arithmétiques',`<p>3, 7, 11, 15… quel est le 10e terme ?</p>
 ]);
 
 mk('p1d','Suites géométriques',`<p>Un placement à +10 % par an : combien après 2 ans pour 100 € ?</p>`,
- `<div class="legend"><div>On multiplie toujours par la même raison q : u(n+1) = q × u(n).</div><div>u(n) = u(0) × qⁿ.</div><div>Augmenter de t % chaque année : suite géométrique de raison 1 + t/100.</div><div>1 + q + … + qⁿ = (1 − q^{n+1})/(1 − q).</div></div>`,[
+ `<div class="legend"><div>On multiplie toujours par la même raison q : u(n+1) = q × u(n).</div><div>u(n) = u(0) × qⁿ.</div><div>Augmenter de t % chaque année : suite géométrique de raison 1 + t/100.</div><div>1 + q + … + qⁿ = (1 − q^{n+1})/(1 − q).</div><div>Ex. : u(0) = 2, q = 3 → 2 ; 6 ; 18 ; 54 ; u(3) = 2 × 3³ = 54.</div></div>`,[
  ()=>{const u=rr(1,5),q=rr(2,3);return I(`Suite : ${u} ; ${u*q} ; ${u*q*q} ; … Raison ?`,q,[['Quotient',`${u*q} ÷ ${u} = ${q}`]]);},
  ()=>{const u=rr(1,4),q=rr(2,3);return I(`Suite : ${u} ; ${u*q} ; ${u*q*q} ; … Terme suivant ?`,u*q**3,[['× '+q,`${u*q*q} × ${q} = ${u*q**3}`]]);},
  ()=>{const u=rr(1,3),q=2,n=rr(4,6);return I(`$u_0=${u}$, raison 2. Calcule $u_{${n}}$.`,u*2**n,[['Formule','u(n) = u(0) × qⁿ'],['Calcul',`${u} × 2^${n} = ${u} × ${2**n} = ${u*2**n}`]]);},
@@ -262,7 +262,7 @@ mk('p1d','Suites géométriques',`<p>Un placement à +10 % par an : combien apr�
 ]);
 
 mk('p1e','Le nombre dérivé',`<p>Que représente f'(2) sur la courbe ?</p>`,
- `<div class="legend"><div>f'(a) est la <b>pente de la tangente</b> à la courbe au point d'abscisse a.</div><div>Tangente : y = f'(a)(x − a) + f(a).</div><div>f'(a) = limite de [f(a + h) − f(a)]/h quand h tend vers 0.</div></div>`,[
+ `<div class="legend"><div>f'(a) est la <b>pente de la tangente</b> à la courbe au point d'abscisse a.</div><div>Tangente : y = f'(a)(x − a) + f(a).</div><div>f'(a) = limite de [f(a + h) − f(a)]/h quand h tend vers 0.</div><div>Ex. : f(x) = x², en a = 3 : f'(3) = 2 × 3 = 6, f(3) = 9 → tangente y = 6(x − 3) + 9.</div></div>`,[
  ()=>C('Le nombre dérivé $f\'(a)$ représente…',B('la pente de la tangente en a'),[[B('la valeur de f en a'),'f(a) est l\'ordonnée du point ; f\'(a) est la pente de la tangente.'],[B('l\'aire sous la courbe'),'Ça, c\'est une intégrale.']]),
  ()=>{const m=rr(-3,3)||2,p=rr(-3,3);return I(`La tangente en 1 a pour équation $y=${lin(m,p)}$. Que vaut $f'(1)$ ?${grid([{line:[m,p]}])}`,m,[['Pente de la tangente',`${m}`]]);},
  ()=>{const a=rr(1,3),m=rr(2,3);let fa=rr(-2,4);if(fa===m)fa=-fa||1;return C(`f(${a}) = ${fa}, f'(${a}) = ${m}. Équation de la tangente en ${a} ?`,`y=${m}(x-${a})${fa?sg(fa):''}`,[[`y=${fa}(x-${a})${sg(m)}`,'La pente est f\'(a) ; on ajoute f(a).']],[['Formule',"y = f'(a)(x − a) + f(a)"]]);},
@@ -270,11 +270,11 @@ mk('p1e','Le nombre dérivé',`<p>Que représente f'(2) sur la courbe ?</p>`,
  ()=>{const a=rr(1,4);return I(`$f(x)=x^2$. Pente de la tangente en ${a} ?`,2*a,[["f'(x) = 2x",`f'(${a}) = ${2*a}`]]);},
  ()=>{const a=rr(1,3);return C(`Pour $f(x)=x^2$, $\\dfrac{f(${a}+h)-f(${a})}{h}$ vaut…`,`${2*a}+h`,[[`${2*a}`,`C'est la limite quand h tend vers 0 ; le taux lui-même vaut ${2*a} + h.`],[`h^2`,`(${a} + h)² − ${a*a} = ${2*a}h + h², puis on divise par h.`]]);},
  ()=>{const m=pk([-2,-1,1,2]);return C(`f'(3) = ${m}. Au voisinage de 3, la courbe…`,B(m>0?'monte':'descend'),[[B(m>0?'descend':'monte'),`Pente ${m} : ${m>0?'positive, ça monte':'négative, ça descend'}.`]]);},
- ()=>{const a=rr(2,4),m=rr(1,3);return I(`Tangente en ${a} : $y=${m}x${sg(-m*a+1)}$. Combien vaut f(${a}) ?`,1,[['La tangente passe par (a ; f(a))',`y = ${m} × ${a} ${(-m*a+1)<0?'− '+(m*a-1):'+ '+(-m*a+1)} = 1`]]);},
+ ()=>{const a=rr(2,4),m=rr(1,3);return I(`Tangente en ${a} : $y=${lin(m,-m*a+1)}$. Combien vaut f(${a}) ?`,1,[['La tangente passe par (a ; f(a))',`y = ${m} × ${a} ${(-m*a+1)<0?'− '+(m*a-1):'+ '+(-m*a+1)} = 1`]]);},
 ]);
 
 mk('p1f','Calculer des dérivées',`<p>Dérivée de x³ + 5x ?</p>`,
- `<div class="legend"><div>(c)' = 0 ; (x)' = 1 ; (xⁿ)' = n xⁿ⁻¹ ; (1/x)' = −1/x² ; (√x)' = 1/(2√x) ; (eˣ)' = eˣ.</div><div>(u + v)' = u' + v' ; (ku)' = k u' ; (uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v².</div></div>`,[
+ `<div class="legend"><div>(c)' = 0 ; (x)' = 1 ; (xⁿ)' = n xⁿ⁻¹ ; (1/x)' = −1/x² ; (√x)' = 1/(2√x) ; (eˣ)' = eˣ.</div><div>(u + v)' = u' + v' ; (ku)' = k u' ; (uv)' = u'v + uv' ; (u/v)' = (u'v − uv')/v².</div><div>Ex. : (3x² + 5x − 2)' = 6x + 5.</div></div>`,[
  ()=>{const n=rr(2,6);return C(`Dérivée de $x^${n}$ ?`,`${n}x^{${n-1}}`.replace('^{1}',''),[[`x^{${n-1}}`,`On descend l'exposant devant : ${n}x^{${n-1}}.`],[`${n}x^{${n}}`,'L\'exposant diminue de 1.']]);},
  ()=>{const a=rr(2,6),b=rr(1,9);return C(`Dérivée de $${a}x^2${cx(b)}$ ?`,`${2*a}x${sg(b)}`,[[`${2*a}x`,`La dérivée de ${b}x est ${b}.`],[`${a}x${sg(b)}`,`(${a}x²)' = ${2*a}x.`]]);},
  ()=>{const c=rr(2,20);return C(`Dérivée de $f(x)=${c}$ ?`,'0',[['1','Une constante a une dérivée nulle : elle ne varie pas.'],[String(c),'La dérivée d\'une constante est 0.']]);},
@@ -286,7 +286,7 @@ mk('p1f','Calculer des dérivées',`<p>Dérivée de x³ + 5x ?</p>`,
 ]);
 
 mk('p1g','Variations par la dérivée',`<p>Si f'(x) > 0 sur un intervalle, que fait f ?</p>`,
- `<div class="legend"><div>f' > 0 sur I ⟹ f croissante ; f' < 0 ⟹ décroissante.</div><div>Un extremum en a (à l'intérieur) ⟹ f'(a) = 0, avec changement de signe de f'.</div></div>`,[
+ `<div class="legend"><div>f' > 0 sur I ⟹ f croissante ; f' < 0 ⟹ décroissante.</div><div>Un extremum en a (à l'intérieur) ⟹ f'(a) = 0, avec changement de signe de f'.</div><div>Ex. : f(x) = x² − 4x → f'(x) = 2x − 4, nul en 2, négatif avant, positif après → minimum en 2 : f(2) = −4.</div></div>`,[
  ()=>C("Si $f'(x)<0$ sur [1 ; 4], alors f est…",B('décroissante sur [1 ; 4]'),[[B('négative sur [1 ; 4]'),'Le signe de f\' donne le sens de variation de f, pas le signe de f.']]),
  ()=>{const a=rr(1,4);return I(`$f(x)=x^2-${2*a}x$. Pour quelle valeur de $x$ a-t-on $f'(x)=0$ ?`,a,[["f'(x)",`2x − ${2*a}`],['= 0',`x = ${a}`]]);},
  ()=>{const a=rr(1,3);return C(`$f'(x)=x-${a}$. f est croissante sur…`,`[${a}\\,;\\,+\\infty[`,[[`]-\\infty\\,;\\,${a}]`,`Là, f'(x) < 0 : f décroît.`]]);},
@@ -298,7 +298,7 @@ mk('p1g','Variations par la dérivée',`<p>Si f'(x) > 0 sur un intervalle, que f
 ]);
 
 mk('p1h','La fonction exponentielle',`<p>e³ × e⁴ = e⁷ ou e¹² ?</p>`,
- `<div class="legend"><div>e⁰ = 1, eˣ > 0 pour tout x, (eˣ)' = eˣ, strictement croissante.</div><div>e^{a+b} = eᵃeᵇ ; e^{a−b} = eᵃ/eᵇ ; (eᵃ)ⁿ = e^{na} ; e^{−a} = 1/eᵃ.</div><div>eᵃ = eᵇ ⟺ a = b ; eᵃ < eᵇ ⟺ a < b.</div></div>`,[
+ `<div class="legend"><div>e⁰ = 1, eˣ > 0 pour tout x, (eˣ)' = eˣ, strictement croissante.</div><div>e^{a+b} = eᵃeᵇ ; e^{a−b} = eᵃ/eᵇ ; (eᵃ)ⁿ = e^{na} ; e^{−a} = 1/eᵃ.</div><div>eᵃ = eᵇ ⟺ a = b ; eᵃ < eᵇ ⟺ a < b.</div><div>Ex. : e³ × e² = e⁵ ; e^(2x) = e⁶ ⟺ 2x = 6 ⟺ x = 3.</div></div>`,[
  ()=>{const a=rr(1,6),b=rr(1,6);return C(`$e^{${a}}\\times e^{${b}}$ ?`,`e^{${a+b}}`,[[`e^{${a*b}}`,'On ajoute les exposants.'],[`e^{${a}}+e^{${b}}`,'Un produit n\'est pas une somme.']]);},
  ()=>{const b=rr(1,3);let a=rr(4,9);if(a===2*b||a/b===a-b)a++;return C(`$\\dfrac{e^{${a}}}{e^{${b}}}$ ?`,`e^{${a-b}}`,[[`e^{${T(a/b).replace(',','{,}')}}`,'On soustrait les exposants.']]);},
  ()=>C('$e^0$ ?','1',[['0','e⁰ = 1, comme tout nombre non nul à la puissance 0.'],['e','e¹ = e, mais e⁰ = 1.']]),
@@ -322,7 +322,7 @@ mk('p1i','Trigonométrie et cercle trigonométrique',`<p>Combien vaut cos(π/3) 
 ]);
 
 mk('p1j','Le produit scalaire',`<p>u→(2 ; 3) et v→(3 ; −2) sont-ils orthogonaux ?</p>`,
- `<div class="legend"><div>u→·v→ = xx' + yy' (coordonnées) = ‖u‖‖v‖cos θ.</div><div>u→·v→ = 0 ⟺ vecteurs orthogonaux.</div><div>u→·u→ = ‖u‖².</div></div>`,[
+ `<div class="legend"><div>u→·v→ = xx' + yy' (coordonnées) = ‖u‖‖v‖cos θ.</div><div>u→·v→ = 0 ⟺ vecteurs orthogonaux.</div><div>u→·u→ = ‖u‖².</div><div>Ex. : u→(2 ; 1), v→(−1 ; 2) → 2 × (−1) + 1 × 2 = 0 → orthogonaux.</div></div>`,[
  ()=>{const a=rr(-3,4),b=rr(-3,4),c=rr(-3,4),d=rr(-3,4);return I(`$\\vec u(${a}\\,;\\,${b})\\cdot\\vec v(${c}\\,;\\,${d})$ ?`,a*c+b*d,[["xx' + yy'",`${a} × ${P(c)} + ${b} × ${P(d)} = ${a*c+b*d}`]]);},
  ()=>{const a=rr(1,4),b=rr(1,4),k=pk([1,-1]),ok=Math.random()<.5;const c=ok?k*b:k*b+1,d=-k*a;return YN(`$\\vec u(${a}\\,;\\,${b})$ et $\\vec v(${c}\\,;\\,${d})$ sont-ils orthogonaux ?`,a*c+b*d===0,`${a} × ${P(c)} + ${b} × ${P(d)} = ${a*c+b*d} ≠ 0.`,`${a} × ${P(c)} + ${b} × ${P(d)} = 0 : orthogonaux.`,[['Produit scalaire',`${a*c+b*d}`]]);},
  ()=>{const [a,b,c]=pk([[3,4,5],[6,8,10]]);return I(`$\\vec u(${a}\\,;\\,${b})$. Calcule $\\vec u\\cdot\\vec u$.`,c*c,[["x² + y²",`${a*a} + ${b*b} = ${c*c} = ‖u‖²`]]);},
@@ -334,7 +334,7 @@ mk('p1j','Le produit scalaire',`<p>u→(2 ; 3) et v→(3 ; −2) sont-ils orthog
 ]);
 
 mk('p1k','Probabilités conditionnelles',`<p>Dans un arbre, comment calcule-t-on P(A ∩ B) ?</p>`,
- `<div class="legend"><div>P_A(B) = P(A ∩ B)/P(A) : probabilité de B sachant A.</div><div>Arbre : on <b>multiplie</b> le long d'un chemin ; on <b>additionne</b> les chemins qui mènent au même événement (probabilités totales).</div><div>Les branches issues d'un même nœud font 1.</div></div>`,[
+ `<div class="legend"><div>P_A(B) = P(A ∩ B)/P(A) : probabilité de B sachant A.</div><div>Arbre : on <b>multiplie</b> le long d'un chemin ; on <b>additionne</b> les chemins qui mènent au même événement (probabilités totales).</div><div>Les branches issues d'un même nœud font 1.</div><div>Ex. : P(A) = 0,4, P_A(B) = 0,5 → P(A ∩ B) = 0,4 × 0,5 = 0,2.</div></div>`,[
  ()=>{const a=rr(2,8),b=rr(2,8);const pa=a/10,pb=b/10;return I(`P(A) = ${T(pa)}, $P_A(B)$ = ${T(pb)}. Calcule P(A ∩ B).${tree(T(pa),T(pb),'0,3')}`,pa*pb,[['Chemin A puis B','on multiplie'],['Calcul',`${T(pa)} × ${T(pb)} = ${T(pa*pb)}`]]);},
  ()=>{const a=rr(2,8);return I(`P(A) = ${T(a/10)}. Probabilité de la branche Ā ?${tree(T(a/10),'0,5','0,4','nA')}`,1-a/10,[['Branches d\'un même nœud','total 1'],['P(Ā)',`1 − ${T(a/10)} = ${T(1-a/10)}`]]);},
  ()=>{const a=pk([2,4,5,6]),b=pk([5,6,8]),c=pk([1,2,3]);const pa=a/10,r=pa*b/10+(1-pa)*c/10;return I(`P(A) = ${T(pa)}, $P_A(B)$ = ${T(b/10)}, $P_{\\bar A}(B)$ = ${T(c/10)}. Calcule P(B).${tree(T(pa),T(b/10),T(c/10))}`,Math.round(r*1000)/1000,[['Deux chemins vers B',`${T(pa)} × ${T(b/10)} + ${T(1-pa)} × ${T(c/10)}`],['P(B)',`${T(pa*b/10)} + ${T(Math.round((1-pa)*c/10*1000)/1000)} = ${T(Math.round(r*1000)/1000)}`]]);},
@@ -346,7 +346,7 @@ mk('p1k','Probabilités conditionnelles',`<p>Dans un arbre, comment calcule-t-on
 ]);
 
 mk('p1l','Variables aléatoires',`<p>Un jeu : gain 10 € avec probabilité 0,1, sinon −2 €. Est-il favorable ?</p>`,
- `<div class="legend"><div>Une variable aléatoire X associe un nombre à chaque issue. Loi : valeurs et probabilités (total 1).</div><div>Espérance E(X) = Σ xᵢ pᵢ : la moyenne à long terme.</div><div>Jeu équitable : E(X) = 0.</div></div>`,[
+ `<div class="legend"><div>Une variable aléatoire X associe un nombre à chaque issue. Loi : valeurs et probabilités (total 1).</div><div>Espérance E(X) = Σ xᵢ pᵢ : la moyenne à long terme.</div><div>Jeu équitable : E(X) = 0.</div><div>Ex. : gagner 10 € avec p = 0,2, sinon 0 → E(X) = 10 × 0,2 + 0 × 0,8 = 2 € par partie en moyenne.</div></div>`,[
  ()=>{const g=pk([10,20]),p=pk([0.1,0.2]),l=pk([1,2]);const e=g*p-l*(1-p);return I(`Gain ${g} € avec probabilité ${T(p)}, sinon perte de ${l} €. Espérance (€) ?`,Math.round(e*100)/100,[['E(X)',`${g} × ${T(p)} + (−${l}) × ${T(1-p)}`],['Calcul',`${T(g*p)} − ${T(l*(1-p))} = ${T(Math.round(e*100)/100)}`]]);},
  ()=>{const a=rr(1,4),b=rr(1,4);return I(`P(X = 1) = 0,${a}, P(X = 2) = 0,${b}, P(X = 3) = ?`,Math.round((1-a/10-b/10)*10)/10,[['Total 1',`1 − 0,${a} − 0,${b} = ${T(1-a/10-b/10)}`]]);},
  ()=>I('Loi : X = 0 (p = 0,5), X = 2 (p = 0,5). Espérance ?',1,[['E','0 × 0,5 + 2 × 0,5 = 1']]),
