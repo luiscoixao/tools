@@ -246,7 +246,7 @@ mk('p1c','Suites arithmétiques',`<p>3, 7, 11, 15… quel est le 10e terme ?</p>
  ()=>{const n=pk([10,20,100]);return I(`$1+2+3+\\dots+${n}$ ?`,n*(n+1)/2,[['Formule','n(n + 1)/2'],['Calcul',`${n} × ${n+1} ÷ 2 = ${n*(n+1)/2}`]]);},
  ()=>{const a=rr(1,5),r=rr(2,4),n=pk([5,10]);const last=a+(n-1)*r;return I(`Somme des ${n} premiers termes : ${a} + ${a+r} + … + ${last} ?`,n*(a+last)/2,[['Nombre de termes',`${n}`],['Somme',`${n} × (${a} + ${last}) ÷ 2 = ${n*(a+last)/2}`]]);},
  ()=>{const r=pk([-3,-2,2,3]);return C(`Une suite arithmétique de raison ${r} est…`,B(r>0?'croissante':'décroissante'),[[B(r>0?'décroissante':'croissante'),`On ajoute ${r} à chaque fois.`]]);},
- ()=>{const u=rr(200,400),r=pk([15,20,25,50]),n=rr(3,8);return I(`Un abonnement coûte ${u} € la 1re année et augmente de ${r} € chaque année. Prix la ${n+1}e année (€) ?`,u+n*r,[['Suite arithmétique',`raison ${r}`],['Calcul',`${u} + ${n} × ${r} = ${u+n*r}`]]);},
+ ()=>{const u=10*rr(20,40),r=pk([10,20,50]),n=rr(2,5);return I(`Un abonnement coûte ${u} € la 1re année et augmente de ${r} € chaque année. Prix la ${n+1}e année (€) ?`,u+n*r,[['Suite arithmétique',`raison ${r}`],['Calcul',`${u} + ${n} × ${r} = ${u+n*r}`]]);},
 ]);
 
 mk('p1d','Suites géométriques',`<p>Un placement à +10 % par an : combien après 2 ans pour 100 € ?</p>`,
