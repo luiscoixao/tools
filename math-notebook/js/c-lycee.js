@@ -220,7 +220,12 @@ mk('p1a','Le second degré',`<p>x² − 5x + 6 = 0 : peut-on trouver les solutio
  ()=>{const r1=rr(1,5);let r2=rr(1,6);if(r2===r1)r2=r1+1;const s=r1+r2,p=r1*r2;return C(`Solutions de $x^2-${s}x+${p}=0$ ?`,B(`${Math.min(r1,r2)} et ${Math.max(r1,r2)}`),[[B(`−${r1} et −${r2}`),`Somme ${s}, produit ${p} : les racines sont ${r1} et ${r2}, positives.`],[B('aucune'),`Δ = ${s*s} − ${4*p} = ${s*s-4*p} ≥ 0.`]],[['Astuce','deux nombres de somme '+s+' et de produit '+p],['Racines',`${r1} et ${r2}`]],'Cherche deux nombres de somme '+s+' et de produit '+p+'.');},
  ()=>{const ok=pk([1,0,-1]);const [eq,d]=ok===1?['x^2-2x-3','16']:ok===0?['x^2-4x+4','0']:['x^2+x+1','-3'];return C(`Combien de solutions pour $${eq}=0$ ?`,B(ok===1?'deux':ok===0?'une':'aucune'),['deux','une','aucune'].filter(x=>x!==(ok===1?'deux':ok===0?'une':'aucune')).map(x=>[B(x),`Δ = ${d}. Δ > 0 : deux ; Δ = 0 : une ; Δ < 0 : aucune.`]),[['Δ',d]]);},
  ()=>{const a=rr(1,2),r1=rr(-3,0);let r2=rr(1,4);if(r2===-r1)r2=r2%4+1;return C(`Forme factorisée de $${a===1?'':a}x^2${-a*(r1+r2)?cx(-a*(r1+r2)):''}${sg(a*r1*r2)}$ (racines ${r1} et ${r2}) ?`,`${a===1?'':a}(x${sg(-r1)})(x${sg(-r2)})`.replace(/x\+0|x-0/g,'x'),[[`${a===1?'':a}(x${sg(r1)})(x${sg(r2)})`.replace(/x\+0|x-0/g,'x'),'Racine r → facteur (x − r) : le signe s\'inverse.']]);},
- ()=>{const a=rr(1,3);return C(`$${a===1?'':a}x^2+bx+c$ a ses racines ${-1} et 3. Signe pour $x=0$ ?`,B('négatif'),[[B('positif'),`a > 0 : la parabole est positive à l'extérieur des racines, négative entre elles ; 0 est entre −1 et 3.`]]);},
+ ()=>{const a=rr(1,3),r1=-rr(1,3),r2=rr(1,4),t=pk([0,0,r2+1,r1-1]),A=a===1?'':a,f1=t-r1,f2=t-r2,v=a*f1*f2,neg=v<0;
+   const P=n=>n<0?`(${n})`:`${n}`;
+   return C(`$f(x)=${A}x^2+bx+c$ s'annule en $x=${r1}$ et en $x=${r2}$, donc $f(x)=${A}(x+${-r1})(x-${r2})$. Signe de $f(${t})$ ?`,B(neg?'négatif':'positif'),
+   [[B(neg?'positif':'négatif'),`${a>1?a+' × ':''}${P(f1)} × ${P(f2)} = ${v}.`]],
+   [['Remplacer x par '+t,`${a>1?a+' × ':''}(${t} + ${-r1}) × (${t} − ${r2}) = ${a>1?a+' × ':''}${P(f1)} × ${P(f2)}`],['Signe',`= ${v}, donc ${neg?'négatif':'positif'}`]],
+   'Remplace x par '+t+' dans la forme factorisée.');},
  ()=>{const r=rr(1,6);return I(`$x^2-${2*r}x+${r*r}=0$ a une seule solution. Laquelle ?`,r,[['Identité',`(x − ${r})² = 0`],['Solution',`x = ${r}`]]);},
  ()=>{const r1=rr(-3,3),r2=r1+2*rr(1,3);return I(`Une parabole coupe l'axe des x en ${r1} et ${r2}. Abscisse de son sommet ?`,(r1+r2)/2,[['Symétrie','le sommet est au milieu des racines'],['Milieu',`(${r1} + ${r2}) ÷ 2 = ${(r1+r2)/2}`]]);},
 ]);
