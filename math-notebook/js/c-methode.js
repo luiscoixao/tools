@@ -76,7 +76,8 @@ function soloBlock(id,k){const p=M(),n=NOT(id).n,L=n.seq.length,pos=Math.min(p.p
   // un exercice vu il y a moins de 12 h passe en fin de séance (évite de retomber sur le même type d'exercice)
   const sn=p.seenT||{},recent=i=>Date.now()-(sn[id+'#'+i]||0)<12*3600e3;
   const fresh=idx.filter(i=>!recent(i)),old=idx.filter(recent).sort((x,y)=>(sn[id+'#'+x]||0)-(sn[id+'#'+y]||0));
-  return [...fresh,...old].map(i=>solo(id,i,n.title));}
+  const arr=[...fresh,...old];for(let i=1;i<arr.length;i++)if(arr[i]===arr[i-1]){const j=arr.findIndex((v,t)=>t>i&&v!==arr[i]&&arr[t-1]!==arr[i]&&(t+1>=arr.length||arr[t+1]!==arr[i]));if(j>0)[arr[i],arr[j]]=[arr[j],arr[i]];else{const c=[...Array(L).keys()].filter(v=>v!==arr[i-1]&&v!==arr[i+1]);if(c.length)arr[i]=pick(c);}}
+  return arr.map(i=>solo(id,i,n.title));}
 function onItemL(s,ok){
   if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
   if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
