@@ -73,11 +73,14 @@ function soloBlock(id,k){const p=M(),n=NOT(id).n,L=n.seq.length,pos=Math.min(p.p
   // séquence plus courte que la séance : on complète avec des exercices à variantes (autres nombres), jamais deux fois de suite
   const VV=window.VAR&&VAR[id]||{},vi=Object.keys(VV).map(Number).filter(i=>i>=Math.floor(L/3)&&!idx.slice(-3).includes(i)&&[0,1,2].some(()=>seqItem(id,i).q!==seqItem(id,i).q));
   while(idx.length<k&&vi.length){let i;do{i=pick(vi);}while(vi.length>1&&i===idx[idx.length-1]);idx.push(i);}
-  return idx.map(i=>solo(id,i,n.title));}
+  // un exercice vu il y a moins de 12 h passe en fin de séance (évite de retomber sur le même type d'exercice)
+  const sn=p.seenT||{},recent=i=>Date.now()-(sn[id+'#'+i]||0)<12*3600e3;
+  const fresh=idx.filter(i=>!recent(i)),old=idx.filter(recent).sort((x,y)=>(sn[id+'#'+x]||0)-(sn[id+'#'+y]||0));
+  return [...fresh,...old].map(i=>solo(id,i,n.title));}
 function onItemL(s,ok){
   if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
   if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
-  const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');
+  const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');(p.seenT=p.seenT||{})[key]=Date.now();
   const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}else{r.l=0;r.d=Date.now()+DAY;addDiff();}
