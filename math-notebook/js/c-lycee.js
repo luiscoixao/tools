@@ -233,7 +233,7 @@ mk('p1b','Forme canonique et parabole',`<p>f(x) = (x − 2)² + 3 : quel est le 
  ()=>{const a=rr(1,2),al=rr(-3,3);const b=-2*a*al;return I(`Abscisse du sommet de $${a===1?'':a}x^2${sg(b)}x+1$ ?`.replace('+0x',''),al,[['α = −b/(2a)',`${b<0?(-b):'−'+b} ÷ ${2*a} = ${al}`]]);},
  ()=>{const al=rr(1,4);return C(`Développe $(x-${al})^2+1$`,`x^2-${2*al}x+${al*al+1}`,[[`x^2+${al*al+1}`,`Il manque le double produit −${2*al}x.`]]);},
  ()=>{const al=rr(1,4),c=rr(1,5);return C(`Forme canonique de $x^2-${2*al}x+${al*al+c}$ ?`,`(x-${al})^2+${c}`,[[`(x-${2*al})^2+${c}`,`(x − ${2*al})² donnerait −${4*al}x. On prend la moitié de ${2*al}.`],[`(x+${al})^2+${c}`,'Le signe dans la parenthèse est celui de −b.']],[['Moitié de '+2*al,`${al}`],['Compléter',`(x − ${al})² = x² − ${2*al}x + ${al*al}, reste ${c}`]]);},
- ()=>{const al=rr(-3,3);return C(`L'axe de symétrie de $y=2(x${sg(-al)})^2-5$ est…`.replace(/x\+0|x-0/g,'x'),`x=${al}`,[[`y=${al}`,'L\'axe de symétrie d\'une parabole est vertical : x = α.'],[`x=${-al}`,'Attention au signe.']]);},
+ ()=>{const al=rr(-3,3);return C(`L'axe de symétrie de $y=2(x${sg(-al)})^2-5$ est…`.replace(/x\+0|x-0/g,'x').replace('(x)^2','x^2'),`x=${al}`,[[`y=${al}`,'L\'axe de symétrie d\'une parabole est vertical : x = α.'],[`x=${-al}`,'Attention au signe.']]);},
  ()=>{const be=rr(1,5);return YN(`$f(x)=(x+1)^2+${be}$ peut-elle s'annuler ?`,false,'',`f(x) ≥ ${be} > 0 : jamais nulle.`,[['Minimum',`${be}`]]);},
 ]);
 
