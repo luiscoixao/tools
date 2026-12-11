@@ -45,7 +45,20 @@ function workedEx(id,i){const it=seqItem(id,i);const good=String(it.a[0]);
 function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
   if(st.length>=2){const given=st.slice(0,st.length-1);it.q=it.q+`<div class="given"><div class="gv-h">✍️ Le début est fait, termine :</div>${given.map(s=>`<div>${stepTxt(s)}</div>`).join('')}</div>`;}
   it.guided=true;return {kind:'item',nid:id,label,it};}
-function solo(id,i,label){return {kind:'item',nid:id,label,it:seqItem(id,i)};}
+/* exercice à moitié résolu (estompage progressif, Renkl) : à partir de la 4e, tant qu'un type d'exercice
+   n'a pas été réussi proprement, le début du calcul est donné dans l'énoncé ; ensuite l'aide disparaît */
+function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
+  if(st.length===1){const d=String(st[0][1]),j=d.indexOf(' = ');if(j<1)return;shown=[[st[0][0],d.slice(0,j)+' = …']];}
+  else shown=st.slice(0,Math.max(1,Math.floor(st.length/2)));
+  const plain=t=>String(t).replace(/\$/g,'').replace(/\{,\}/g,',').replace(/\\[a-z]+/g,'').replace(/[{}]/g,'').replace(/<[^>]+>/g,'').trim();
+  const ans=plain(Array.isArray(it.a)?it.a[0]:it.a),txt=shown.map(x=>plain(x[1])).join(' ');
+  const esc=ans.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(!ans||new RegExp('(^|[^\\d,])'+esc+'($|[^\\d,])').test(txt))return;
+  const fmt=t=>String(t).split('$').map((u,j)=>j%2?u:u.replace(/([0-9x)])([+-])(?=[0-9x(])/g,'$1 $2 ').replace(/(^|[\s(=→:;,])-(?=\s?[\dx(])/g,'$1−').replace(/([+×÷−]) −(\d+(?:,\d+)?)/g,'$1 (−$2)')).join('$');
+  it.q+=`<div class="hint" style="text-align:left;font-size:17px;font-weight:600;margin-top:14px">🧩 <b>Début :</b><br>${shown.map(x=>`${fmt(x[0])} : ${fmt(x[1])}`).join('<br>')}<br><span style="color:#6b6b80">À toi de finir.</span></div>`;
+  it.scaff=1;}
+window.scaffold=scaffold;
+function solo(id,i,label){const it=seqItem(id,i),p=M();if(LV(id)>=2&&!(p.mast&&p.mast[id+'#'+i]))scaffold(it);return {kind:'item',nid:id,label,it};}
 function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel ('+lvn+') · '+n.title,it:seqItem(id,i),review:true};}
 
 /* ---------- la séance du jour ---------- */
@@ -86,7 +99,7 @@ function onItemL(s,ok){
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}else{r.l=0;r.d=Date.now()+DAY;addDiff();}
     setTimeout(save,0);return;}
-  if(clean){p.stk[id]=(p.stk[id]||0)+1;p.pos[id]=Math.max(p.pos[id]||0,(s.it.seqIdx||0)+1);
+  if(clean){(p.mast=p.mast||{})[key]=1;p.stk[id]=(p.stk[id]||0)+1;p.pos[id]=Math.max(p.pos[id]||0,(s.it.seqIdx||0)+1);
     if(p.stk[id]>=3&&!p.acq[id]){p.acq[id]=1;p.sr[id]={l:0,d:Date.now()+DAY};st.m[id]=Math.max(st.m[id]??0,.85);S.acqNow.push(id);
       // notion acquise : la suite de la séance passe à la notion suivante (exercices directement)
       const left=S.queue.filter((x,i)=>i>0&&x.nid===id&&!x.review).length;
