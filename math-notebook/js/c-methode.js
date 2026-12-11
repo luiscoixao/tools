@@ -53,7 +53,8 @@ function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
   const plain=t=>String(t).replace(/\$/g,'').replace(/\{,\}/g,',').replace(/\\[a-z]+/g,'').replace(/[{}]/g,'').replace(/<[^>]+>/g,'').trim();
   const ans=plain(Array.isArray(it.a)?it.a[0]:it.a),txt=shown.map(x=>plain(x[1])).join(' ');
   const esc=ans.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  if(!ans||new RegExp('(^|[^\\d,])'+esc+'($|[^\\d,])').test(txt))return;
+  const leak=sh=>new RegExp('(^|[^\\d,])'+esc+'($|[^\\d,])').test(sh.map(x=>plain(x[1])).join(' '));
+  if(!ans)return;while(shown.length&&leak(shown))shown=shown.slice(0,-1);if(!shown.length)return;
   const fmt=t=>String(t).split('$').map((u,j)=>j%2?u:u.replace(/([0-9x)])([+-])(?=[0-9x(])/g,'$1 $2 ').replace(/(^|[\s(=→:;,])-(?=\s?[\dx(])/g,'$1−').replace(/([+×÷−]) −(\d+(?:,\d+)?)/g,'$1 (−$2)')).join('$');
   it.q+=`<div class="hint" style="text-align:left;font-size:17px;font-weight:600;margin-top:14px">🧩 <b>Début :</b><br>${shown.map(x=>`${fmt(x[0])} : ${fmt(x[1])}`).join('<br>')}<br><span style="color:#6b6b80">À toi de finir.</span></div>`;
   it.scaff=1;}

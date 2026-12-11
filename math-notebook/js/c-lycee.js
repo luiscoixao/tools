@@ -226,7 +226,7 @@ mk('p1a','Le second degré',`<p>x² − 5x + 6 = 0 : peut-on trouver les solutio
    [[B(neg?'positif':'négatif'),`${a>1?a+' × ':''}${P(f1)} × ${P(f2)} = ${v}.`]],
    [['Remplacer x par '+t,`${a>1?a+' × ':''}(${t} + ${-r1}) × (${t} − ${r2}) = ${a>1?a+' × ':''}${P(f1)} × ${P(f2)}`],['Signe',`= ${v}, donc ${neg?'négatif':'positif'}`]],
    'Remplace x par '+t+' dans la forme factorisée.');},
- ()=>{const r=rr(1,6);return I(`$x^2-${2*r}x+${r*r}=0$ a une seule solution. Laquelle ?`,r,[['Identité',`(x − ${r})² = 0`],['Solution',`x = ${r}`]]);},
+ ()=>{const r=rr(1,6);return I(`$x^2-${2*r}x+${r*r}=0$ a une seule solution. Laquelle ?`,r,[['On reconnaît l\'identité','a² − 2ab + b² = (a − b)²'],['Ici',`${r*r} = ${r}² et ${2*r}x = 2 × x × ${r}`],['Donc',`x² − ${2*r}x + ${r*r} = (x − ${r})²`],['Un carré est nul seulement si ce qu\'il y a dedans est nul',`x − ${r} = 0, donc x = ${r}`]]);},
  ()=>{const r1=rr(-3,3),r2=r1+2*rr(1,3);return I(`Une parabole coupe l'axe des x en ${r1} et ${r2}. Abscisse de son sommet ?`,(r1+r2)/2,[['Symétrie','le sommet est au milieu des racines'],['Milieu',`(${r1} + ${r2}) ÷ 2 = ${(r1+r2)/2}`]]);},
 ]);
 
