@@ -67,7 +67,15 @@ function startLesson(){
   if(typeof diffDue==='function'&&diffDue())return startDiff(true);
   if(fundDue())return startFund();
   const p=M(),id=current();
-  if(!id)return toast('Tout le programme rédigé est acquis.');
+  if(!id){ // tout est acquis : séance de révisions espacées (rappels dus d'abord, puis les notions revues il y a le plus longtemps)
+    const due=dueReviews(10),rest=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!due.includes(x)).sort((a,b)=>((p.sr[a]||{}).d||0)-((p.sr[b]||{}).d||0));
+    const grp=x=>{const t=PARC[LV(x)].t;return /Première/.test(t)?0:/Seconde/.test(t)?1:2;},quota=[4,3,3],ids=[...due];
+    const pool=rest.sort(()=>Math.random()-.5);[0,1,2].forEach(g=>{pool.filter(x=>grp(x)===g).slice(0,Math.max(0,quota[g]-ids.filter(y=>grp(y)===g).length)).forEach(x=>{if(ids.length<10)ids.push(x);});});
+    pool.forEach(x=>{if(ids.length<10&&!ids.includes(x))ids.push(x);});
+    ids.sort(()=>Math.random()-.5);const q=ids.slice(0,10).map(reviewItem);
+    openSession({mode:'practice',title:'Révisions',icon:'🔁',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+    S.adaptive=true;S.lean=true;S.lesson=null;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
+    S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));S.acqNow=[];S.onItem=onItemL;return;}
   /* séance sobre : uniquement des exercices (effet de renversement de l'expertise : pour quelqu'un qui a
      des bases, résoudre avec une correction expliquée vaut mieux que lire des exemples) */
   const revs=dueReviews(3),q=[],tag=NOT(id).n.title;
@@ -177,14 +185,14 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   if(fundDue()){go.innerHTML=`<span class="go-k">🧱 Toutes les 10 séances</span><span class="go-t">Révision des fondamentaux <span class="go-a">→</span></span><span class="go-s">10 exercices sur 10 notions de base différentes</span>`;go.onclick=startLesson;return;}
   go.innerHTML=`<span class="go-k">▶ ${id?PARC[LV(id)].t:''} · 10 exercices</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
   go.onclick=startLesson;
-  const pp=$('ppath');if(pp){const lv=id?LV(id):PARC.length-1;
+  const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
     pp.innerHTML=`<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:1.15em">📍 Où tu en es</b><b style="color:#16a34a;font-size:1.3em">${acq} / ${tot}</b></div>
      <div style="font-size:.85em;color:#64748b">notions acquises sur tout le programme rédigé</div>
      <div style="margin:.6em 0 .2em"><b>${sec.t}</b> : ${a} / ${ids.length} notions</div>
      <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
-     ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:''}
+     ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ De la 6e à la Première : tout est acquis. Les séances sont des révisions espacées en attendant la Terminale.</div>`}
      ${p.diff.length?`<div style="margin-top:.3em">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir (onglet Moi)</div>`:''}</div>`;}
 };
 window.startDaily=startLesson;
