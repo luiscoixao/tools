@@ -265,6 +265,57 @@ s2g3:widget('sys','Fais pivoter la 2e droite : où se croisent-elles ?',[{k:'m',
  v=>{const m1=-1,p1=5,m=v.m,p2=1;const par=m===m1,x=par?null:(p2-p1)/(m1-m),y=par?null:m1*x+p1;return plot(-2,6,-2,7,p=>p.f(x=>m1*x+p1,'#7c3aed')+p.f(x=>m*x+p2,'#ea580c')+(par?'':p.pt(x,y,'#1e1b4b',`(${fv(Math.round(x*100)/100)} ; ${fv(Math.round(y*100)/100)})`)))
   +box(`y = −x + 5 et y = ${fv(m)}x + 1`)+box(par?'Même pente : droites parallèles → aucune solution':`Solution du système : le point de croisement`,par?'#fee2e2':'#dcfce7');},'Résoudre un système, c\'est trouver le point commun aux deux droites.'),
 });
+/* ---------- TERMINALE : fiches complètes ---------- */
+Object.assign(F,{
+t1:H('📚 Vocabulaire')+L(['<b>Limite</b> : le nombre dont uₙ se rapproche autant qu\'on veut quand n devient très grand.','<b>Converge</b> : a une limite finie. <b>Diverge</b> : tend vers ±∞ ou n\'a pas de limite.'])
++H('🛠️ Méthodes')+M('Somme',['On calcule la limite de chaque morceau : 4 + 8/n → 4 + 0 = 4.'])+M('Forme « ∞ − ∞ » : factoriser le plus fort',['n² − 6n = n²(1 − 6/n) → +∞ × 1 = +∞.'])+M('Quotient : garder les termes dominants',['(5n + 6)/(n + 1) → 5n/n = 5.'])+M('Théorème des gendarmes',['Si vₙ ≤ uₙ ≤ wₙ et vₙ, wₙ → ℓ, alors uₙ → ℓ.'])
++H('⚠️ Pièges')+L(['Croissante ne veut pas dire « tend vers +∞ » (1 − 1/n → 1).','qⁿ avec q = 1 reste égal à 1.'])+R('<b>À retenir</b> : 1/n → 0 ; qⁿ → 0 si q < 1 ; le terme le plus fort décide.'),
+t2:H('📚 Vocabulaire')+L(['<b>Asymptote horizontale</b> y = c : la courbe s\'en approche en ±∞.','<b>Asymptote verticale</b> x = a : la courbe s\'envole près de a.'])
++H('🛠️ Méthodes')+M('Limite en +∞ d\'un quotient',['On garde les termes de plus haut degré : (2x² + 3)/(x² + 1) → 2.'])+M('Chercher une asymptote verticale',['Valeur qui annule le dénominateur : 1/(x + 2) → x = −2.'])+M('Croissances comparées',['eˣ l\'emporte sur toute puissance de x : eˣ/x → +∞, x/eˣ → 0.'])
++H('⚠️ Pièges')+L(['1/(x + 2) : x = −2, pas 2.','eˣ → 0 en −∞, jamais négative.'])+R('<b>À retenir</b> : limite finie → asymptote horizontale ; dénominateur nul → verticale.'),
+t3:H('📚 Vocabulaire')+L(['<b>Continue</b> : courbe tracée sans lever le crayon.','<b>Théorème des valeurs intermédiaires (TVI)</b> : une fonction continue ne « saute » aucune valeur.'])
++H('🛠️ Méthodes')+M('Montrer que f(x) = 0 a une solution',['Calculer f aux bornes.','Si les signes sont contraires et f continue : au moins une solution.','Si f est en plus strictement monotone : exactement une.'])+M('Dichotomie',['Couper l\'intervalle en deux, garder la moitié où le signe change.','Ex. : f(1) < 0, f(2) > 0, f(1,5) < 0 → [1,5 ; 2].'])
++H('⚠️ Pièges')+L(['Même signe aux bornes ne prouve pas qu\'il n\'y a pas de solution.','Le TVI dit qu\'une solution existe, pas où exactement.'])+R('<b>À retenir</b> : changement de signe + continuité → solution.'),
+t4:H('📚 Vocabulaire')+L(['<b>Convexe</b> : en bol ∪, au-dessus de ses tangentes.','<b>Concave</b> : en dôme ∩, en dessous.','<b>Point d\'inflexion</b> : la courbe change de forme et traverse sa tangente.'])
++H('🛠️ Méthode')+M('Étudier la convexité',['Calculer f\'\' (dériver deux fois).','f\'\' > 0 → convexe ; f\'\' < 0 → concave.','f\'\' change de signe → point d\'inflexion.','Ex. : x³ − 6x² → f\'\'(x) = 6x − 12 → inflexion en 2.'])
++H('⚠️ Pièges')+L(['Le signe de f\' donne les variations ; celui de f\'\' la forme.','f\'\'(a) = 0 sans changement de signe : pas d\'inflexion (x⁴ en 0).'])+R('<b>À retenir</b> : f\'\' > 0 = bol, f\'\' < 0 = dôme.'),
+t5:H('📚 Vocabulaire')+L(['<b>ln x</b> : l\'exposant qu\'il faut mettre sur e pour obtenir x. ln 10 ≈ 2,3 car e²·³ ≈ 10.','Défini seulement pour x > 0.'])
++H('🛠️ Règles')+L(['ln 1 = 0 ; ln e = 1','ln(ab) = ln a + ln b ; ln(a/b) = ln a − ln b ; ln(aⁿ) = n ln a','ln(eˣ) = x ; e^(ln x) = x ; (ln x)\' = 1/x'])
++H('🛠️ Méthodes')+M('Résoudre ln x = k',['On applique exp : x = eᵏ.'])+M('Résoudre eˣ = k (k > 0)',['On applique ln : x = ln k.'])
++H('⚠️ Pièges')+L(['ln(a + b) ≠ ln a + ln b.','ln x < 0 pour 0 < x < 1.'])+R('<b>À retenir</b> : ln et exp s\'annulent ; ln change les produits en sommes.'),
+t6:H('📚 Vocabulaire')+L(['<b>Primitive</b> F de f : F\' = f. C\'est le chemin inverse de la dérivation.'])
++H('🛠️ Tableau')+L(['k → kx','xⁿ → xⁿ⁺¹/(n + 1)','eˣ → eˣ','1/x → ln x (x > 0)'])
++H('🛠️ Méthodes')+M('Trouver une primitive',['Terme à terme, en montant l\'exposant de 1 et en divisant par le nouvel exposant.','Ex. : 3x² + 2x → x³ + x².','Vérifier en dérivant.'])+M('Primitive avec une condition',['F(x) = x² + C ; F(0) = 6 → C = 6.'])
++H('⚠️ Pièges')+L(['Ne pas dériver au lieu de primitiver.','Ne pas oublier la constante C.'])+R('<b>À retenir</b> : on monte l\'exposant, on divise ; on vérifie en dérivant.'),
+t7:H('📚 Vocabulaire')+L(['<b>∫ₐᵇ f(x) dx</b> : l\'aire sous la courbe entre a et b (pour f positive).'])
++H('🛠️ Méthodes')+M('Par la géométrie',['Rectangle : ∫₀⁴ 5 dx = 4 × 5 = 20.','Triangle : ∫₀² x dx = 2 × 2 ÷ 2 = 2.'])+M('Par une primitive',['∫ₐᵇ f = F(b) − F(a).','Ex. : ∫₀² 3x² dx = [x³]₀² = 8 − 0 = 8.'])+M('Propriétés',['Chasles : ∫₀² + ∫₂⁵ = ∫₀⁵.','Linéarité : ∫(f + g) = ∫f + ∫g.','Valeur moyenne : ∫ₐᵇ f ÷ (b − a).'])
++H('⚠️ Pièges')+L(['F(b) − F(a), dans cet ordre.','Une aire sous l\'axe compte négativement.'])+R('<b>À retenir</b> : intégrale = aire = F(b) − F(a).'),
+t8:H('📚 Vocabulaire')+L(['<b>Liste ordonnée</b> : l\'ordre compte (podium). <b>Combinaison</b> : on choisit un groupe, l\'ordre ne compte pas.','<b>n!</b> (factorielle) : 1 × 2 × … × n.'])
++H('🛠️ Méthodes')+M('Se poser deux questions',['L\'ordre compte-t-il ?','Peut-on répéter ?','Avec ordre et répétition : nᵏ (codes). Avec ordre sans répétition : n × (n − 1) × … (podium). Sans ordre : (n k).'])+M('Calculer (n 2)',['n(n − 1)/2. Ex. : (6 2) = 15.'])
++H('⚠️ Pièges')+L(['Poignées de main : chaque poignée compte une seule fois, d\'où le ÷ 2.','(n k) = (n n−k).'])+R('<b>À retenir</b> : ordre ? répétition ? → la bonne formule.'),
+t9:H('📚 Vocabulaire')+L(['<b>Épreuve de Bernoulli</b> : succès ou échec.','<b>Loi binomiale B(n ; p)</b> : nombre de succès en n répétitions identiques et indépendantes.'])
++H('🛠️ Méthodes')+M('Reconnaître une loi binomiale',['Deux issues, n répétitions, indépendantes (tirages avec remise), même p.'])+M('Calculer',['P(X = k) = (n k) pᵏ(1 − p)ⁿ⁻ᵏ.','E(X) = np, V(X) = np(1 − p).','P(X ≥ 1) = 1 − (1 − p)ⁿ.'])
++H('⚠️ Pièges')+L(['Sans remise : ce n\'est plus une loi binomiale.','« Au moins un » : passer par le contraire.'])+R('<b>À retenir</b> : E(X) = np ; au moins un → 1 − P(X = 0).'),
+t10:H('📚 Vocabulaire')+L(['<b>Repère de l\'espace</b> : trois axes, trois coordonnées (x ; y ; z).','<b>Vecteur normal</b> à un plan : perpendiculaire au plan.','<b>Coplanaires</b> : dans un même plan.'])
++H('🛠️ Méthodes')+M('Comme dans le plan, avec une coordonnée de plus',['AB→ : arrivée − départ. Milieu : moyennes.','Longueur : √(x² + y² + z²).','Produit scalaire : xx\' + yy\' + zz\'.'])+M('Un point est-il dans le plan ax + by + cz + d = 0 ?',['On remplace x, y, z et on vérifie l\'égalité.'])
++H('⚠️ Pièges')+L(['Deux droites peuvent ne pas se couper sans être parallèles.','Le vecteur normal ne contient pas d.'])+R('<b>À retenir</b> : mêmes formules que dans le plan, avec z en plus.'),
+});
+/* ---------- TERMINALE : animations ---------- */
+Object.assign(WGT,{
+t1:widget('lims','Fais grandir n : uₙ = 2 + 3/n',[{k:'n',l:'n',min:1,max:40,st:1,v:3}],
+ v=>plot(0,41,0,5.5,p=>p.seg(0,2,41,2,'#ea580c',2,1)+[...Array(v.n)].map((_,i)=>p.pt(i+1,2+3/(i+1),i+1===v.n?'#7c3aed':'#c4b5fd','')).join('')+p.tx(38,2.35,'y = 2','#ea580c',12),180)
+  +box(`u(${v.n}) = 2 + 3/${v.n} = ${fv(Math.round((2+3/v.n)*1000)/1000)}`)+box(`écart avec 2 : ${fv(Math.round(3/v.n*1000)/1000)} → de plus en plus petit : limite 2`,'#dcfce7'),'Les points se rapprochent de la droite y = 2 autant qu\'on veut.'),
+t7:widget('aire','Fais glisser la borne b : ∫₀ᵇ x dx',[{k:'b',l:'b',min:1,max:4,st:.5,v:2}],
+ v=>plot(-.5,5,-.5,5,p=>`<polygon points="${p.X(0)},${p.Y(0)} ${p.X(v.b)},${p.Y(0)} ${p.X(v.b)},${p.Y(v.b)}" fill="#ddd6fe"/>`+p.f(x=>x,'#7c3aed',3,0,5)+p.pt(v.b,v.b,'#ea580c',''))
+  +box(`aire du triangle = b × b ÷ 2 = ${fv(v.b)} × ${fv(v.b)} ÷ 2 = ${fv(v.b*v.b/2)}`)+box(`avec une primitive : [x²/2]₀ᵇ = ${fv(v.b*v.b/2)} − 0`,'#fef9c3'),'L\'intégrale est l\'aire violette : la géométrie et la primitive donnent le même résultat.'),
+t9:widget('bino','Règle n et p : loi binomiale B(n ; p)',[{k:'n',l:'n',min:2,max:10,st:1,v:4},{k:'p',l:'p',min:.1,max:.9,st:.1,v:.5}],
+ v=>{const n=v.n,p0=v.p,C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;},P=[...Array(n+1)].map((_,k)=>C(n,k)*p0**k*(1-p0)**(n-k)),mx=Math.max(...P);
+  return plot(-.7,n+.7,-mx*.18,mx*1.2,q=>P.map((y,k)=>q.seg(k,0,k,y,'#a78bfa',Math.max(6,180/(n+1)))+q.tx(k,-mx*.1,k,'#64748b',11)).join('')+q.seg(n*p0,0,n*p0,mx*1.15,'#ea580c',2,1)+q.tx(n*p0,mx*1.13,'E = '+fv(Math.round(n*p0*10)/10),'#ea580c',12),190)
+  +box(`P(X = ${Math.round(n*p0)}) ≈ ${fv(Math.round(P[Math.round(n*p0)]*1000)/1000)} ; E(X) = n × p = ${fv(Math.round(n*p0*10)/10)}`);},'Chaque barre = la probabilité d\'avoir k succès ; le pic est autour de n × p.'),
+t4:widget('conv','Promène le point sur f(x) = x³ − 3x',[{k:'a',l:'x',min:-2,max:2,st:.25,v:-1.5}],
+ v=>{const a=v.a,f=x=>x**3-3*x,d=3*a*a-3,s2=6*a,col=s2>0?'#16a34a':s2<0?'#ea580c':'#64748b';return plot(-2.6,2.6,-4,4,p=>p.f(f,'#7c3aed')+p.f(x=>d*(x-a)+f(a),col,2,a-1.2,a+1.2)+p.pt(0,0,'#1e1b4b','inflexion',6,-8)+p.pt(a,f(a),col,''))
+  +box(`f''(${fv(a)}) = 6 × ${fv(a)} = ${fv(s2)}`)+box(s2>0?'f\'\' > 0 : convexe, la courbe est au-dessus de sa tangente':s2<0?'f\'\' < 0 : concave, la courbe est en dessous de sa tangente':'f\'\' = 0 et change de signe : point d\'inflexion, la courbe traverse sa tangente',s2>0?'#dcfce7':s2<0?'#ffedd5':'#fef9c3');},'À gauche de 0 la courbe est en dôme, à droite en bol.'),
+});
 [...new Set([...Object.keys(F),...Object.keys(WGT)])].forEach(id=>{try{const n=NOT(id)&&NOT(id).n;if(n&&!n._fiche){n.rule=(n.rule||'')+`<div class="fiche">${WGT[id]||''}${F[id]||''}</div>`;n._fiche=1;}}catch(e){}});
 window.FICHES=F;
 })();

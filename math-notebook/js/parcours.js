@@ -63,12 +63,12 @@ const PARC=[
   {t:'Probabilités',n:['p1k','p1l']},
  ]},
  {t:'Terminale spécialité',sub:'Objectif bac',ic:'🏔️',c:['#c084fc','#9333ea','#581c87'],units:[
-  {t:'Logarithme',n:['exp3','~Équations et inéquations avec ln']},
-  {t:'Intégrales',n:['int1','int2','int3']},
-  {t:'Limites et continuité',n:['~Limites de fonctions','~Continuité','~Convexité']},
-  {t:'Suites et récurrence',n:['~Le raisonnement par récurrence','~Limites de suites']},
-  {t:'Dénombrement et lois',n:['~Dénombrement','~La loi des grands nombres']},
-  {t:'Espace et équations différentielles',n:['~Géométrie dans l\'espace','~Équations différentielles']},
+  {t:'Limites',n:['t1','t2']},
+  {t:'Continuité et convexité',n:['t3','t4']},
+  {t:'Logarithme',n:['t5']},
+  {t:'Primitives et intégrales',n:['t6','t7']},
+  {t:'Dénombrement et loi binomiale',n:['t8','t9']},
+  {t:'Géométrie dans l\'espace',n:['t10']},
  ]},
  {t:'Licence 1',sub:'Pour aller plus loin',ic:'🎓',c:['#f472b6','#db2777','#831843'],units:[
   {t:'Logique et ensembles',n:['~Logique et quantificateurs','~Ensembles et applications']},
