@@ -192,7 +192,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="font-size:.85em;color:#64748b">notions acquises sur tout le programme rédigé</div>
      <div style="margin:.6em 0 .2em"><b>${sec.t}</b> : ${a} / ${ids.length} notions</div>
      <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
-     ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ De la 6e à la Première : tout est acquis. Les séances sont des révisions espacées en attendant la Terminale.</div>`}
+     ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ Tout le programme rédigé est acquis, jusqu'à ${sec.t}. Les séances sont des révisions espacées en attendant la suite.</div>`}
      ${p.diff.length?`<div style="margin-top:.3em">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir (onglet Moi)</div>`:''}</div>`;}
 };
 window.startDaily=startLesson;
