@@ -186,13 +186,19 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   go.innerHTML=`<span class="go-k">▶ ${id?PARC[LV(id)].t:''} · 10 exercices</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
   go.onclick=startLesson;
   const lb=$('lvbar');if(lb){const SH={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
-    const lv=PARC.map((s,i)=>{const ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq);return {i,t:s.t,n:ids.length,a:ids.filter(x=>p.acq[x]).length};}).filter(x=>x.n);
-    const cur=id?LV(id):lv[lv.length-1].i,ca=lv.find(x=>x.i===cur)||lv[lv.length-1],tot=lv.reduce((s,x)=>s+x.n,0),acq=lv.reduce((s,x)=>s+x.a,0);
+    const dif=new Set((p.diff||[]).map(d=>d.id));
+    const lv=PARC.map((s,i)=>{const ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq);const a=ids.filter(x=>p.acq[x]);return {i,t:s.t,n:ids.length,a:a.length,r:ids.filter(x=>dif.has(x)).length,ok:a.filter(x=>!dif.has(x)).length};});
+    const lvA=lv.filter(x=>x.n),cur=id?LV(id):lvA[lvA.length-1].i,ca=lv[cur];
+    let val=null;for(const x of lvA){if(x.ok/x.n>=.8)val=x;else break;}   // niveau validé : tous les niveaux jusque-là maîtrisés à 80 % au moins, sans difficulté
+    const tot=lvA.reduce((s,x)=>s+x.n,0),okT=lvA.reduce((s,x)=>s+x.ok,0),rT=lvA.reduce((s,x)=>s+x.r,0);
+    const seg=x=>!x.n?`<div style="flex:1;height:12px;border-radius:6px;border:1.5px dashed #c4bfd9;box-sizing:border-box"></div>`:
+      `<div style="flex:1;height:12px;border-radius:6px;background:#e9e5f5;overflow:hidden;display:flex;${x.i===cur?'outline:2px solid #7c3aed;outline-offset:1px;':''}"><i style="height:100%;width:${x.ok/x.n*100}%;background:#22c55e"></i><i style="height:100%;width:${x.r/x.n*100}%;background:#ef4444"></i></div>`;
     lb.innerHTML=`<div style="background:#fff;border-radius:16px;padding:10px 12px 8px;margin:6px 0 10px;box-shadow:0 2px 10px rgba(30,27,75,.08)">
-     <div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800"><span>🎯 Ton niveau : <span style="color:#7c3aed">${ca.t}</span></span><span style="color:#16a34a">${Math.round(acq/tot*100)} %</span></div>
-     <div style="display:flex;gap:3px;margin:7px 0 3px">${lv.map(x=>`<div style="flex:1;height:12px;border-radius:6px;background:#e9e5f5;overflow:hidden;${x.i===cur?'outline:2px solid #7c3aed;outline-offset:1px;':''}"><i style="display:block;height:100%;width:${Math.round(x.a/x.n*100)}%;background:${x.a===x.n?'#22c55e':'#a78bfa'}"></i></div>`).join('')}</div>
+     <div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800"><span>🎯 Niveau validé : <span style="color:#16a34a">${val?val.t.replace(' spécialité',''):'—'}</span></span><span style="color:#16a34a">${Math.round(okT/tot*100)} %</span></div>
+     <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-top:2px">En cours : ${ca.t.replace(' spécialité','')} · ${ca.a} / ${ca.n} chapitres</div>
+     <div style="display:flex;gap:3px;margin:7px 0 3px">${lv.map(seg).join('')}</div>
      <div style="display:flex;gap:3px;font-size:11px;font-weight:700;color:#8b86a3">${lv.map(x=>`<div style="flex:1;text-align:center;${x.i===cur?'color:#7c3aed':''}">${SH[x.t]||x.t}</div>`).join('')}</div>
-     <div style="font-size:12.5px;color:#64748b;margin-top:3px">${ca.a} / ${ca.n} chapitres acquis dans ce niveau</div></div>`;}
+     <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire · L1 à venir</div></div>`;}
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
