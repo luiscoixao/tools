@@ -192,13 +192,16 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
     let val=null;for(const x of lvA){if(x.ok/x.n>=.8)val=x;else break;}   // niveau validé : tous les niveaux jusque-là maîtrisés à 80 % au moins, sans difficulté
     const tot=lvA.reduce((s,x)=>s+x.n,0),okT=lvA.reduce((s,x)=>s+x.ok,0),rT=lvA.reduce((s,x)=>s+x.r,0);
     const seg=x=>!x.n?`<div style="flex:1;height:12px;border-radius:6px;border:1.5px dashed #c4bfd9;box-sizing:border-box"></div>`:
-      `<div style="flex:1;height:12px;border-radius:6px;background:#e9e5f5;overflow:hidden;display:flex;${x.i===cur?'outline:2px solid #7c3aed;outline-offset:1px;':''}"><i style="height:100%;width:${x.ok/x.n*100}%;background:#22c55e"></i><i style="height:100%;width:${x.r/x.n*100}%;background:#ef4444"></i></div>`;
+      `<div onclick="lvInfo(${x.i})" style="flex:1;height:12px;border-radius:6px;background:#e9e5f5;overflow:hidden;display:flex;cursor:pointer;${x.i===cur?'outline:2px solid #7c3aed;outline-offset:1px;':''}"><i style="height:100%;width:${x.ok/x.n*100}%;background:#22c55e"></i><i style="height:100%;width:${x.r/x.n*100}%;background:#ef4444"></i></div>`;
     lb.innerHTML=`<div style="background:#fff;border-radius:16px;padding:10px 12px 8px;margin:6px 0 10px;box-shadow:0 2px 10px rgba(30,27,75,.08)">
      <div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800"><span>🎯 Niveau validé : <span style="color:#16a34a">${val?val.t.replace(' spécialité',''):'—'}</span></span><span style="color:#16a34a">${Math.round(okT/tot*100)} %</span></div>
      <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-top:2px">En cours : ${ca.t.replace(' spécialité','')} · ${ca.a} / ${ca.n} chapitres</div>
      <div style="display:flex;gap:3px;margin:7px 0 3px">${lv.map(seg).join('')}</div>
      <div style="display:flex;gap:3px;font-size:11px;font-weight:700;color:#8b86a3">${lv.map(x=>`<div style="flex:1;text-align:center;${x.i===cur?'color:#7c3aed':''}">${SH[x.t]||x.t}</div>`).join('')}</div>
      <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire · L1 à venir</div></div>`;}
+  window.lvInfo=i=>{const P=M(),s=PARC[i],ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),D=(P.diff||[]);
+    const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''}${d[0].q?' : « '+d[0].q.slice(0,70)+(d[0].q.length>70?'…':'')+' »':''}</div>`:''}</div>`;};
+    sheet(`<div class="rcard"><div class="rc-t">${s.t}</div><div style="font-size:.9em;color:#64748b;margin-bottom:6px">🟩 maîtrisé · 🟥 en difficulté (raté en séance ou en rappel) · ⬜ à faire</div>${ids.map(row).join('')}<div style="font-size:.85em;color:#64748b;margin-top:8px">Les exercices en rouge reviennent dans la séance « Mes difficultés » (toutes les 10 séances) ; réussis, ils repassent en vert.</div></div>`);};
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
