@@ -185,6 +185,14 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   if(fundDue()){go.innerHTML=`<span class="go-k">🧱 Toutes les 10 séances</span><span class="go-t">Révision des fondamentaux <span class="go-a">→</span></span><span class="go-s">10 exercices sur 10 notions de base différentes</span>`;go.onclick=startLesson;return;}
   go.innerHTML=`<span class="go-k">▶ ${id?PARC[LV(id)].t:''} · 10 exercices</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
   go.onclick=startLesson;
+  const lb=$('lvbar');if(lb){const SH={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
+    const lv=PARC.map((s,i)=>{const ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq);return {i,t:s.t,n:ids.length,a:ids.filter(x=>p.acq[x]).length};}).filter(x=>x.n);
+    const cur=id?LV(id):lv[lv.length-1].i,ca=lv.find(x=>x.i===cur)||lv[lv.length-1],tot=lv.reduce((s,x)=>s+x.n,0),acq=lv.reduce((s,x)=>s+x.a,0);
+    lb.innerHTML=`<div style="background:#fff;border-radius:16px;padding:10px 12px 8px;margin:6px 0 10px;box-shadow:0 2px 10px rgba(30,27,75,.08)">
+     <div style="display:flex;justify-content:space-between;align-items:baseline;font-weight:800"><span>🎯 Ton niveau : <span style="color:#7c3aed">${ca.t}</span></span><span style="color:#16a34a">${Math.round(acq/tot*100)} %</span></div>
+     <div style="display:flex;gap:3px;margin:7px 0 3px">${lv.map(x=>`<div style="flex:1;height:12px;border-radius:6px;background:#e9e5f5;overflow:hidden;${x.i===cur?'outline:2px solid #7c3aed;outline-offset:1px;':''}"><i style="display:block;height:100%;width:${Math.round(x.a/x.n*100)}%;background:${x.a===x.n?'#22c55e':'#a78bfa'}"></i></div>`).join('')}</div>
+     <div style="display:flex;gap:3px;font-size:11px;font-weight:700;color:#8b86a3">${lv.map(x=>`<div style="flex:1;text-align:center;${x.i===cur?'color:#7c3aed':''}">${SH[x.t]||x.t}</div>`).join('')}</div>
+     <div style="font-size:12.5px;color:#64748b;margin-top:3px">${ca.a} / ${ca.n} chapitres acquis dans ce niveau</div></div>`;}
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
