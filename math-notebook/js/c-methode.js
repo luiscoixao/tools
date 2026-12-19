@@ -146,15 +146,32 @@ function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];con
   else if(m===3){out.push({kind:'item',nid:d.id,label:lab(3)+' (échauffement)',it:seqItem(d.id,Math.max(0,i-2)),warm:true});out.push(main(seqItem(d.id,i)));}
   else{out.push({kind:'ex',label:lab(4),title:n.title,lines:[`<div class="rcard"><div class="rc-b">${n.rule||''}</div></div>`],nid:d.id});out.push(main(seqItem(d.id,i)));}
   d.m=(d.m||0)+1;return out;}
-startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente');return;}
-  const list=[...p.diff].sort((a,b)=>a.t-b.t).slice(0,5);const q=list.flatMap(diffBlock);
+/* ---------- ENTRAÎNEMENT DIFFICULTÉS ----------
+   Pour chaque exercice raté, un cycle en 3 temps (même type d'exercice, d'autres nombres à chaque fois) :
+   1. 👀 Comprendre : exemple résolu pas à pas (exemples résolus, Sweller ; auto-explication, Chi)
+   2. 🧩 À moitié résolu : le début est donné, tu termines (estompage, Renkl)
+   3. 💪 Seul : sans aide, placé en fin de séance et mélangé avec les autres (récupération espacée et entrelacée)
+   Une difficulté n'est retirée qu'après 2 réussites « seul » à deux jours différents (mémoire durable, pas un coup de chance).
+   Après une première réussite, le cycle se réduit à l'étape 3. */
+const dayK=t=>new Date(t).toDateString();
+function trainItems(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2);
+  const pre=[];if(!d.ok){const w=workedEx(d.id,i);w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
+    const h=seqItem(d.id,i);scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
+  return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul'+(d.ok?' (2e réussite pour valider)':'')+' · '+n.title,it:seqItem(d.id,i),dkey:d.k}]};}
+startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
+  const list=[...p.diff].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t).slice(0,4),parts=list.map(trainItems);
+  const solo=parts.flatMap(x=>x.solo).sort(()=>Math.random()-.5),q=[...parts.flatMap(x=>x.pre),...solo];
   if(!q.length){p.diff=[];save();return;}
-  openSession({mode:'practice',title:forced?'Séance obligatoire · Mes difficultés':'Mes difficultés',icon:'🩹',color:'#dc2626',queue:q,
-    onEnd:()=>{const P=M();if(forced&&!P.diff.length)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+  openSession({mode:'practice',title:(forced?'Séance obligatoire · ':'')+'Entraînement difficultés',icon:'🩹',color:'#dc2626',queue:q,
+    onEnd:()=>{const P=M();if(forced)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lean=true;S.diffMode=true;S.lesson=null;S.remedied=new Proxy({},{get:()=>1});S.acqNow=[];
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
   S.onItem=(s,ok)=>{if(s.cnt)return;s.cnt=1;const P=M();if(!s.dkey){setTimeout(save,0);return;}
-    const clean=ok&&!(s.it&&s.it.penalty);if(clean)P.diff=P.diff.filter(x=>x.k!==s.dkey);else{const x=P.diff.find(x=>x.k===s.dkey);if(x){x.n++;x.t=Date.now();}}setTimeout(save,0);};};
+    const x=P.diff.find(y=>y.k===s.dkey),clean=ok&&!(s.it&&s.it.penalty);if(!x){setTimeout(save,0);return;}
+    if(clean){const now=Date.now();if(x.ok&&x.okT&&dayK(x.okT)!==dayK(now)){P.diff=P.diff.filter(y=>y.k!==s.dkey);toast('✅ Difficulté surmontée : '+NOT(x.id).n.title);}
+      else{x.ok=1;x.okT=now;}}
+    else{x.ok=0;x.n++;x.t=Date.now();}
+    setTimeout(save,0);};};
 window.startDiff=startDiff;
 /* ---------- révision des fondamentaux : toutes les 10 séances (séances 6, 16, 26…) ----------
    10 exercices sur 10 notions de base différentes, déjà acquises ; à chaque fois d'autres notions
@@ -201,7 +218,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire · L1 à venir</div></div>`;}
   window.lvInfo=i=>{const P=M(),s=PARC[i],ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),D=(P.diff||[]);
     const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''}${d[0].q?' : « '+d[0].q.slice(0,70)+(d[0].q.length>70?'…':'')+' »':''}</div>`:''}</div>`;};
-    sheet(`<div class="rcard"><div class="rc-t">${s.t}</div><div style="font-size:.9em;color:#64748b;margin-bottom:6px">🟩 maîtrisé · 🟥 en difficulté (raté en séance ou en rappel) · ⬜ à faire</div>${ids.map(row).join('')}<div style="font-size:.85em;color:#64748b;margin-top:8px">Les exercices en rouge reviennent dans la séance « Mes difficultés » (toutes les 10 séances) ; réussis, ils repassent en vert.</div></div>`);};
+    sheet(`<div class="rcard"><div class="rc-t">${s.t}</div><div style="font-size:.9em;color:#64748b;margin-bottom:6px">🟩 maîtrisé · 🟥 en difficulté (raté en séance ou en rappel) · ⬜ à faire</div>${ids.map(row).join('')}${ids.some(x=>D.some(y=>y.id===x))?`<button class="cta" style="margin-top:10px;background:#dc2626" onclick="$('sheetw').classList.remove('open');startDiff()">🩹 S'entraîner sur mes difficultés</button>`:''}<div style="font-size:.85em;color:#64748b;margin-top:8px">Un exercice rouge repasse au vert après 2 réussites sans aide, à deux jours différents.</div></div>`);};
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
@@ -210,7 +227,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="margin:.6em 0 .2em"><b>${sec.t}</b> : ${a} / ${ids.length} notions</div>
      <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
      ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ Tout le programme rédigé est acquis, jusqu'à ${sec.t}. Les séances sont des révisions espacées en attendant la suite.</div>`}
-     ${p.diff.length?`<div style="margin-top:.3em">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir (onglet Moi)</div>`:''}</div>`;}
+     ${p.diff.length?`<button onclick="startDiff()" style="margin-top:.6em;width:100%;border:0;border-radius:12px;padding:10px;background:#fee2e2;color:#b91c1c;font:inherit;font-weight:800">🩹 S'entraîner sur ${p.diff.length} difficulté${p.diff.length>1?'s':''} →</button>`:''}</div>`;}
 };
 window.startDaily=startLesson;
 const _homeW=home;
