@@ -162,11 +162,10 @@ function trainItems(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:
     const h=seqItem(d.id,pickO(1));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   // seul : l'exercice raté (autres nombres) la 1re fois ; pour la 2e réussite, un autre exercice du chapitre (on vérifie que la méthode se transfère)
   const si=d.ok?pickO(2):i;
-  return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul'+(d.ok?' (2e réussite pour valider)':'')+' · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
+  return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul'+(d.ok?(d.okT&&new Date(d.okT).toDateString()===new Date().toDateString()?' (entraînement libre, validation un autre jour)':' (2e réussite pour valider)'):'')+' · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
   const today=new Date().toDateString(),ready=p.diff.filter(d=>!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
-  if(!ready.length){toast('Tout est déjà réussi une fois aujourd\'hui : reviens demain pour valider (2e réussite un autre jour).');return;}
-  const list=[...ready].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t).slice(0,4),parts=list.map(trainItems);
+  const list=[...(ready.length?ready:p.diff)].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t).slice(0,4),parts=list.map(trainItems);
   const solo=parts.flatMap(x=>x.solo).sort(()=>Math.random()-.5),q=[...parts.flatMap(x=>x.pre),...solo];
   if(!q.length){p.diff=[];save();return;}
   openSession({mode:'practice',title:(forced?'Séance obligatoire · ':'')+'Entraînement difficultés',icon:'🩹',color:'#dc2626',queue:q,
