@@ -41,7 +41,10 @@ function introCard(id){const n=NOT(id).n,I=window.INTRO&&INTRO[id];
   lines.push(`<div class="rcard" style="--k:#7c3aed"><div class="rc-t">💡 À retenir</div><div class="rc-b">${n.rule||''}</div></div>`);
   return {kind:'ex',label:'Nouvelle notion · '+n.title,title:I&&I.t?I.t:n.title,lines,nid:id};}
 function workedEx(id,i){const it=seqItem(id,i);const good=String(it.a[0]);
-  return {kind:'ex',label:'Exemple résolu',title:it.q,lines:[...(it.steps||[]).map(stepTxt),`<b>Réponse :</b> ${/^\$|^</.test(good)?good:'$'+good+'$'}`],nid:id};}
+  // pas d'encadré « Réponse » qui répète la dernière étape : seulement si la réponse n'apparaît nulle part dans les étapes
+  const st=it.steps||[],pl=t=>String(t).replace(/\$|\\[a-z]+|[{}]/g,'').replace(/\{,\}/g,',').trim(),last=st.length?pl(st[st.length-1][1]):'';
+  const shown=last&&pl(good).split(/\s+/).every(w=>last.includes(w.replace(/[()]/g,'')));
+  return {kind:'ex',label:'Exemple résolu',title:it.q,lines:[...st.map(stepTxt),...(shown?[]:[`<b>Réponse :</b> ${/^\$|^</.test(good)?good:'$'+good+'$'}`])],nid:id};}
 function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
   if(st.length>=2){const given=st.slice(0,st.length-1);it.q=it.q+`<div class="given"><div class="gv-h">✍️ Le début est fait, termine :</div>${given.map(s=>`<div>${stepTxt(s)}</div>`).join('')}</div>`;}
   it.guided=true;return {kind:'item',nid:id,label,it};}
@@ -58,7 +61,7 @@ function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
   const fmt=t=>String(t).split('$').map((u,j)=>j%2?u:u.replace(/([0-9x)])([+-])(?=[0-9x(])/g,'$1 $2 ').replace(/(^|[\s(=→:;,])-(?=\s?[\dx(])/g,'$1−').replace(/([+×÷−]) −(\d+(?:,\d+)?)/g,'$1 (−$2)')).join('$');
   it.q+=`<div class="hint" style="text-align:left;font-size:17px;font-weight:600;margin-top:14px">🧩 <b>Début :</b><br>${shown.map(x=>`${fmt(x[0])} : ${fmt(x[1])}`).join('<br>')}<br><span style="color:#6b6b80">À toi de finir.</span></div>`;
   it.scaff=1;}
-window.scaffold=scaffold;
+window.scaffold=scaffold;window.workedEx=workedEx;
 function solo(id,i,label){const it=seqItem(id,i),p=M();if(LV(id)>=2&&!(p.mast&&p.mast[id+'#'+i]))scaffold(it);return {kind:'item',nid:id,label,it};}
 function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel ('+lvn+') · '+n.title,it:seqItem(id,i),review:true};}
 
