@@ -224,9 +224,7 @@ function step(){
     const lab=s.label?(/^\p{Extended_Pictographic}/u.test(s.label)?s.label:'👀 '+s.label):'👣 Exemple guidé';
     B.innerHTML=kicker(lab)+`<div class="q">${s.title}</div>${s.fig?`<div class="qimg">${s.fig}</div>`:''}<div class="exl">${s.lines.map(row).join('')}</div>`;
     math(B);const rows=[...B.querySelectorAll('.exs')];let k=0;
-    const go=()=>{if(k<rows.length){rows[k].classList.add('on');rows[k].scrollIntoView({behavior:'smooth',block:'nearest'});k++;}
-      if(k<rows.length) cta('Étape suivante ▶',go); else cta('Compris !',next);};
-    go();
+    rows.forEach((r,j)=>setTimeout(()=>r.classList.add('on'),120*j));cta('Compris !',next);   // tout est visible d'emblée : pas d'écran à moitié vide
   }else if(s.kind==='item'){
     if(!s.it&&s.gen) s.it=genFor(s.nid,s.gen.fmts,s.gen.boost,s.gen.tier);
     if(S.autoHint&&s.it&&!['match','order','line'].includes(s.it.type)){s.it.autoHint=true;S.autoHint=false;}
