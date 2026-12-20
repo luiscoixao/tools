@@ -186,6 +186,7 @@ function openSession(o){
 function closeSession(){$L().classList.remove('open');$F().className='fb';document.body.style.overflow='';S=null;clearInterval(window._spd);home();}
 function bar(){$('lBar').style.width=(S.done/(S.done+S.queue.length)*100)+'%';
   $('combo').innerHTML=S.lives!=null?'❤️'.repeat(S.lives)+'🤍'.repeat(3-S.lives):S.combo>=2?'🔥×'+S.combo:'';}
+const clsB=s=>s&&s.nid&&window.lvFull?`<div class="clsb">🎓 ${lvFull(s.nid)}</div>`:'';
 function kicker(t){return `<div class="kicker">${S.title}${t?' · '+t:''}</div>`;}
 function cta(txt,fn,cls){$F().className='fb '+(cls||'neutral')+' show';$F().innerHTML=(typeof txt==='string'?'':'')+`<button class="cta">${txt}</button>`;$F().querySelector('.cta').onclick=fn;}
 function next(){S.queue.shift();S.done++;step();}
@@ -222,7 +223,7 @@ function step(){
       if(m){num++;return `<div class="exs exn"><i>${num}</i><div><div class="ext">${m[1]}</div><div class="exc">${fm(m[2])}</div></div></div>`;}
       return `<div class="exs exp">${l}</div>`;};
     const lab=s.label?(/^\p{Extended_Pictographic}/u.test(s.label)?s.label:'👀 '+s.label):'👣 Exemple guidé';
-    B.innerHTML=kicker(lab)+`<div class="q">${s.title}</div>${s.fig?`<div class="qimg">${s.fig}</div>`:''}<div class="exl">${s.lines.map(row).join('')}</div>`;
+    B.innerHTML=clsB(s)+kicker(lab)+`<div class="q">${s.title}</div>${s.fig?`<div class="qimg">${s.fig}</div>`:''}<div class="exl">${s.lines.map(row).join('')}</div>`;
     math(B);const rows=[...B.querySelectorAll('.exs')];let k=0;
     rows.forEach((r,j)=>setTimeout(()=>r.classList.add('on'),120*j));cta('Compris !',next);   // tout est visible d'emblée : pas d'écran à moitié vide
   }else if(s.kind==='item'){
@@ -230,7 +231,7 @@ function step(){
     if(S.autoHint&&s.it&&!['match','order','line'].includes(s.it.type)){s.it.autoHint=true;S.autoHint=false;}
     const it=s.it;
     const tl=it.tier&&S.mode!=='speed'&&S.mode!=='test'?`<span class="tier t${it.tier}">${TLAB[it.tier]}</span>`:'';
-    B.innerHTML=kicker((s.label||'')+(s.label?'':'')+(s.label?'':(it.type==='tf'?'⚡ Vrai ou faux ?':it.type==='match'?'🔗 Relie les paires':it.type==='order'?'🧩 Remets dans l\'ordre':it.type==='line'?'📏 Place sur la droite':it.type==='input'?'⌨️ Calcule':'🎮 À toi')))+tl+'<div class="ibox"></div>';
+    B.innerHTML=clsB(s)+kicker((s.label||'')+(s.label?'':'')+(s.label?'':(it.type==='tf'?'⚡ Vrai ou faux ?':it.type==='match'?'🔗 Relie les paires':it.type==='order'?'🧩 Remets dans l\'ordre':it.type==='line'?'📏 Place sur la droite':it.type==='input'?'⌨️ Calcule':'🎮 À toi')))+tl+'<div class="ibox"></div>';
     renderItem(it,B.querySelector('.ibox'),(ok,gaveUp,info)=>answered(s,ok,gaveUp,info));
   }
 }
