@@ -216,7 +216,13 @@ function step(){
     B.innerHTML=kicker('🧑‍🏫 Je t\'explique autrement')+`${s.why?`<p class="muted">${s.why}</p>`:''}<div class="altcard"><div class="rc-t">${x.n.title}</div><div class="rc-b">${ALT[s.id]||x.n.rule}</div></div>${tips.length?`<div class="prof"><div class="prof-h">⚠️ Attention à ton erreur habituelle</div>${tips.map(t=>`<div class="prof-t">${t.msg}</div>`).join('')}</div>`:''}`;
     math(B);cta('J\'ai compris 👍',next);
   }else if(s.kind==='ex'){
-    B.innerHTML=kicker(s.label?'👀 '+s.label:'👣 Exemple guidé')+`<div class="q">${s.title}</div>${s.fig?`<div class="qimg">${s.fig}</div>`:''}<div class="exl">${s.lines.map(l=>`<div class="exs">${l}</div>`).join('')}</div>`;
+    const fm=t=>String(t).split('$').map((u,j)=>j%2?u:u.replace(/([0-9x)])([+-])(?=[0-9x(])/g,'$1 $2 ').replace(/(^|[\s(=→:;,])-(?=\s?[\dx(])/g,'$1−').replace(/([+×÷−]) −(\d+(?:,\d+)?)/g,'$1 (−$2)')).join('$');
+    let num=0;const row=l=>{const m=String(l).match(/^<b>([\s\S]*?)<\/b>\s*:?\s*([\s\S]*)$/);
+      if(m&&/^Réponse/.test(m[1]))return `<div class="exs exa"><span>Réponse</span>${m[2]}</div>`;
+      if(m){num++;return `<div class="exs exn"><i>${num}</i><div><div class="ext">${m[1]}</div><div class="exc">${fm(m[2])}</div></div></div>`;}
+      return `<div class="exs exp">${l}</div>`;};
+    const lab=s.label?(/^\p{Extended_Pictographic}/u.test(s.label)?s.label:'👀 '+s.label):'👣 Exemple guidé';
+    B.innerHTML=kicker(lab)+`<div class="q">${s.title}</div>${s.fig?`<div class="qimg">${s.fig}</div>`:''}<div class="exl">${s.lines.map(row).join('')}</div>`;
     math(B);const rows=[...B.querySelectorAll('.exs')];let k=0;
     const go=()=>{if(k<rows.length){rows[k].classList.add('on');rows[k].scrollIntoView({behavior:'smooth',block:'nearest'});k++;}
       if(k<rows.length) cta('Étape suivante ▶',go); else cta('Compris !',next);};
