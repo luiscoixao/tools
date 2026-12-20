@@ -63,7 +63,10 @@ function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
   it.scaff=1;}
 window.scaffold=scaffold;window.workedEx=workedEx;
 function solo(id,i,label){const it=seqItem(id,i),p=M();if(LV(id)>=2&&!(p.mast&&p.mast[id+'#'+i]))scaffold(it);return {kind:'item',nid:id,label,it};}
-function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel ('+lvn+') · '+n.title,it:seqItem(id,i),review:true};}
+const SHL={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
+const lvS=id=>{const t=PARC[LV(id)]?PARC[LV(id)].t:'';return SHL[t]||t;};
+window.lvS=lvS;
+function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+lvS(id)+' · '+n.title,it:seqItem(id,i),review:true};}
 
 /* ---------- la séance du jour ---------- */
 function startLesson(){
@@ -102,7 +105,7 @@ function soloBlock(id,k){const p=M(),n=NOT(id).n,L=n.seq.length,pos=Math.min(p.p
   const sn=p.seenT||{},recent=i=>Date.now()-(sn[id+'#'+i]||0)<12*3600e3;
   const fresh=idx.filter(i=>!recent(i)),old=idx.filter(recent).sort((x,y)=>(sn[id+'#'+x]||0)-(sn[id+'#'+y]||0));
   const arr=[...fresh,...old];for(let i=1;i<arr.length;i++)if(arr[i]===arr[i-1]){const j=arr.findIndex((v,t)=>t>i&&v!==arr[i]&&arr[t-1]!==arr[i]&&(t+1>=arr.length||arr[t+1]!==arr[i]));if(j>0)[arr[i],arr[j]]=[arr[j],arr[i]];else{const c=[...Array(L).keys()].filter(v=>v!==arr[i-1]&&v!==arr[i+1]);if(c.length)arr[i]=pick(c);}}
-  return arr.map(i=>solo(id,i,n.title));}
+  return arr.map(i=>solo(id,i,lvS(id)+' · '+n.title));}
 function onItemL(s,ok){
   if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
   if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
@@ -159,19 +162,19 @@ function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];con
 const dayK=t=>new Date(t).toDateString();
 function trainItems(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2);
   // jamais deux fois la même question : on tourne sur les autres exercices du même chapitre (d.rot avance à chaque séance)
-  const oth=[...Array(L).keys()].filter(x=>x!==i).sort(()=>Math.random()-.5),r=d.rot||0,pickO=k=>oth.length?oth[(r+k)%oth.length]:i;
+  const oth=[...Array(L).keys()].filter(x=>x!==i).sort((x,y)=>y-x+(Math.random()-.5)*3),r=d.rot||0,pickO=k=>oth.length?oth[(r+k)%oth.length]:i;
   d.rot=r+3;const pre=[],same=d.ok&&d.okT&&new Date(d.okT).toDateString()===new Date().toDateString();
-  if(!d.ok||same){const w=workedEx(d.id,pickO(0));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
-    const h=seqItem(d.id,pickO(1));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
+  if(!d.ok||same){const w=workedEx(d.id,pickO(0));w.label='👀 Comprendre · '+lvS(d.id)+' · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
+    const h=seqItem(d.id,pickO(1));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+lvS(d.id)+' · '+n.title,it:h,warm:true});}
   // seul : l'exercice raté (autres nombres) la 1re fois ; pour la 2e réussite, un autre exercice du chapitre (on vérifie que la méthode se transfère)
   const si=d.ok?pickO(2):i;
-  return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul'+(d.ok?(d.okT&&new Date(d.okT).toDateString()===new Date().toDateString()?' (entraînement libre, validation un autre jour)':' (2e réussite pour valider)'):'')+' · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
+  return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+lvS(d.id)+' · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
   const today=new Date().toDateString(),ready=p.diff.filter(d=>!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
   const list=[...(ready.length?ready:p.diff)].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t).slice(0,4),parts=list.map(trainItems);
   const solo=parts.flatMap(x=>x.solo).sort(()=>Math.random()-.5),q=[...parts.flatMap(x=>x.pre),...solo];
   if(!q.length){p.diff=[];save();return;}
-  openSession({mode:'practice',title:(forced?'Séance obligatoire · ':'')+'Entraînement difficultés',icon:'🩹',color:'#dc2626',queue:q,
+  openSession({mode:'practice',title:'Difficultés',icon:'🩹',color:'#dc2626',queue:q,
     onEnd:()=>{const P=M();if(forced)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lean=true;S.diffMode=true;S.lesson=null;S.remedied=new Proxy({},{get:()=>1});S.acqNow=[];
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
@@ -226,7 +229,8 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="display:flex;gap:3px;font-size:11px;font-weight:700;color:#8b86a3">${lv.map(x=>`<div style="flex:1;text-align:center;${x.i===cur?'color:#7c3aed':''}">${SH[x.t]||x.t}</div>`).join('')}</div>
      <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire · L1 à venir</div></div>`;}
   window.lvInfo=i=>{const P=M(),s=PARC[i],ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),D=(P.diff||[]);
-    const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''}${d[0].q?' : « '+d[0].q.slice(0,70)+(d[0].q.length>70?'…':'')+' »':''}</div>`:''}</div>`;};
+    const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''} <a href="#" onclick="event.preventDefault();lvDrop('${x}',${i})" style="color:#64748b;margin-left:6px">retirer (erreur de frappe)</a></div>`:''}</div>`;};
+    window.lvDrop=(x,i)=>{const P=M();P.diff=P.diff.filter(y=>y.id!==x);save();home();lvInfo(i);};
     sheet(`<div class="rcard"><div class="rc-t">${s.t}</div><div style="font-size:.9em;color:#64748b;margin-bottom:6px">🟩 maîtrisé · 🟥 en difficulté (raté en séance ou en rappel) · ⬜ à faire</div>${ids.map(row).join('')}${ids.some(x=>D.some(y=>y.id===x))?`<button class="cta" style="margin-top:10px;background:#dc2626" onclick="$('sheetw').classList.remove('open');startDiff()">🩹 S'entraîner sur mes difficultés</button>`:''}<div style="font-size:.85em;color:#64748b;margin-top:8px">Un exercice rouge repasse au vert après 2 réussites sans aide, à deux jours différents.</div></div>`);};
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
