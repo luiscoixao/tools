@@ -42,7 +42,7 @@ function introCard(id){const n=NOT(id).n,I=window.INTRO&&INTRO[id];
   return {kind:'ex',label:'Nouvelle notion · '+n.title,title:I&&I.t?I.t:n.title,lines,nid:id};}
 function workedEx(id,i){const it=seqItem(id,i);const good=String(it.a[0]);
   // pas d'encadré « Réponse » qui répète la dernière étape : seulement si la réponse n'apparaît nulle part dans les étapes
-  const st=it.steps||[],pl=t=>String(t).replace(/\$|\\[a-z]+|[{}]/g,'').replace(/\{,\}/g,',').trim(),last=st.length?pl(st[st.length-1][1]):'';
+  const st=it.steps||[],pl=t=>String(t).replace(/\\infty/g,'∞').replace(/\$|\\[a-z]+|[{}]/g,'').replace(/\{,\}/g,',').trim(),last=st.length?pl(st[st.length-1][1]):'';
   const shown=last&&pl(good).split(/\s+/).every(w=>last.includes(w.replace(/[()]/g,'')));
   return {kind:'ex',label:'Exemple résolu',title:it.q,lines:[...st.map(stepTxt),...(shown?[]:[`<b>Réponse :</b> ${/^\$|^</.test(good)?good:'$'+good+'$'}`])],nid:id};}
 function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
