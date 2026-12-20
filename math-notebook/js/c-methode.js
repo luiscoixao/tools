@@ -157,8 +157,8 @@ const dayK=t=>new Date(t).toDateString();
 function trainItems(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2);
   // jamais deux fois la même question : on tourne sur les autres exercices du même chapitre (d.rot avance à chaque séance)
   const oth=[...Array(L).keys()].filter(x=>x!==i).sort(()=>Math.random()-.5),r=d.rot||0,pickO=k=>oth.length?oth[(r+k)%oth.length]:i;
-  d.rot=r+3;const pre=[];
-  if(!d.ok){const w=workedEx(d.id,pickO(0));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
+  d.rot=r+3;const pre=[],same=d.ok&&d.okT&&new Date(d.okT).toDateString()===new Date().toDateString();
+  if(!d.ok||same){const w=workedEx(d.id,pickO(0));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
     const h=seqItem(d.id,pickO(1));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   // seul : l'exercice raté (autres nombres) la 1re fois ; pour la 2e réussite, un autre exercice du chapitre (on vérifie que la méthode se transfère)
   const si=d.ok?pickO(2):i;
