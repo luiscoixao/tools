@@ -29,7 +29,7 @@ function current(){fillGaps();const f=frontier();return ORDER().find(id=>!acquir
 function nextOf(id){const o=ORDER(),i=o.indexOf(id);return o.slice(i+1).find(x=>!acquired(x));}
 function dueReviews(n){const p=M(),now=Date.now();
   Object.keys(p.acq).forEach(id=>{if(!p.sr[id])p.sr[id]={l:0,d:now};});
-  return Object.keys(p.acq).filter(id=>NOT(id)&&p.sr[id]&&p.sr[id].d<=now).sort((a,b)=>p.sr[a].d-p.sr[b].d).slice(0,n);}
+  return Object.keys(p.acq).filter(id=>NOT(id)&&p.sr[id]&&p.sr[id].d<=now).map(id=>[id,Math.floor(p.sr[id].d/DAY)+Math.random()*0.9]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,n);}
 
 /* ---------- briques de séance ---------- */
 const stepTxt=st=>`<b>${st[0]}</b> : ${st[1]}`;
@@ -61,14 +61,18 @@ function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
   const fmt=t=>String(t).split('$').map((u,j)=>j%2?u:u.replace(/([0-9x)])([+-])(?=[0-9x(])/g,'$1 $2 ').replace(/(^|[\s(=→:;,])-(?=\s?[\dx(])/g,'$1−').replace(/([+×÷−]) −(\d+(?:,\d+)?)/g,'$1 (−$2)')).join('$');
   it.q+=`<div class="hint" style="text-align:left;font-size:17px;font-weight:600;margin-top:14px">🧩 <b>Début :</b><br>${shown.map(x=>`${fmt(x[0])} : ${fmt(x[1])}`).join('<br>')}<br><span style="color:#6b6b80">À toi de finir.</span></div>`;
   it.scaff=1;}
-window.scaffold=scaffold;window.workedEx=workedEx;
+window.scaffold=scaffold;window.workedEx=workedEx;setTimeout(()=>{window.reviewItem=reviewItem;},0);
 function solo(id,i,label){const it=seqItem(id,i),p=M();if(LV(id)>=2&&!(p.mast&&p.mast[id+'#'+i]))scaffold(it);return {kind:'item',nid:id,label,it};}
 const SHL={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
 const lvS=id=>{const t=PARC[LV(id)]?PARC[LV(id)].t:'';return SHL[t]||t;};
 window.lvS=lvS;
 const LVF={'6e':'Sixième','5e':'Cinquième','4e':'Quatrième','3e':'Troisième','Seconde':'Seconde','Première spécialité':'Première','Terminale spécialité':'Terminale','Licence 1':'Licence 1'};
 window.lvFull=id=>{const t=PARC[LV(id)]?PARC[LV(id)].t:'';return LVF[t]||t;};
-function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M();p.lastRev=p.lastRev||{};let i;do{i=ri(Math.floor(L/3),L-1);}while(L>3&&i===p.lastRev[id]);p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
+function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M(),now=Date.now(),all=[...Array(L).keys()];p.revH=p.revH||{};const H=p.revH[id]||[];
+  // on fait tourner TOUS les exercices de la notion : pas un exercice déjà pris en rappel tant que les autres n'y sont pas passés, ni vu depuis moins de 3 jours
+  let cand=all.filter(i=>!H.includes(i)&&!(p.seenT&&p.seenT[id+'#'+i]>now-3*DAY));if(!cand.length)cand=all.filter(i=>!H.includes(i));if(!cand.length){H.length=0;cand=all.filter(i=>i!==p.lastRev&&i!==(p.lastRev||{})[id]);}
+  const w=cand.map(i=>i+2),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=cand[cand.length-1];for(let j=0;j<cand.length;j++){r-=w[j];if(r<0){i=cand[j];break;}}
+  H.push(i);p.revH[id]=H.length>=L?[i]:H;p.lastRev=p.lastRev||{};p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
 
 /* ---------- la séance du jour ---------- */
 function startLesson(){
