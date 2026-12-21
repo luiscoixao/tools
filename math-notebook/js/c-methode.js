@@ -81,8 +81,8 @@ function startLesson(){
   const p=M(),id=current();
   if(!id){ // tout est acquis : séance de révisions espacées (rappels dus d'abord, puis les notions revues il y a le plus longtemps)
     const due=dueReviews(10),rest=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!due.includes(x)).sort((a,b)=>((p.sr[a]||{}).d||0)-((p.sr[b]||{}).d||0));
-    const grp=x=>{const t=PARC[LV(x)].t;return /Première/.test(t)?0:/Seconde/.test(t)?1:2;},quota=[4,3,3],ids=[...due];
-    const pool=rest.sort(()=>Math.random()-.5);[0,1,2].forEach(g=>{pool.filter(x=>grp(x)===g).slice(0,Math.max(0,quota[g]-ids.filter(y=>grp(y)===g).length)).forEach(x=>{if(ids.length<10)ids.push(x);});});
+    const grp=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?0:/Première/.test(t)?1:/Seconde/.test(t)?2:3;},quota=[4,3,2,1],ids=[...due];
+    const pool=rest.sort(()=>Math.random()-.5);[0,1,2,3].forEach(g=>{pool.filter(x=>grp(x)===g).slice(0,Math.max(0,quota[g]-ids.filter(y=>grp(y)===g).length)).forEach(x=>{if(ids.length<10)ids.push(x);});});
     pool.forEach(x=>{if(ids.length<10&&!ids.includes(x))ids.push(x);});
     ids.sort(()=>Math.random()-.5);const q=ids.slice(0,10).map(reviewItem);
     openSession({mode:'practice',title:'Révisions',icon:'🔁',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
@@ -183,7 +183,7 @@ startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficul
   const srt=[...fresh].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,3),used=new Set();
   list.forEach(d=>p.diffDay[d.id]=today);
   const parts=list.map(d=>trainItems(d,used)),diffIds=new Set(p.diff.map(d=>d.id));
-  const others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)).sort(()=>Math.random()-.5);
+  const lvW=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?3:/Première/.test(t)?2.2:/Seconde/.test(t)?1.5:0.35;},others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)).map(x=>[x,Math.random()*lvW(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const nRev=list.length?Math.max(2,8-parts.reduce((a,x)=>a+x.pre.length+x.solo.length,0)):8,revs=others.slice(0,nRev).map(reviewItem);
   // on entrelace : jamais deux exercices du même chapitre à la suite
   let mix=[...parts.flatMap(x=>x.solo),...revs].sort(()=>Math.random()-.5);for(let t=0;t<20;t++){let bad=false;for(let j=1;j<mix.length;j++)if(mix[j].nid===mix[j-1].nid){const k=(j+1+Math.floor(Math.random()*(mix.length-1)))%mix.length;[mix[j],mix[k]]=[mix[k],mix[j]];bad=true;}if(!bad)break;}
