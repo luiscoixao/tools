@@ -113,7 +113,7 @@ function renderItem(s,box,onAnswer){
   const T=s.type||'qcm';
   if(T==='qcm'){
     const base=s.a.map((t,i)=>({t,ok:i===0,src:(s.src||[])[i]})),opts=s.order?s.order.map(i=>base[i]):shuffle(base);
-    zone.innerHTML=`<div class="opts ${s.bubbles!==false&&s.a.every(x=>x.length<46)?'bubbles':''}"></div>`;
+    zone.innerHTML=`<div class="opts ${s.bubbles!==false&&s.a.every(x=>{const m=String(x).match(/\$([^$]*)\$/);const v=m?m[1].replace(/\\[a-z]+|[{}\s]/g,''):String(x);return m?v.length<8:x.length<46;})?'bubbles':''}"></div>`;
     const o=zone.firstChild;
     opts.forEach(x=>{const b=document.createElement('button');b.className='opt';b.innerHTML=x.t;b.dataset.ok=x.ok?1:0;
       b.onclick=()=>{b.classList.add(x.ok?'ok':'ko');if(!x.ok){b.classList.add('shake');const g=o.querySelector('[data-ok="1"]');g.classList.add('ok');}finish(x.ok,false,{pick:x.t,src:x.src});};o.appendChild(b);});
