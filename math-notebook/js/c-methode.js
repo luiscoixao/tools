@@ -169,18 +169,28 @@ const dayK=t=>new Date(t).toDateString();
 function trainItems(d,used){used=used||new Set();const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2),p=M(),now=Date.now();
   // jamais la même question deux fois : on prend les exercices du chapitre vus il y a le plus longtemps, et jamais deux fois le même dans la séance
   const seen=x=>(p.seenT&&p.seenT[d.id+'#'+x])||0,pick=(excl)=>{const c=[...Array(L).keys()].filter(x=>!used.has(d.id+'#'+x)&&!excl.includes(x));const pool=c.length?c:[...Array(L).keys()].filter(x=>!excl.includes(x));pool.sort((x,y)=>seen(x)-seen(y)+(Math.random()-.5)*36e5);const r=pool.length?pool[0]:i;used.add(d.id+'#'+r);return r;};
-  const pre=[],same=d.ok&&d.okT&&new Date(d.okT).toDateString()===new Date().toDateString();
+  const pre=[];
   // seul : l'exercice raté (autres nombres) s'il n'a pas été vu depuis 12 h ; sinon, et pour la 2e réussite, un autre exercice du chapitre
   const si=(!d.ok&&!used.has(d.id+'#'+i)&&now-seen(i)>432e5)?(used.add(d.id+'#'+i),i):pick([i]);
-  if(!d.ok||same){const w=workedEx(d.id,pick([i,si]));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
+  if(!d.ok){const w=workedEx(d.id,pick([i,si]));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
     const h=seqItem(d.id,pick([i,si]));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
-  const today=new Date().toDateString(),ready=p.diff.filter(d=>!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
-  const srt=[...(ready.length?ready:p.diff)].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=(()=>{const a=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)),c={};a.forEach(d=>c[d.id]=1);srt.forEach(d=>{if(!a.includes(d)&&c[d.id]<2){a.push(d);c[d.id]++;}});return a.slice(0,4);})(),used=new Set(),parts=list.map(d=>trainItems(d,used));
-  const solo=parts.flatMap(x=>x.solo).sort(()=>Math.random()-.5),q=[...parts.flatMap(x=>x.pre),...solo];
+  // pédagogie : pratique espacée et entrelacée. Un chapitre travaillé aujourd'hui ne revient pas le même jour (le « matraquage » n'aide pas à retenir) ;
+  // une difficulté par chapitre, mélangée à des rappels d'autres chapitres.
+  const today=new Date().toDateString();p.diffDay=p.diffDay||{};
+  const fresh=p.diff.filter(d=>p.diffDay[d.id]!==today&&!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
+  const srt=[...fresh].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,3),used=new Set();
+  list.forEach(d=>p.diffDay[d.id]=today);
+  const parts=list.map(d=>trainItems(d,used)),diffIds=new Set(p.diff.map(d=>d.id));
+  const others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)).sort(()=>Math.random()-.5);
+  const nRev=list.length?Math.max(2,8-parts.reduce((a,x)=>a+x.pre.length+x.solo.length,0)):8,revs=others.slice(0,nRev).map(reviewItem);
+  // on entrelace : jamais deux exercices du même chapitre à la suite
+  let mix=[...parts.flatMap(x=>x.solo),...revs].sort(()=>Math.random()-.5);for(let t=0;t<20;t++){let bad=false;for(let j=1;j<mix.length;j++)if(mix[j].nid===mix[j-1].nid){const k=(j+1+Math.floor(Math.random()*(mix.length-1)))%mix.length;[mix[j],mix[k]]=[mix[k],mix[j]];bad=true;}if(!bad)break;}
+  const q=[...parts.flatMap(x=>x.pre),...mix];
+  if(!list.length&&!q.length){toast('Rien à revoir pour l\'instant 👍');return;}
   if(!q.length){p.diff=[];save();return;}
-  openSession({mode:'practice',title:'Difficultés',icon:'🩹',color:'#dc2626',queue:q,
+  openSession({mode:'practice',title:list.length?'Difficultés':'Entraînement varié',icon:'🩹',color:'#dc2626',queue:q,
     onEnd:()=>{const P=M();if(forced)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lean=true;S.diffMode=true;S.lesson=null;S.remedied=new Proxy({},{get:()=>1});S.acqNow=[];
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
