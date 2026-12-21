@@ -166,18 +166,18 @@ function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];con
    Une difficulté n'est retirée qu'après 2 réussites « seul » à deux jours différents (mémoire durable, pas un coup de chance).
    Après une première réussite, le cycle se réduit à l'étape 3. */
 const dayK=t=>new Date(t).toDateString();
-function trainItems(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2);
-  // jamais deux fois la même question : on tourne sur les autres exercices du même chapitre (d.rot avance à chaque séance)
-  const oth=[...Array(L).keys()].filter(x=>x!==i).sort((x,y)=>y-x+(Math.random()-.5)*3),r=d.rot||0,pickO=k=>oth.length?oth[(r+k)%oth.length]:i;
-  d.rot=r+3;const pre=[],same=d.ok&&d.okT&&new Date(d.okT).toDateString()===new Date().toDateString();
-  if(!d.ok||same){const w=workedEx(d.id,pickO(0));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
-    const h=seqItem(d.id,pickO(1));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
-  // seul : l'exercice raté (autres nombres) la 1re fois ; pour la 2e réussite, un autre exercice du chapitre (on vérifie que la méthode se transfère)
-  const si=d.ok?pickO(2):i;
+function trainItems(d,used){used=used||new Set();const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2),p=M(),now=Date.now();
+  // jamais la même question deux fois : on prend les exercices du chapitre vus il y a le plus longtemps, et jamais deux fois le même dans la séance
+  const seen=x=>(p.seenT&&p.seenT[d.id+'#'+x])||0,pick=(excl)=>{const c=[...Array(L).keys()].filter(x=>!used.has(d.id+'#'+x)&&!excl.includes(x));const pool=c.length?c:[...Array(L).keys()].filter(x=>!excl.includes(x));pool.sort((x,y)=>seen(x)-seen(y)+(Math.random()-.5)*36e5);const r=pool.length?pool[0]:i;used.add(d.id+'#'+r);return r;};
+  const pre=[],same=d.ok&&d.okT&&new Date(d.okT).toDateString()===new Date().toDateString();
+  // seul : l'exercice raté (autres nombres) s'il n'a pas été vu depuis 12 h ; sinon, et pour la 2e réussite, un autre exercice du chapitre
+  const si=(!d.ok&&!used.has(d.id+'#'+i)&&now-seen(i)>432e5)?(used.add(d.id+'#'+i),i):pick([i]);
+  if(!d.ok||same){const w=workedEx(d.id,pick([i,si]));w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
+    const h=seqItem(d.id,pick([i,si]));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
   const today=new Date().toDateString(),ready=p.diff.filter(d=>!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
-  const list=[...(ready.length?ready:p.diff)].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t).slice(0,4),parts=list.map(trainItems);
+  const srt=[...(ready.length?ready:p.diff)].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=(()=>{const a=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)),c={};a.forEach(d=>c[d.id]=1);srt.forEach(d=>{if(!a.includes(d)&&c[d.id]<2){a.push(d);c[d.id]++;}});return a.slice(0,4);})(),used=new Set(),parts=list.map(d=>trainItems(d,used));
   const solo=parts.flatMap(x=>x.solo).sort(()=>Math.random()-.5),q=[...parts.flatMap(x=>x.pre),...solo];
   if(!q.length){p.diff=[];save();return;}
   openSession({mode:'practice',title:'Difficultés',icon:'🩹',color:'#dc2626',queue:q,
