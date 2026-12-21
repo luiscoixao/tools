@@ -17,6 +17,9 @@
    ===================================================================== */
 (function(){
 const DAY=864e5,GAPS=[1,3,7,21,60];
+// niveau bac : plus de collège dans les révisions (seulement s'il y a une vraie difficulté à y travailler)
+function isCol(id){const t=(PARC[LV(id)]||{}).t||'';return !/Seconde|Première|Terminale|Licence/.test(t);}
+function noCol(){const p=M();return Object.keys(p.acq||{}).some(id=>NOT(id)&&/Première|Terminale/.test((PARC[LV(id)]||{}).t||''));}
 const ORDER=()=>PARC.flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq);   // seulement les notions rédigées
 function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
 const acquired=id=>!!M().acq[id];
@@ -29,7 +32,7 @@ function current(){fillGaps();const f=frontier();return ORDER().find(id=>!acquir
 function nextOf(id){const o=ORDER(),i=o.indexOf(id);return o.slice(i+1).find(x=>!acquired(x));}
 function dueReviews(n){const p=M(),now=Date.now();
   Object.keys(p.acq).forEach(id=>{if(!p.sr[id])p.sr[id]={l:0,d:now};});
-  return Object.keys(p.acq).filter(id=>NOT(id)&&p.sr[id]&&p.sr[id].d<=now).map(id=>[id,Math.floor(p.sr[id].d/DAY)+Math.random()*0.9]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,n);}
+  return Object.keys(p.acq).filter(id=>NOT(id)&&p.sr[id]&&p.sr[id].d<=now&&!(noCol()&&isCol(id))).map(id=>[id,Math.floor(p.sr[id].d/DAY)+Math.random()*0.9]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,n);}
 
 /* ---------- briques de séance ---------- */
 const stepTxt=st=>`<b>${st[0]}</b> : ${st[1]}`;
@@ -80,7 +83,7 @@ function startLesson(){
   if(fundDue())return startFund();
   const p=M(),id=current();
   if(!id){ // tout est acquis : séance de révisions espacées (rappels dus d'abord, puis les notions revues il y a le plus longtemps)
-    const due=dueReviews(10),rest=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!due.includes(x)).sort((a,b)=>((p.sr[a]||{}).d||0)-((p.sr[b]||{}).d||0));
+    const due=dueReviews(10),rest=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!due.includes(x)&&!(noCol()&&isCol(x))).sort((a,b)=>((p.sr[a]||{}).d||0)-((p.sr[b]||{}).d||0));
     const grp=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?0:/Première/.test(t)?1:/Seconde/.test(t)?2:3;},quota=[4,3,2,1],ids=[...due];
     const pool=rest.sort(()=>Math.random()-.5);[0,1,2,3].forEach(g=>{pool.filter(x=>grp(x)===g).slice(0,Math.max(0,quota[g]-ids.filter(y=>grp(y)===g).length)).forEach(x=>{if(ids.length<10)ids.push(x);});});
     pool.forEach(x=>{if(ids.length<10&&!ids.includes(x))ids.push(x);});
@@ -183,7 +186,7 @@ startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficul
   const srt=[...fresh].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,3),used=new Set();
   list.forEach(d=>p.diffDay[d.id]=today);
   const parts=list.map(d=>trainItems(d,used)),diffIds=new Set(p.diff.map(d=>d.id));
-  const lvW=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?3:/Première/.test(t)?2.2:/Seconde/.test(t)?1.5:0.35;},others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)).map(x=>[x,Math.random()*lvW(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const lvW=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?3:/Première/.test(t)?2.2:/Seconde/.test(t)?1.5:0.35;},others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)&&!(noCol()&&isCol(x))).map(x=>[x,Math.random()*lvW(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const nRev=list.length?Math.max(2,8-parts.reduce((a,x)=>a+x.pre.length+x.solo.length,0)):8,revs=others.slice(0,nRev).map(reviewItem);
   // on entrelace : jamais deux exercices du même chapitre à la suite
   let mix=[...parts.flatMap(x=>x.solo),...revs].sort(()=>Math.random()-.5);for(let t=0;t<20;t++){let bad=false;for(let j=1;j<mix.length;j++)if(mix[j].nid===mix[j-1].nid){const k=(j+1+Math.floor(Math.random()*(mix.length-1)))%mix.length;[mix[j],mix[k]]=[mix[k],mix[j]];bad=true;}if(!bad)break;}
@@ -208,8 +211,8 @@ const FUND=['fr2','fr3','fr4','fr5','fr6','pp1','pp2','pc1','re1','pr1','mr1','m
   's2n2','s2n4','s2c1','s2c2','s2f1','s2g1','s2g2','s2p1','p1a','p1c','p1d','p1f','p1h'];
 function fundDue(){const p=M();return p.nSess>0&&p.nSess%10===5;}
 function startFund(){const p=M();p.fund=p.fund||{};const now=Date.now();
-  let pool=FUND.filter(id=>NOT(id)&&NOT(id).n.seq&&p.acq[id]);
-  if(pool.length<10)pool=pool.concat(FUND.filter(id=>NOT(id)&&NOT(id).n.seq&&!pool.includes(id)&&LV(id)<=frontier()));
+  let pool=FUND.filter(id=>NOT(id)&&NOT(id).n.seq&&p.acq[id]&&!(noCol()&&isCol(id)));
+  if(pool.length<10&&!noCol())pool=pool.concat(FUND.filter(id=>NOT(id)&&NOT(id).n.seq&&!pool.includes(id)&&LV(id)<=frontier()));
   // les notions les moins récemment révisées d'abord, un peu de hasard
   pool.sort((a,b)=>((p.fund[a]&&p.fund[a].t)||0)-((p.fund[b]&&p.fund[b].t)||0)||Math.random()-.5);
   const ids=pool.slice(0,10).sort(()=>Math.random()-.5);
