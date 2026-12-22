@@ -55,7 +55,9 @@ function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
    n'a pas été réussi proprement, le début du calcul est donné dans l'énoncé ; ensuite l'aide disparaît */
 function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
   if(st.length===1){const d=String(st[0][1]),j=d.indexOf(' = ');if(j<1)return;shown=[[st[0][0],d.slice(0,j)+' = …']];}
-  else shown=st.slice(0,Math.max(1,Math.floor(st.length/2)));
+  else{// un « début » qui ne fait que redire l'énoncé n'aide pas : on donne la première vraie étape du raisonnement
+    const re=/^(ce que dit l'énoncé|ce que veut dire|ce qu'on cherche|ce que représente|la règle$)/i,u=st.filter((x,j)=>!re.test(String(x[0]).trim())||j===st.length-1);
+    const base=u.length<st.length&&u.length>1?u:st;shown=base.slice(0,Math.max(1,Math.floor(base.length/2)));}
   const plain=t=>String(t).replace(/\$/g,'').replace(/\{,\}/g,',').replace(/\\[a-z]+/g,'').replace(/[{}]/g,'').replace(/<[^>]+>/g,'').trim();
   const ans=plain(Array.isArray(it.a)?it.a[0]:it.a),txt=shown.map(x=>plain(x[1])).join(' ');
   const esc=ans.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
