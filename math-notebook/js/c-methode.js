@@ -53,7 +53,9 @@ function guided(id,i,label){const it=seqItem(id,i);const st=it.steps||[];
   it.guided=true;return {kind:'item',nid:id,label,it};}
 /* exercice à moitié résolu (estompage progressif, Renkl) : à partir de la 4e, tant qu'un type d'exercice
    n'a pas été réussi proprement, le début du calcul est donné dans l'énoncé ; ensuite l'aide disparaît */
-function scaffold(it){const st=it.steps||[];if(!st.length)return;let shown;
+function scaffold(it){const st=(it.steps||[]).map(x=>[x[0],String(x[1]).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div[^>]*class="fig[^"]*"[^>]*>\s*<\/div>/g,'')]);if(!st.length)return;let shown;
+  // un « à moitié résolu » n'a de sens que pour un calcul ; pour une question de raisonnement (choix, oui/non), le début donnerait la réponse
+  if(it.t!=='input')return;
   if(st.length===1){const d=String(st[0][1]),j=d.indexOf(' = ');if(j<1)return;shown=[[st[0][0],d.slice(0,j)+' = …']];}
   else{// un « début » qui ne fait que redire l'énoncé n'aide pas : on donne la première vraie étape du raisonnement
     const re=/^(ce que dit l'énoncé|ce que veut dire|ce qu'on cherche|ce que représente|la règle$)/i,u=st.filter((x,j)=>!re.test(String(x[0]).trim())||j===st.length-1);
@@ -95,10 +97,14 @@ function startLesson(){
     S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));S.acqNow=[];S.onItem=onItemL;return;}
   /* séance sobre : uniquement des exercices (effet de renversement de l'expertise : pour quelqu'un qui a
      des bases, résoudre avec une correction expliquée vaut mieux que lire des exemples) */
-  const revs=dueReviews(3),q=[],tag=NOT(id).n.title;
-  soloBlock(id,10-revs.length).forEach(x=>q.push(x));
-  // rappels intercalés (pas tous à la fin)
-  revs.forEach((r,k)=>q.splice(Math.min(q.length,3+k*3),0,reviewItem(r)));
+  // pas de matraquage : 5 exercices de la notion la 1re fois, puis 4, puis 3 ; le reste en rappels d'autres chapitres, entrelacés
+  const pp=M();pp.lessonCnt=pp.lessonCnt||{};const lc=pp.lessonCnt[id]||0;pp.lessonCnt[id]=lc+1;
+  const nNew=lc===0?5:lc<3?4:3,q=[],tag=NOT(id).n.title;let revs=dueReviews(10-nNew).filter(r=>r!==id);
+  if(revs.length<10-nNew){const lvW=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?3:/Première/.test(t)?2.2:/Seconde/.test(t)?1.5:0.35;};
+    Object.keys(pp.acq).filter(x=>x!==id&&NOT(x)&&NOT(x).n.seq&&!revs.includes(x)&&!(noCol()&&isCol(x))).map(x=>[x,Math.random()*lvW(x)]).sort((a,b)=>b[1]-a[1]).slice(0,10-nNew-revs.length).forEach(x=>revs.push(x[0]));}
+  const mine=soloBlock(id,nNew),rv=revs.map(reviewItem);
+  // la notion du jour d'abord (2 exercices), puis on alterne avec les rappels
+  q.push(...mine.slice(0,2));const a=mine.slice(2);let j=0;while(a.length||j<rv.length){if(j<rv.length)q.push(rv[j++]);if(a.length)q.push(a.shift());if(j<rv.length&&a.length===0)while(j<rv.length)q.push(rv[j++]);}
   openSession({mode:'practice',title:'Séance du jour',icon:'📘',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;M().intro[id]=1;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lesson=id;S.lean=true;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
