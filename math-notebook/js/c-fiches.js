@@ -431,5 +431,5 @@ const lessonHTML=(id,old)=>{const z=LZ[id],fig=(old.match(/<svg[\s\S]*?<\/svg>/)
   <div class="legend" style="display:none">${z.how.map(h=>`<div>${h[0]} : ${h[1]}</div>`).join('')}</div></div>`;};
 Object.keys(LZ).forEach(id=>{const n=NOT(id)&&NOT(id).n;if(n&&!n._lz){n.rule=lessonHTML(id,n.rule||'');n._lz=1;n._fiche=1;}});
 [...new Set([...Object.keys(F),...Object.keys(WGT)])].forEach(id=>{try{const n=NOT(id)&&NOT(id).n;if(n&&!n._fiche){n.rule=(n.rule||'')+`<div class="fiche">${WGT[id]||''}${F[id]||''}</div>`;n._fiche=1;}}catch(e){}});
-window.FICHES=F;
+window.FICHES=F;window.CTXTS=CTXT;window.WGTS=WGT;window.FICHE_F=F;
 })();
