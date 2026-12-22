@@ -28,7 +28,10 @@ const acquired=id=>!!M().acq[id];
 const LV=id=>PARC.findIndex(s=>s.units.some(u=>realN(u).includes(id)));
 function frontier(){const p=M();let f=0;Object.keys(p.intro).concat(Object.keys(p.acq)).forEach(id=>{if(NOT(id)&&NOT(id).n.seq){const l=LV(id);if(l>f)f=l;}});return f;}
 function fillGaps(){const p=M(),f=frontier(),now=Date.now();ORDER().forEach(id=>{if(!p.acq[id]&&LV(id)<f){p.acq[id]=1;p.sr[id]={l:0,d:now};}});}
-function current(){fillGaps();const f=frontier();return ORDER().find(id=>!acquired(id)&&LV(id)>=f);}
+function current(){fillGaps();const f=frontier(),p=M();p.lessonCnt=p.lessonCnt||{};Object.keys(p.intro||{}).forEach(id=>{if(p.lessonCnt[id]==null&&!acquired(id))p.lessonCnt[id]=2;});const lc=p.lessonCnt,c=ORDER().filter(id=>!acquired(id)&&LV(id)>=f);
+  // une notion travaillée 3 séances sans être validée laisse la place à la suivante : elle continue dans l'entraînement « Difficultés », espacée, au lieu d'occuper chaque séance
+  const nx=c.find(id=>(lc[id]||0)<3);if(nx){c.filter(id=>(lc[id]||0)>=3).forEach(id=>{if(!p.diff.some(d=>d.id===id)){const L=NOT(id).n.seq.length;p.diff.push({k:id+'#'+Math.floor(L/2),id,i:Math.floor(L/2),q:NOT(id).n.title,n:1,t:Date.now()});}});return nx;}
+  return c.sort((a,b)=>(lc[a]||0)-(lc[b]||0))[0];}
 function nextOf(id){const o=ORDER(),i=o.indexOf(id);return o.slice(i+1).find(x=>!acquired(x));}
 function dueReviews(n){const p=M(),now=Date.now();
   Object.keys(p.acq).forEach(id=>{if(!p.sr[id])p.sr[id]={l:0,d:now};});
