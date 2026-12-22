@@ -63,11 +63,15 @@ const PARC=[
   {t:'Probabilités',n:['p1k','p1l']},
  ]},
  {t:'Terminale spécialité',sub:'Objectif bac',ic:'🏔️',c:['#c084fc','#9333ea','#581c87'],units:[
+  {t:'Suites et récurrence',n:['t11']},
   {t:'Limites',n:['t1','t2']},
   {t:'Continuité et convexité',n:['t3','t4']},
   {t:'Logarithme',n:['t5']},
+  {t:'Trigonométrie',n:['t12']},
   {t:'Primitives et intégrales',n:['t6','t7']},
+  {t:'Équations différentielles',n:['t13']},
   {t:'Dénombrement et loi binomiale',n:['t8','t9']},
+  {t:'Sommes de variables aléatoires',n:['t14']},
   {t:'Géométrie dans l\'espace',n:['t10']},
  ]},
  {t:'Licence 1',sub:'Pour aller plus loin',ic:'🎓',c:['#f472b6','#db2777','#831843'],units:[
