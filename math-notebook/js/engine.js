@@ -406,6 +406,7 @@ function home(){if(typeof gymBtn==='function')gymBtn();
   const h=new Date().getHours(),nm=me();
   $('hello').textContent=(h<18?'Bonjour':'Bonsoir')+(nm?' '+nm.name:'')+' ! 👋';
   $('pbtn').textContent=nm?nm.av:'🙂';
+  if($('eloB')&&window.eloHero)$('eloB').innerHTML=eloHero();
   $('sStreak').textContent='🔥 '+st.streak+' jour'+(st.streak>1?'s':'');
   $('sXp').textContent='⭐ '+st.xp+' XP';$('sLvl').textContent='🏅 Niv. '+lvlOf(st.xp);
   $('gTxt').textContent=Math.min(st.todayXp,GOAL)+' / '+GOAL+' XP'+(st.todayXp>=GOAL?' ✓':'');
