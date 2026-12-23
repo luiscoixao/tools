@@ -433,6 +433,7 @@ function home(){if(typeof gymBtn==='function')gymBtn();
 function drawMap(){
   const M=$('map');let html='',grp='';
   CH.forEach((c,ci)=>{
+    if(['🏝️ Les bases','🌋 Première','🏔️ Terminale'].includes(c.group)&&!c.notions.some(n=>/^(s2|p1|t\d|u\d)/.test(n.id||'')))return;
     if(c.group!==grp){if(grp)html+='</div>';grp=c.group;html+=`<h2 class="grp">${grp}</h2><div class="grid">`;}
     const done=chapProgress(c),tot=c.notions.length,T0=TILE[c.key]||{},todo=st.test&&st.test.res[c.key]===false&&!st.boss[c.key];
     html+=`<div class="tile${st.boss[c.key]?' done':''}${todo?' todo':''}" data-ci="${ci}" data-key="${c.key}" role="button" style="--t1:${c.c[0]};--t2:${c.c[1]};--t3:${c.c[2]}">

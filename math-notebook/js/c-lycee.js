@@ -368,7 +368,7 @@ mk('p1l','Variables aléatoires',`<p>Un jeu : gain 10 € avec probabilité 0,1,
 
 /* ----- chapitres ----- */
 const G1=window.G0||'🌱 Les fondations';
-const G=(key,label,icon,c,ids)=>chapter({key,label,icon,group:'🏫 Le lycée',c,notions:ids.map(id=>Object.assign(NOTS[id],{drill:[seqDrill(id)]}))});
+const G=(key,label,icon,c,ids)=>chapter({key,label,icon,group:/^u/.test(ids[0])?'🎓 Licence 1':/^t/.test(ids[0])?'🏔️ Terminale':/^p1/.test(ids[0])?'🌋 Première':'🏫 Seconde',c,notions:ids.map(id=>Object.assign(NOTS[id],{drill:[seqDrill(id)]}))});
 mk('p1m','Géométrie repérée : droites et cercles',`<p>Décrire une droite ou un cercle par une équation.</p>`,
 `<div class="legend"><div>Droite ax + by + c = 0 : vecteur normal (a ; b), vecteur directeur (−b ; a).</div><div>Cercle de centre (x₀ ; y₀) et de rayon r : (x − x₀)² + (y − y₀)² = r².</div></div>`,[
  ()=>{const a=rr(1,5),b=rr(-4,4)||2,c=rr(-6,6);return C(`Un vecteur normal à la droite ${a}x ${b<0?'−':'+'} ${Math.abs(b)}y ${c<0?'−':'+'} ${Math.abs(c)} = 0 est :`,`(${a}\\,;\\,${b})`,[[`(${-b}\\,;\\,${a})`,'Ça, c\'est un vecteur directeur : (−b ; a).'],[`(${a}\\,;\\,${c})`,'Le nombre c ne compte pas : on lit les nombres devant x et y.']],[['La règle','dans ax + by + c = 0, le vecteur (a ; b) est perpendiculaire à la droite'],['On lit',`les nombres devant x et y : (${a} ; ${b})`]]);},
@@ -491,7 +491,8 @@ G('l2g','Géométrie repérée (2de)','📐',['#06b6d4','#0e7490','#164e63'],['s
 G('l2s','Statistiques et probabilités (2de)','🎲',['#22d3ee','#0891b2','#164e63'],['s2s1','s2p1']);
 G('l1a','Algèbre (1re)','🧮',['#fb923c','#ea580c','#7c2d12'],['p1a','p1b','p1c','p1d']);
 G('l1b','Analyse (1re)','📈',['#f97316','#c2410c','#7c2d12'],['p1e','p1f','p1g','p1h']);
-G('l1c','Géométrie et probabilités (1re)','📐',['#fdba74','#ea580c','#7c2d12'],['p1i','p1j','p1m','p1k','p1l']);
+G('l1c','Trigo et géométrie (1re)','📐',['#fdba74','#ea580c','#7c2d12'],['p1i','p1j','p1m']);
+G('l1d','Probabilités (1re)','🎲',['#fb923c','#c2410c','#7c2d12'],['p1k','p1l']);
 /* ===================== TERMINALE SPÉCIALITÉ ===================== */
 const LIM='\\lim\\limits_{n\\to+\\infty}',LIX='\\lim\\limits_{x\\to+\\infty}';
 mk('t1','Limites de suites',`<p>1, 1/2, 1/3, 1/4… : vers quoi ça va ?</p>`,
@@ -692,8 +693,14 @@ mk('t14','Sommes de variables aléatoires',`<p>Additionner des hasards : pourquo
  ()=>{const s=pk([10,20,30]),n=pk([25,100]);return I(`Chaque Xᵢ a un écart type de ${s}. Quel est l'écart type de la moyenne de ${n} variables indépendantes ?`,s/Math.sqrt(n),[['La règle','l\'écart type de la moyenne vaut σ/√n'],['On calcule',`${s} ÷ √${n} = ${s} ÷ ${Math.sqrt(n)} = ${T(s/Math.sqrt(n))}`]],'Divise par la racine de n.');},
 ]);
 
-G('lta','Analyse (Tle)','🏔️',['#c084fc','#9333ea','#581c87'],['t1','t2','t3','t4','t5','t6','t7','t11','t12','t13']);
-G('ltb','Dénombrement, probabilités, espace (Tle)','🎲',['#d8b4fe','#9333ea','#581c87'],['t8','t9','t10','t14']);
-G('lu1','Licence 1','🎓',['#f472b6','#db2777','#831843'],['u1','u2','u3','u4','u5','u6','u7','u8','u9']);
+G('lta','Suites et limites (Tle)','♾️',['#c084fc','#9333ea','#581c87'],['t11','t1','t2','t3']);
+G('ltc','Fonctions : convexité, ln, trigo (Tle)','📈',['#a78bfa','#7c3aed','#4c1d95'],['t4','t5','t12']);
+G('ltd','Primitives, intégrales, équations différentielles (Tle)','∫',['#818cf8','#4f46e5','#312e81'],['t6','t7','t13']);
+G('ltb','Dénombrement et probabilités (Tle)','🎲',['#d8b4fe','#9333ea','#581c87'],['t8','t9','t14']);
+G('lte','Géométrie dans l\'espace (Tle)','🧊',['#e9d5ff','#a855f7','#581c87'],['t10']);
+G('lu1','Logique et ensembles (L1)','🧠',['#f472b6','#db2777','#831843'],['u1','u2']);
+G('lu2','Nombres complexes (L1)','🌀',['#fb7185','#e11d48','#881337'],['u3','u4']);
+G('lu3','Algèbre linéaire (L1)','🔲',['#f9a8d4','#db2777','#831843'],['u5','u6']);
+G('lu4','Analyse (L1)','📉',['#fda4af','#be123c','#881337'],['u7','u8','u9']);
 window.VAR=Object.assign(window.VAR||{},V4);
 })();
