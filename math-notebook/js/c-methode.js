@@ -19,6 +19,13 @@
 const DAY=864e5,GAPS=[1,3,7,21,60];
 // niveau bac : plus de collège dans les révisions (seulement s'il y a une vraie difficulté à y travailler)
 function isCol(id){const t=(PARC[LV(id)]||{}).t||'';return !/Seconde|Première|Terminale|Licence/.test(t);}
+// difficulté mesurée (type Elo) : une note par notion pour toi, une note par exercice ; chaque réponse ajuste les deux
+function eloU(id){const e=M().elo||{};return (e.u||{})[id]||0;}
+function eloD(id,i){const e=M().elo||{},L=(NOT(id)&&NOT(id).n.seq.length)||8,pri=L>1?(i/(L-1))*2-1:0;const v=(e.d||{})[id+'#'+i];return v==null?pri:v;}
+function eloE(id,i){return 1/(1+Math.exp(-(eloU(id)-eloD(id,i))));}
+// poids de choix : maximal vers 75 % de chances de réussite (« difficulté désirable »), faible pour ce que tu réussis à coup sûr
+function eloW(id,i){const E=eloE(id,i),sd=E>0.75?0.1:0.3;return Math.exp(-Math.pow((E-0.75)/sd,2))+0.05;}
+window.eloE=eloE;
 function noCol(){const p=M();return Object.keys(p.acq||{}).some(id=>NOT(id)&&/Première|Terminale/.test((PARC[LV(id)]||{}).t||''));}
 const ORDER=()=>PARC.flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq);   // seulement les notions rédigées
 function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
@@ -80,9 +87,9 @@ const LVF={'6e':'Sixième','5e':'Cinquième','4e':'Quatrième','3e':'Troisième'
 window.lvFull=id=>{const t=PARC[LV(id)]?PARC[LV(id)].t:'';return LVF[t]||t;};
 function reviewItem(id){const lvn=PARC[LV(id)]?PARC[LV(id)].t:'';const n=NOT(id).n;const L=n.seq.length,p=M(),now=Date.now(),all=[...Array(L).keys()];p.revH=p.revH||{};const H=p.revH[id]||[];
   // on fait tourner TOUS les exercices de la notion : pas un exercice déjà pris en rappel tant que les autres n'y sont pas passés, ni vu depuis moins de 3 jours
-  let cand=all.filter(i=>!H.includes(i)&&!(p.seenT&&p.seenT[id+'#'+i]>now-3*DAY));if(!cand.length)cand=all.filter(i=>!H.includes(i));if(!cand.length){H.length=0;cand=all.filter(i=>i!==p.lastRev&&i!==(p.lastRev||{})[id]);}
-  const w=cand.map(i=>i+2),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=cand[cand.length-1];for(let j=0;j<cand.length;j++){r-=w[j];if(r<0){i=cand[j];break;}}
-  H.push(i);p.revH[id]=H.length>=L?[i]:H;p.lastRev=p.lastRev||{};p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
+  const Hr=H.slice(-Math.ceil(L/2));let cand=all.filter(i=>!Hr.includes(i)&&!(p.seenT&&p.seenT[id+'#'+i]>now-3*DAY));if(!cand.length)cand=all.filter(i=>!Hr.includes(i));if(!cand.length){H.length=0;cand=all.filter(i=>i!==p.lastRev&&i!==(p.lastRev||{})[id]);}
+  const w=cand.map(i=>eloW(id,i)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=cand[cand.length-1];for(let j=0;j<cand.length;j++){r-=w[j];if(r<0){i=cand[j];break;}}
+  H.push(i);p.revH[id]=H.slice(-L);p.lastRev=p.lastRev||{};p.lastRev[id]=i;return {kind:'item',nid:id,label:'🔁 Rappel · '+n.title,it:seqItem(id,i),review:true};}
 
 /* ---------- la séance du jour ---------- */
 function startLesson(){
@@ -115,7 +122,9 @@ function startLesson(){
 }
 /* exercices d'une notion : à partir de la position atteinte (progression), puis des types différents */
 function soloBlock(id,k){const p=M(),n=NOT(id).n,L=n.seq.length,pos=Math.min(p.pos[id]||0,L-1),idx=[];
-  for(let j=pos;j<L&&idx.length<k;j++)idx.push(j);
+  // notion déjà travaillée : on choisit d'après tes réponses (exercices à ~75 % de réussite d'abord) au lieu de l'ordre fixe
+  if(((p.lessonCnt||{})[id]||0)>1&&p.elo){const sn0=p.seenT||{},c=[...Array(L).keys()].filter(i=>Date.now()-(sn0[id+'#'+i]||0)>12*3600e3);while(idx.length<k&&c.length){const w=c.map(i=>eloW(id,i)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t,j=0;for(;j<c.length-1;j++){r-=w[j];if(r<0)break;}idx.push(c.splice(j,1)[0]);}}
+  for(let j=pos;j<L&&idx.length<k;j++)if(!idx.includes(j))idx.push(j);
   const rest=[];for(let j=0;j<L;j++)if(!idx.includes(j))rest.push(j);rest.sort(()=>Math.random()-.5);
   while(idx.length<k&&rest.length)idx.push(rest.pop());
   // séquence plus courte que la séance : on complète avec des exercices à variantes (autres nombres), jamais deux fois de suite
@@ -130,6 +139,7 @@ function onItemL(s,ok){
   if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
   if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
   const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');(p.seenT=p.seenT||{})[key]=Date.now();
+  if(s.it&&s.it.seqIdx!=null){p.elo=p.elo||{u:{},d:{}};const i=s.it.seqIdx,E=eloE(id,i),r=(clean?1:0)-E;p.elo.u[id]=+(eloU(id)+0.4*r).toFixed(3);p.elo.d[key]=+(eloD(id,i)-0.25*r).toFixed(3);}
   const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}else{r.l=0;r.d=Date.now()+DAY;addDiff();}
