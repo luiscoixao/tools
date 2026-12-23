@@ -26,6 +26,15 @@ function eloE(id,i){return 1/(1+Math.exp(-(eloU(id)-eloD(id,i))));}
 // poids de choix : maximal vers 75 % de chances de réussite (« difficulté désirable »), faible pour ce que tu réussis à coup sûr
 function eloW(id,i){const E=eloE(id,i),sd=E>0.75?0.1:0.3;return Math.exp(-Math.pow((E-0.75)/sd,2))+0.05;}
 window.eloE=eloE;
+// note affichée sur l'échelle des échecs : 1 500 = niveau moyen d'un exercice du chapitre ; +100 ≈ chances de réussite 64 % au lieu de 50 %
+const eloPts=u=>Math.round(1500+u*400/Math.LN10);
+function eloNote(ids){const e=M().elo||{},u=e.u||{},k=(ids||Object.keys(u)).filter(x=>u[x]!=null);if(!k.length)return null;return eloPts(k.reduce((a,x)=>a+u[x],0)/k.length);}
+function eloCount(){const d=(M().elo||{}).d||{};return Object.keys(d).length;}
+function eloSnap(){const p=M(),n=eloNote();if(n==null)return;p.eloH=p.eloH||{};p.eloH[dayStr(new Date())]=n;const ks=Object.keys(p.eloH).sort();if(ks.length>60)delete p.eloH[ks[0]];}
+function eloBlock(){const p=M(),n=eloNote(),c=eloCount();if(n==null)return `<div style="margin-top:.7em;padding:.6em .8em;background:#f5f3ff;border-radius:12px;font-size:.92em">📈 <b>Ta note de niveau</b> s'affichera après tes premières réponses.</div>`;
+  const H=p.eloH||{},ks=Object.keys(H).sort(),old=ks.length>1?H[ks[Math.max(0,ks.length-8)]]:null,dl=old!=null?n-old:null;
+  return `<div style="margin-top:.7em;padding:.6em .8em;background:#f5f3ff;border-radius:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>📈 Ta note de niveau</b><b style="font-size:1.3em;color:#6d28d9">${n.toLocaleString('fr-FR')}</b></div><div style="font-size:.82em;color:#64748b">${dl!=null?`${dl>=0?'+':''}${dl} en une semaine · `:''}${c<30?'encore provisoire (peu de réponses) · ':''}1 500 = niveau moyen des exercices</div></div>`;}
+
 function noCol(){const p=M();return Object.keys(p.acq||{}).some(id=>NOT(id)&&/Première|Terminale/.test((PARC[LV(id)]||{}).t||''));}
 const ORDER=()=>PARC.flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq);   // seulement les notions rédigées
 function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
@@ -139,7 +148,7 @@ function onItemL(s,ok){
   if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
   if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
   const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');(p.seenT=p.seenT||{})[key]=Date.now();
-  if(s.it&&s.it.seqIdx!=null){p.elo=p.elo||{u:{},d:{}};const i=s.it.seqIdx,E=eloE(id,i),r=(clean?1:0)-E;p.elo.u[id]=+(eloU(id)+0.4*r).toFixed(3);p.elo.d[key]=+(eloD(id,i)-0.25*r).toFixed(3);}
+  if(s.it&&s.it.seqIdx!=null){p.elo=p.elo||{u:{},d:{}};const i=s.it.seqIdx,E=eloE(id,i),r=(clean?1:0)-E;p.elo.u[id]=+(eloU(id)+0.4*r).toFixed(3);p.elo.d[key]=+(eloD(id,i)-0.25*r).toFixed(3);eloSnap();}
   const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}else{r.l=0;r.d=Date.now()+DAY;addDiff();}
@@ -267,9 +276,9 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-top:2px">En cours : ${ca.t.replace(' spécialité','')} · ${ca.a} / ${ca.n} chapitres</div>
      <div style="display:flex;gap:3px;margin:7px 0 3px">${lv.map(seg).join('')}</div>
      <div style="display:flex;gap:3px;font-size:11px;font-weight:700;color:#8b86a3">${lv.map(x=>`<div style="flex:1;text-align:center;${x.i===cur?'color:#7c3aed':''}">${SH[x.t]||x.t}</div>`).join('')}</div>
-     <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire · L1 à venir</div></div>`;}
+     <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire</div></div>`;}
   window.lvInfo=i=>{const P=M(),s=PARC[i],ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),D=(P.diff||[]);
-    const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''} <a href="#" onclick="event.preventDefault();lvDrop('${x}',${i})" style="color:#64748b;margin-left:6px">retirer (erreur de frappe)</a></div>`:''}</div>`;};
+    const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${((P.elo||{}).u||{})[x]!=null?` <span style="float:right;color:#6d28d9;font-weight:700">${eloPts(P.elo.u[x])}</span>`:''}${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''} <a href="#" onclick="event.preventDefault();lvDrop('${x}',${i})" style="color:#64748b;margin-left:6px">retirer (erreur de frappe)</a></div>`:''}</div>`;};
     window.lvDrop=(x,i)=>{const P=M();P.diff=P.diff.filter(y=>y.id!==x);save();home();lvInfo(i);};
     sheet(`<div class="rcard"><div class="rc-t">${s.t}</div><div style="font-size:.9em;color:#64748b;margin-bottom:6px">🟩 maîtrisé · 🟥 en difficulté (raté en séance ou en rappel) · ⬜ à faire</div>${ids.map(row).join('')}${ids.some(x=>D.some(y=>y.id===x))?`<button class="cta" style="margin-top:10px;background:#dc2626" onclick="$('sheetw').classList.remove('open');startDiff()">🩹 S'entraîner sur mes difficultés</button>`:''}<div style="font-size:.85em;color:#64748b;margin-top:8px">Un exercice rouge repasse au vert après 2 réussites sans aide, à deux jours différents.</div></div>`);};
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
@@ -279,6 +288,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="font-size:.85em;color:#64748b">notions acquises sur tout le programme rédigé</div>
      <div style="margin:.6em 0 .2em"><b>${sec.t}</b> : ${a} / ${ids.length} notions</div>
      <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
+     ${eloBlock()}
      ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ Tout le programme rédigé est acquis, jusqu'à ${sec.t}. Les séances sont des révisions espacées en attendant la suite.</div>`}
      ${p.diff.length?`<button onclick="startDiff()" style="margin-top:.6em;width:100%;border:0;border-radius:12px;padding:10px;background:#fee2e2;color:#b91c1c;font:inherit;font-weight:800">🩹 S'entraîner sur ${p.diff.length} difficulté${p.diff.length>1?'s':''} →</button>`:''}</div>`;}
 };
