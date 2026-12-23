@@ -76,9 +76,9 @@ const PARC=[
   {t:'Géométrie dans l\'espace',n:['t10']},
  ]},
  {t:'Licence 1',sub:'Pour aller plus loin',ic:'🎓',c:['#f472b6','#db2777','#831843'],units:[
-  {t:'Logique et ensembles',n:['~Logique et quantificateurs','~Ensembles et applications']},
-  {t:'Nombres complexes',n:['~La forme algébrique','~La forme exponentielle']},
-  {t:'Algèbre linéaire',n:['~Systèmes et matrices','~Espaces vectoriels']},
+  {t:'Logique et ensembles',n:['u1','u2']},
+  {t:'Nombres complexes',n:['u3','u4']},
+  {t:'Algèbre linéaire',n:['u5','~Espaces vectoriels']},
   {t:'Analyse',n:['~Suites réelles','~Développements limités','~Séries']},
  ]},
 ];
