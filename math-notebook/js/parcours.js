@@ -60,6 +60,7 @@ const PARC=[
   {t:'Dérivation',n:['p1e','p1f','p1g']},
   {t:'Exponentielle',n:['p1h']},
   {t:'Trigonométrie et produit scalaire',n:['p1i','p1j']},
+  {t:'Géométrie repérée',n:['p1m']},
   {t:'Probabilités',n:['p1k','p1l']},
  ]},
  {t:'Terminale spécialité',sub:'Objectif bac',ic:'🏔️',c:['#c084fc','#9333ea','#581c87'],units:[
