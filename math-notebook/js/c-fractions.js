@@ -25,6 +25,9 @@ function clearQ(q){const m=q.match(/^([\s\S]*?)(<div[\s\S]*|<svg[\s\S]*)?$/),txt
   else if((mm=txt.match(/^(\$[^$]+\$) = \?$/)))r=`Combien vaut ${mm[1]} ?`;
   else if(/…$/.test(txt))r=`Complète la phrase : ${txt}`;
   else if((mm=txt.match(/^(.*\.) (P\(([^)]*)\)) \?$/))){const ev=mm[3];const w=ev==='Ā'?'la probabilité que A ne se produise pas':/∪/.test(ev)?'la probabilité que A ou B se produise':/∩/.test(ev)?'la probabilité que A et B se produisent tous les deux':'la probabilité de '+ev;r=`On sait que ${mm[1].replace(/\.$/,'')}. Combien vaut ${mm[2]}, ${w} ?`;}
+  else if((mm=txt.match(/^Une primitive de (.+) \?$/)))r=`Donne une primitive de ${mm[1]}, c'est-à-dire une fonction dont la dérivée est ${mm[1]}.`;
+  else if((mm=txt.match(/^Calcule (\$\\binom\{(\d+)\}\{(\d+)\}\$)\.?$/)))r=`Calcule ${mm[1]}, le nombre de façons de choisir ${mm[3]} objets parmi ${mm[2]}.`;
+  else if((mm=txt.match(/^(.*)\. (Espérance|Variance) (E|V)\(X\) \?$/)))r=`${mm[1]}. Combien vaut ${mm[3]==='E'?'son espérance E(X), la valeur moyenne':'sa variance V(X)'} ?`;
   else if((mm=txt.match(/^(.+) en radians \?$/)))r=`Combien vaut un angle de ${mm[1]} en radians ?`;
   else if((mm=txt.match(/^Solution de (.+) \?$/)))r=`Quelle valeur de x vérifie ${mm[1]} ?`;
   else if((mm=txt.match(/^Dérivée de (.+) \?$/)))r=`Calcule la dérivée de ${mm[1]}.`;
