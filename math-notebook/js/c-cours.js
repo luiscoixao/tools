@@ -343,7 +343,7 @@ s2f1:{res:"Quatre fonctions de référence servent de modèles : <b>x²</b> (car
    box:"Définie pour x ≠ 0 · décroissante sur ]−∞ ; 0[ et sur ]0 ; +∞[ (pas sur les deux à la fois)"},
   {t:"Racine carrée",x:"",fig:plot({x:[-0.5,6],y:[-0.5,3],f:[[x=>Math.sqrt(x),VI,0,6]],tx:[[5,2.6,'√x',VI]]}),
    box:"Définie pour x ≥ 0 · croissante · √x ≥ 0"},
-  {t:"Utiliser les courbes",x:"",ex:"x² = 9 ⟺ x = −3 ou x = 3. x² < 4 ⟺ −2 < x < 2. 1/x > 1 ⟺ 0 < x < 1."}],
+  {t:"Reconnaître et utiliser les courbes",x:"À chaque fonction sa forme : le <b>carré</b> fait un « U » (parabole) ; le <b>cube</b> fait un « S » qui monte ; l'<b>inverse</b> a deux branches séparées ; la <b>racine carrée</b> part de 0 et n'existe qu'à droite.",ex:"x² = 9 ⟺ x = −3 ou x = 3. x² < 4 ⟺ −2 < x < 2. 1/x > 1 ⟺ 0 < x < 1."}],
  pg:["x² = 9 a deux solutions : 3 et −3.","1/x n'est pas décroissante sur ℝ* entier : −1 < 1 mais 1/(−1) < 1/1.","√x n'existe pas pour x négatif."]},
 
 s2f2:{res:"Le <b>sens de variation</b> dit si une fonction monte ou descend ; on le résume dans un <b>tableau de variations</b>, avec ses <b>extremums</b> (maximum, minimum). Le <b>signe</b> dit où f(x) est positif ou négatif ; on le lit sur la courbe (au-dessus ou au-dessous de l'axe) et on le résume dans un tableau de signes.",
