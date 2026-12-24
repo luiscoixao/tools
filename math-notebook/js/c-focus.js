@@ -71,7 +71,16 @@ function partHTML(x){return `${x.x?`<div class="cr-x">${x.x}</div>`:''}${x.fig?`
 /* ne garder que les lignes du cours qui servent vraiment à la question (ex. « 2eˣ » → la dérivée de eˣ et la règle (ku)' = ku') */
 const NRM=t=>String(t).replace(/<[^>]+>/g,' ').replace(/\$/g,'').replace(/\\dfrac\{?1\}?\{?x\}?|\\frac\{?1\}?\{?x\}?/g,'1/x').replace(/\\sqrt\s*\{?x\}?/g,'√x').replace(/e\^\{?x\}?/g,'eˣ').replace(/\\ln/g,'ln').replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/x\^\{?2\}?/g,'x²').replace(/x\^\{?3\}?/g,'x³').replace(/x\^\{?([4-9])\}?/g,'xⁿ').replace(/\\,|\\;/g,' ');
 const TOK=['eˣ','ln','√x','1/x','x²','x³','xⁿ','sin','cos'];
-function trim(id,x,q){const c=window.COURS&&COURS[id];if(!c)return x;const Q=NRM(q);if(!/dérivée|f'|f''/.test(Q))return x;
+function trimLim(c,x,q){q=String(q).replace(/\{,\}/g,',').replace(/\\times/g,'×');const m=String(q).replace(/\s/g,'').match(/(?:^|[^\d,])\(?(-|−)?(\d+(?:[.,]\d+)?)\)?\^\{?n\}?/);if(!m)return trimTok(c,x,q);const qv=(m[1]?-1:1)*parseFloat(m[2].replace(',','.'));
+  const pieces=[];c.s.forEach(sc=>String(sc.box||'').split(/<br>|\s·\s/).forEach(pc=>{const t=pc.trim();if(t)pieces.push(t);}));
+  const want=qv<=-1?/q ≤ −1/:qv>1?/q > 1/:qv===1?null:/−1 < q < 1/;const keep=want?pieces.filter(p=>p.includes('qⁿ')&&want.test(p)):[];if(!keep.length)return null;
+  const exl=String(x.ex||'').split('<br>').filter(l=>{const b=parseFloat((l.match(/^(\d+(?:,\d+)?)ⁿ/)||[])[1]?.replace(',','.'));return !isNaN(b)&&((qv>1&&b>1)||(Math.abs(qv)<1&&b<1));});
+  return {t:x.t,box:keep.join('<br>')+(qv<=-1?'<br>(−1)ⁿ vaut −1, 1, −1, 1… : la suite saute sans fin entre deux valeurs.':''),ex:exl.join('<br>')};}
+function trimTok(c,x,q){const t=[];if(/\\dfrac\{?\d+\}?\{?n\}?|\/n\b/.test(q))t.push('1/n');if(/n\^\{?2\}?/.test(q))t.push('n²');if(/\\sqrt\{?n/.test(q))t.push('√n');if(!t.length)return null;
+  const pieces=[];c.s.forEach(sc=>String(sc.box||'').split(/<br>|\s·\s/).forEach(pc=>{const v=pc.trim();if(v)pieces.push(v);}));
+  const lines=[];c.s.forEach(sc=>String(sc.box||'').split('<br>').forEach(v=>lines.push(v.trim())));const fi=/n\^\{?2\}?\s*-/.test(q),fq=/\\dfrac\{\d*n/.test(q);let keep=pieces.filter(p=>t.some(k=>p.startsWith(k+' →')));if(fi||fq)keep=keep.concat(lines.filter(p=>/indéterminées/.test(p)));
+  if(!keep.length)return null;const exl=String(x.ex||'').split('<br>').filter(l=>fq?/\/\(/.test(l):fi?/n² −|∞ − ∞/.test(l):t.some(k=>l.includes(k.replace('1/n','/n'))));return {t:x.t,box:[...new Set(keep)].join('<br>'),ex:exl.join('<br>')};}
+function trim(id,x,q){const c=window.COURS&&COURS[id];if(!c)return x;const Q=NRM(q);if(/tend|limite|vers quoi/i.test(Q)){const r=trimLim(c,x,q);if(r)return r;}if(!/dérivée|f'|f''/.test(Q))return x;
   const tk=TOK.filter(t=>Q.includes(t)),body=Q.replace(/^.*?(de|:)\s*/,''),coef=/(^|[^\d,.^])\d+\s*(eˣ|x|√x|ln|sin|cos)/.test(body),prod=/x\s*eˣ|x\s*ln|x\s*sin|x\s*cos/.test(Q),quot=/\\dfrac\{[^}]*x/.test(q),cst=/=\s*-?\d+\s*\.?\s*$/.test(Q.trim()),lin=/\d+x(?![²³ⁿ])/.test(Q)&&!/x[²³ⁿ]?\s*$/.test('');
   const pieces=[];c.s.forEach(sc=>String(sc.box||'').split(/<br>|\s·\s/).forEach(pc=>{const t=pc.trim();if(t)pieces.push(t);}));
   const esc=t=>t.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
