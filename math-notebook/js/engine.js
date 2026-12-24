@@ -177,6 +177,7 @@ let S=null;
 const $L=()=>$('lesson'),$B=()=>$('lbody'),$F=()=>$('fb');
 function openSession(o){
   S=Object.assign({done:0,combo:0,gained:0,missed:new Set(),nq:0,lives:null,fixed:0},o);
+  document.body.classList.toggle('noaid',!!S.noFb);
   S.nq=S.queue.filter(x=>x.kind==='item').length;
   document.documentElement.style.setProperty('--c',S.color||'#7c3aed');
   $('lmemo').style.visibility=S.chap?'':'hidden';
@@ -257,6 +258,7 @@ function answered(s,ok,gaveUp,info){
   const it=s.it,F=$F();
   const diag=!ok&&!gaveUp&&S.mode!=='speed'?diagnose(s,info):null;if(diag)recordMis(s.nid||it.nid,diag);
   if(S.onItem) S.onItem(s,ok);
+  if(S.noFb){(S.res=S.res||[]).push({s,ok,v:((document.getElementById('iv')||{}).textContent||'').replace(/\u00a0/g,'').trim()});setTimeout(next,120);return;}
   S.lvlMsg='';adaptAfter(s,ok);
   if(ok){
     sound(true);S.combo++;

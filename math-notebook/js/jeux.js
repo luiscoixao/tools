@@ -159,7 +159,7 @@ function gEclDraw(){const left=Math.max(0,Math.ceil((E.end-Date.now())/1000)),ke
   set(`<div class="rc-t" style="display:flex;justify-content:space-between"><span>⚡ Calcul éclair</span><span style="color:${left<10?'#dc2626':'#6d28d9'}">⏱ ${left} s</span></div><div style="font-weight:800;color:#15803d">${E.s} bonne${E.s>1?'s':''} réponse${E.s>1?'s':''}</div>
   <div style="background:${E.flash||'#fff'};border-radius:14px;transition:background .3s">${big(E.e.q)}</div><div style="font-size:30px;font-weight:900;color:#7c3aed;min-height:40px">${E.v||'…'}</div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto">${keys.map(k=>`<button onclick="gEclKey('${k}')" style="border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:1.2em;background:#f1f5f9;color:#1e1b4b">${k}</button>`).join('')}</div>${btn('Valider','gEclKey(\'OK\')','#7c3aed','width:260px;margin-top:8px')}`);E.flash='';}
-function gEclEnd(){const p=M();p.eclBest=Math.max(p.eclBest||0,E.s);save&&save();
+function gEclEnd(){const p=PP();p.eclBest=Math.max(p.eclBest||0,E.s);save&&save();
   set(`<div class="rc-t">⏱ Temps écoulé !</div>${big(E.s+' / '+E.n)}<div>Record : <b>${p.eclBest}</b></div>${note('<b>Pourquoi s\'entraîner au calcul de tête ?</b> En maths, la difficulté vient rarement du calcul lui-même, mais il occupe la mémoire de travail : quand 7 × 8 ou 25 % de 80 sont automatiques, l\'esprit reste libre pour le raisonnement. C\'est ce que montrent les recherches sur la charge cognitive.')}<div style="margin-top:10px">${btn('Rejouer','gEcl()')}</div>`);}
 
 /* ---------- menu ---------- */
