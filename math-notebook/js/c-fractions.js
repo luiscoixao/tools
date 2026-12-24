@@ -9,6 +9,37 @@
                            s:[[étape, détail]...] (correction), h:coup de pouce, t:'input' si saisie}
    ===================================================================== */
 const df=(a,b)=>`\\dfrac{${a}}{${b}}`;
+
+/* énoncés télégraphiques (« |−5| ? », « Résous 3x = 6 ») : on les reformule en phrase complète */
+function clearQ(q){const m=q.match(/^([\s\S]*?)(<div[\s\S]*|<svg[\s\S]*)?$/),txt=m[1].trim(),tail=m[2]||'';
+  const words=txt.replace(/\$[^$]*\$/g,' ').split(/\s+/).filter(x=>/[a-zA-Zéèàùç]{2,}/.test(x)).length;if(words>=4)return q;
+  const ineq=/\\leq|\\geq|\\lt|\\gt|[<>≤≥]/;let r=null,mm;
+  if((mm=txt.match(/^Résous (\$[^$]+\$)\.?$/)))r=ineq.test(mm[1])?`Résous l'inéquation ${mm[1]} : pour quelles valeurs de x est-elle vraie ?`:`Résous l'équation ${mm[1]} : quelle valeur de x la rend vraie ?`;
+  else if((mm=txt.match(/^Solutions de (\$[^$]+\$) \?$/)))r=ineq.test(mm[1])?`Pour quelles valeurs de x a-t-on ${mm[1]} ?`:`Quelles valeurs de x vérifient ${mm[1]} ?`;
+  else if((mm=txt.match(/^Simplifie (\$[^$]+\$)\.?$/)))r=`Écris plus simplement ${mm[1]}.`;
+  else if((mm=txt.match(/^Dérive (\$[^$]+\$)\.?$/)))r=`Calcule la dérivée de ${mm[1]}.`;
+  else if((mm=txt.match(/^Factorise (\$[^$]+\$)\.?$/)))r=`Écris ${mm[1]} sous forme d'un produit (factorise).`;
+  else if((mm=txt.match(/^Développe (\$[^$]+\$)\.?$/)))r=`Développe ${mm[1]} (enlève les parenthèses).`;
+  else if((mm=txt.match(/^Discriminant de (\$[^$]+\$) \?$/)))r=`Calcule le discriminant Δ = b² − 4ac de ${mm[1]}.`;
+  else if((mm=txt.match(/^(\$[^$]+\$) \?$/)))r=/\\vec/.test(mm[1])?`Quelles sont les coordonnées du vecteur ${mm[1]} ?`:`Combien vaut ${mm[1]} ?`;
+  else if((mm=txt.match(/^(\$[^$]+\$) = \?$/)))r=`Combien vaut ${mm[1]} ?`;
+  else if(/…$/.test(txt))r=`Complète la phrase : ${txt}`;
+  else if((mm=txt.match(/^(.*\.) (P\(([^)]*)\)) \?$/))){const ev=mm[3];const w=ev==='Ā'?'la probabilité que A ne se produise pas':/∪/.test(ev)?'la probabilité que A ou B se produise':/∩/.test(ev)?'la probabilité que A et B se produisent tous les deux':'la probabilité de '+ev;r=`On sait que ${mm[1].replace(/\.$/,'')}. Combien vaut ${mm[2]}, ${w} ?`;}
+  else if((mm=txt.match(/^(.+) en radians \?$/)))r=`Combien vaut un angle de ${mm[1]} en radians ?`;
+  else if((mm=txt.match(/^Solution de (.+) \?$/)))r=`Quelle valeur de x vérifie ${mm[1]} ?`;
+  else if((mm=txt.match(/^Dérivée de (.+) \?$/)))r=`Calcule la dérivée de ${mm[1]}.`;
+  else if((mm=txt.match(/^Forme canonique de (.+) \?$/)))r=`Écris ${mm[1]} sous forme canonique a(x − α)² + β.`;
+  else if((mm=txt.match(/^Coordonnées de (.+) \?$/)))r=`Quelles sont les coordonnées de ${mm[1]} ?`;
+  else if((mm=txt.match(/^Signe de (.+) pour (.+) \?$/)))r=`Quel est le signe de ${mm[1]} quand ${mm[2]} ?`;
+  else if((mm=txt.match(/^Distance entre (.+) et (.+) \?$/)))r=`Quelle est la distance entre ${mm[1]} et ${mm[2]} sur la droite des nombres ?`;
+  else if((mm=txt.match(/^Suite : (.+) Raison \?$/)))r=`Voici le début d'une suite : ${mm[1]} Quelle est sa raison ?`;
+  else if((mm=txt.match(/^Suite : (.+) Terme suivant \?$/)))r=`Voici le début d'une suite : ${mm[1]} Quel est le terme suivant ?`;
+  else if((mm=txt.match(/^(.*\.) (\$[^$]+\$) \?$/)))r=`${mm[1]} Combien vaut ${mm[2]} ?`;
+  else if((mm=txt.match(/^(\$[^$]+\$) avec (.+) \?$/)))r=`Combien vaut ${mm[1]}, avec ${mm[2]} ?`;
+  else if((mm=txt.match(/^(Minimum|Maximum) de (.+) \?$/)))r=`Quelle est la ${mm[1]==='Minimum'?'plus petite':'plus grande'} valeur prise par ${mm[2]} ?`;
+  else if(/\\begin\{cases\}/.test(txt)&&(mm=txt.match(/^(\$[\s\S]+\$) (Combien vaut .+)$/)))r=`On a les deux équations ${mm[1]}. ${mm[2]}`;
+  else if((mm=txt.match(/^(.*[.:]) ([^.?]{1,30}) \?$/))){const D={'__':0,'pente':'Quelle est la pente (le coefficient directeur) de cette droite ?','ordonnée à l\'origine':'Quelle est son ordonnée à l\'origine (là où elle coupe l\'axe vertical) ?','écart interquartile':'Quel est l\'écart interquartile, Q3 − Q1 ?','médiane':'Quelle est la médiane (la valeur du milieu) ?','évolution globale':'Quelle est l\'évolution globale, en pourcentage ?','limite':'Vers quoi tend-elle quand n (ou x) devient très grand ?','asymptote verticale':'Quelle droite verticale est asymptote à la courbe ?','asymptote en $+\\infty$':'Quelle droite horizontale la courbe approche-t-elle quand x devient très grand ?','espérance':'Quelle est l\'espérance E(X), la valeur moyenne de X ?','abscisse du maximum':'Pour quelle valeur de x la fonction atteint-elle son maximum ?'},k=mm[2].trim().toLowerCase();if(D[k])r=`${mm[1]} ${D[k]}`;}
+  return r?r+(tail?' '+tail:''):q;}
 function seqItem(id,i){
   const n=NOT(id).n,d0=n.seq[i],vf=window.VAR&&VAR[id]&&VAR[id][i];
   let d=d0;if(vf){try{d=Object.assign({},d0,{d:null,s:null,h:null},vf());}catch(e){d=d0;}}
@@ -19,6 +50,7 @@ function seqItem(id,i){
   /* raisonnement concret quand l'exercice n'en avait pas */
   if((!d.s||!d.s.length)&&window.STEPS&&STEPS[id]&&STEPS[id][i]){try{const st=STEPS[id][i]({q:d.q,a:[d.a]},numsOf(d.q));if(st&&st.length)d=Object.assign({},d,{s:st});}catch(e){}}
   if(window.FIGS&&FIGS[id]&&FIGS[id][i]&&!/<svg/.test(d.q)){try{const f=FIGS[id][i](d.q);if(f)d=Object.assign({},d,{q:d.q+f});}catch(e){}}
+  if(typeof d.q==='string')d=Object.assign({},d,{q:clearQ(d.q)});
   const it=Q(d.q,d.a,(d.d||[]).map(x=>x[0]),d.w||'',d.h||null);
   it.errs=(d.d||[]).map(x=>x[1]);it.steps=d.s||null;if(d.tr)it.tr=d.tr;it.hints=d.h?[d.h]:undefined;
   if(d.t==='input'){it.type='input';it.ans=numVal(d.a);}else it.type='qcm';
