@@ -75,6 +75,9 @@ button:disabled{opacity:.35;cursor:default}
 <style>
 #view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--desk)}
 .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--band)}
+#jq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#jm{padding:8px 12px;background:var(--bg)}#jm:empty{display:none}
+@media(max-width:480px){.bar button{padding:0 10px}}
 .bar h2{flex:1;font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{flex:1;overflow:auto;padding:16px;display:grid;touch-action:pan-x pan-y}
 #stage>svg{margin:auto;display:block;background:#fff;box-shadow:0 3px 18px #0004;flex:none}
@@ -84,7 +87,9 @@ button:disabled{opacity:.35;cursor:default}
 .foot select{max-width:46vw;padding:0 8px}
 #zv{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
 </style>
-<div class="bar"><button id="back">Retour</button><h2 id="vname"></h2><button id="bTxt">Texte</button><button id="bCopy" class="key" hidden>Copier</button></div>
+<div class="bar"><button id="back">Retour</button><h2 id="vname"></h2><button id="bJpg">JPEG</button><button id="bTxt">Texte</button><button id="bCopy" class="key" hidden>Copier</button></div>
+<div id="jq" hidden><span>Enregistrer en JPEG :</span><button id="j1">Cette page</button><button id="ja">Toutes les pages</button><button id="jx">Annuler</button></div>
+<div id="jm" role="status"></div>
 <div id="stage" tabindex="0" aria-label="Dessin"></div>
 <div id="txt" hidden></div>
 <div class="foot" id="foot">
@@ -673,7 +678,36 @@ function size(z,px,py){
   if(z&&o){const c=svg.getBoundingClientRect();t.scrollLeft+=c.left+fx*c.width-px;t.scrollTop+=c.top+fy*c.height-py}
 }
 function mode(t){$('txt').hidden=!t;$('stage').hidden=t;$('bCopy').hidden=!t;$('bTxt').textContent=t?'Dessin':'Texte';if(!t)size()}
-function close_(){job++;$('view').hidden=true;$('home').hidden=false;$('stage').replaceChildren();if(doc){doc.free();doc=null}svg=null}
+/* ===== Image JPEG ===== */
+async function jpeg(n){
+  const s=await doc.render(n),k=Math.min(3000/Math.max(s.W,s.H),8),ims=[...s.querySelectorAll('image')];
+  for(const im of ims){const b=await (await fetch(im.getAttribute('href'))).blob();im.setAttribute('href',await new Promise((a,z)=>{const f=new FileReader;f.onload=()=>a(f.result);f.onerror=z;f.readAsDataURL(b)}))}
+  s.setAttribute('width',Math.round(s.W*k));s.setAttribute('height',Math.round(s.H*k));
+  const i=new Image;await new Promise((a,z)=>{i.onload=a;i.onerror=()=>z(Error('image'));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s))});
+  const c=document.createElement('canvas');c.width=Math.round(s.W*k);c.height=Math.round(s.H*k);const x=c.getContext('2d');
+  // Safari affiche parfois les photos incluses au second passage seulement
+  for(let t=0;t<(ims.length?2:1);t++){if(t)await new Promise(a=>setTimeout(a,200));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height)}
+  const b=await new Promise(a=>c.toBlob(a,'image/jpeg',.92));if(!b)throw Error('jpeg');
+  const nm=cur.name.replace(/\.(odg|otg|fodg)$/i,'').replace(/[\\/:*?"<>|]+/g,' ').replace(/ +/g,' ').trim();
+  return new File([b],nm+(doc.pages.length>1?`-page${n+1}`:'')+'.jpg',{type:'image/jpeg'});
+}
+let ready=null,jt=0;
+async function give(fs){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:fs})){
+    try{await navigator.share({files:fs});$('jm').textContent=''}catch(e){
+      if(e.name==='NotAllowedError'){ready=fs;const b=document.createElement('button');b.className='key';b.textContent='Enregistrer maintenant';b.onclick=()=>give(ready);$('jm').replaceChildren(b)}else $('jm').textContent=''}
+    return}
+  for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);await new Promise(r=>setTimeout(r,350))}
+  $('jm').textContent=fs.length>1?`${fs.length} images enregistrées dans vos téléchargements.`:'Image enregistrée dans vos téléchargements.';clearTimeout(jt);jt=setTimeout(()=>{$('jm').textContent=''},5000);
+}
+async function toJpeg(l){
+  $('jq').hidden=true;$('bJpg').disabled=true;const d=doc,fs=[];
+  try{for(const n of l){$('jm').textContent=l.length>1?`Création de l’image ${fs.length+1} sur ${l.length}`:'Création de l’image';fs.push(await jpeg(n));if(doc!==d)return}await give(fs)}
+  catch(e){console.warn(e);if(doc===d)$('jm').textContent='L’image n’a pas pu être créée.'}finally{$('bJpg').disabled=false}
+}
+$('bJpg').onclick=()=>{if(!doc||!svg)return;if(doc.pages.length>1)$('jq').hidden=!$('jq').hidden;else toJpeg([0])};
+$('j1').onclick=()=>toJpeg([pi]);$('ja').onclick=()=>toJpeg(doc.pages.map((_,n)=>n));$('jx').onclick=()=>{$('jq').hidden=true};
+function close_(){$('jq').hidden=true;$('jm').textContent='';job++;$('view').hidden=true;$('home').hidden=false;$('stage').replaceChildren();if(doc){doc.free();doc=null}svg=null}
 
 $('bFiles').onclick=()=>$('fFiles').click();$('bDir').onclick=()=>$('fDir').click();
 if(!('webkitdirectory' in document.createElement('input')))$('bDir').hidden=true;
