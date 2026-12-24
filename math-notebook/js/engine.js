@@ -100,7 +100,7 @@ function renderItem(s,box,onAnswer){
   if(!H.length) hb.style.display='none';
   box.querySelectorAll('.glc').forEach(b=>b.onclick=()=>{const g=GLOSS[+b.dataset.g];sheet(`<div class="defcard"><div class="rc-top">📚 Définition</div><div class="rc-t">${g[1]}</div><p>${g[2]}</p>${g[3]?`<p class="defex">Exemple : ${g[3]}</p>`:''}</div>`);});
   box.querySelector('#cb').onclick=()=>{const x=s.nid&&NOT(s.nid);
-    if(x)sheet(`<div class="rcard" style="--k:${x.c.c[1]}"><div class="rc-top">📖 Cours · ${x.c.label}</div><div class="rc-t">${x.n.title}</div>${x.n.ruleFig?`<div class="lfig">${x.n.ruleFig}</div>`:''}<div class="rc-b">${x.n.rule}</div></div><p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l'exercice.</p>`);
+    if(x)coursFor(s);
     else if(s.tip){sheet(`<div class="tipbox"><b>💡 L'astuce</b>${s.tip}</div><p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l'exercice.</p>`);math($('sheetw'));}
     else if(S&&S.chap)openAlbum(S.chap);};
   hb.onclick=()=>{if(used<H.length){hz.insertAdjacentHTML('beforeend',`<div class="hintbox on">${used===0?'💡':'🧭'} ${H[used]}</div>`);math(hz);used++;s.penalty=used;}
@@ -360,7 +360,7 @@ const BOX=[0,1,3,7,16,35];
 function srsAdd(it,due){
   it=stripType(it);if(it.type==='match'||it.type==='order'||it.type==='line')return;
   if(st.srs.some(x=>x.it.q===it.q&&x.it.a&&it.a&&x.it.a[0]===it.a[0]))return;
-  st.srs.push({it:{q:it.q,a:it.a,why:it.why,hint:it.hint,hints:it.hints,img:it.img,sol:it.sol,steps:it.steps,tip:it.tip,errs:it.errs,tr:it.tr,src:it.src,gen:it.gen,chap:S&&S.chap,nid:it.nid,bubbles:it.bubbles},box:0,due:due!=null?due:today()});
+  st.srs.push({it:{q:it.q,a:it.a,why:it.why,hint:it.hint,hints:it.hints,img:it.img,sol:it.sol,steps:it.steps,tip:it.tip,errs:it.errs,tr:it.tr,src:it.src,gen:it.gen,chap:S&&S.chap,nid:it.nid,seqIdx:it.seqIdx,bubbles:it.bubbles},box:0,due:due!=null?due:today()});
   if(st.srs.length>160)st.srs.splice(0,st.srs.length-160);save();
 }
 function srsDue(){const t=today();return st.srs.filter(x=>x.due<=t);}

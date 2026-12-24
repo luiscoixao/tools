@@ -1,0 +1,92 @@
+/* =====================================================================
+   COURS CIBLÉ — le bouton « Cours » d'un exercice montre seulement la partie
+   de la fiche qui sert à cette question ; la fiche complète reste à un clic.
+   Toutes les fiches sont aussi rangées par niveau (bouton « Fiches de cours »).
+   MAP : pour chaque chapitre, un chiffre par exercice (dans l'ordre de n.seq)
+   = numéro de la partie de COURS[id].s à montrer. Si on ajoute un exercice ou
+   qu'on change l'ordre des parties, mettre la ligne à jour.
+   ===================================================================== */
+(function(){
+const MAP={"s2n1": "12323311",
+ "s2n2": "11233332",
+ "s2n3": "12132123",
+ "s2n4": "33331133",
+ "s2c1": "11321321",
+ "s2c2": "11122313",
+ "s2f1": "12121341",
+ "s2f2": "13333213",
+ "s2g1": "12223111",
+ "s2g2": "11213213",
+ "s2g3": "22321213",
+ "s2s1": "11111123",
+ "s2p1": "22133221",
+ "p1a": "23323421",
+ "p1b": "33324133",
+ "p1c": "11114431",
+ "p1d": "11122341",
+ "p1e": "23324423",
+ "p1f": "12131221",
+ "p1g": "13122312",
+ "p1h": "22133123",
+ "p1i": "12244443",
+ "p1j": "11422212",
+ "p1m": "1123335416",
+ "p1k": "12311413",
+ "p1l": "21222422",
+ "t11": "2211223441",
+ "t1": "22335242",
+ "t2": "3422435124354555",
+ "t3": "2321243222143422",
+ "t4": "23222233",
+ "t5": "11213234",
+ "t12": "2314431132",
+ "t6": "12222321",
+ "t7": "11223334",
+ "t13": "2231233242",
+ "t8": "12312343",
+ "t9": "32122322",
+ "t14": "1122134423",
+ "t10": "12144312",
+ "u1": "13332142",
+ "u2": "11122213",
+ "u3": "23112244",
+ "u4": "12312234",
+ "u5": "32231234",
+ "u6": "22344133",
+ "u7": "12323412",
+ "u8": "23322241",
+ "u9": "23333322"};
+const css=document.createElement('style');css.textContent=`
+.fo-q{background:#f5f3ff;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.45;color:#3b0764}
+.fo-btn{display:block;width:100%;border:2px solid #ddd6fe;background:#fff;color:#5b21b6;border-radius:14px;padding:12px;margin-top:10px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.fo-lv{border:1.5px solid #e5e7eb;border-radius:16px;margin:0 0 10px;background:#fff;overflow:hidden}
+.fo-lv summary{padding:14px;font-weight:800;font-size:17px;color:#1e1b4b;cursor:pointer}
+.fo-lv summary small{font-weight:600;color:#64748b;margin-left:6px}
+.fo-n{display:block;width:100%;text-align:left;border:0;border-top:1px solid #eee;background:#fff;color:#1e1b4b;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}`;document.head.appendChild(css);
+
+/* la partie du cours utile à l'exercice i du chapitre id (null si la fiche est déjà courte ou l'exercice inconnu) */
+function part(id,i){const c=window.COURS&&COURS[id],m=MAP[id];if(!c||!m||i==null)return null;return c.s[+m[i]-1]||null;}
+function partHTML(x){return `${x.x?`<div class="cr-x">${x.x}</div>`:''}${x.fig?`<div class="cr-fig">${x.fig}</div>${x.cap?`<div class="cr-cap">${x.cap}</div>`:''}`:''}${x.box?`<div class="cr-box">${x.box}</div>`:''}${x.ex?`<div class="cr-ex">${x.ex}</div>`:''}`;}
+window.focusRule=(id,i)=>{const x=part(id,i);return x?`<div class="cr-t"><span>${x.t}</span></div>${partHTML(x)}`:'';};
+
+const card=(o,top,title,body)=>`<div class="rcard" style="--k:${o.c.c[1]}"><div class="rc-top">${top} · ${o.c.label}</div><div class="rc-t">${title}</div>${body}</div>`;
+const full=o=>`${o.n.ruleFig?`<div class="lfig">${o.n.ruleFig}</div>`:''}<div class="rc-b">${o.n.rule}</div>`;
+const top0=()=>{const e=$('sheet');if(e)e.scrollTop=0;};
+
+/* bouton « Cours » d'un exercice */
+window.coursFor=function(s){const o=NOT(s.nid),x=part(s.nid,s.seqIdx);
+  if(!x){sheet(card(o,'📖 Cours',o.n.title,full(o))+'<p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l\'exercice.</p>');return;}
+  const q=String(s.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table[\s\S]*?<\/table>/g,'');
+  const focus=()=>{sheet(card(o,'📖 Le cours pour cette question',x.t,`<div class="fo-q"><b>Ta question :</b> ${q}</div><div class="rc-b">${partHTML(x)}</div>`)+
+      `<button class="fo-btn" id="foAll">📄 Voir la fiche complète</button><p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l'exercice.</p>`);
+    top0();$('foAll').onclick=()=>{sheet(card(o,'📄 Fiche complète',o.n.title,full(o))+'<button class="fo-btn" id="foBack">← Revenir à l\'essentiel</button>');top0();$('foBack').onclick=focus;};};
+  focus();};
+
+/* toutes les fiches, par niveau : aucune n'est verrouillée */
+window.openFiches=function(open){const p=PP(),lv=PARC.map((s,i)=>({i,s,ids:s.units.flatMap(u=>u.n).filter(id=>!soon(id)&&NOT(id)&&NOT(id).n.seq)})).filter(x=>x.ids.length);
+  if(open==null){const c=lv.find(x=>x.ids.some(id=>!(p.acq||{})[id]))||lv[lv.length-1];open=c.i;}
+  sheet(`<div class="sh-h">📚 Fiches de cours</div><p class="muted">Tout le programme, à lire quand tu veux.</p>${lv.map(x=>`<details class="fo-lv" ${x.i===open?'open':''}><summary>${x.s.ic} ${x.s.t}<small>${x.ids.length} fiches</small></summary>${x.ids.map(id=>`<button class="fo-n" data-id="${id}" data-l="${x.i}">${NOT(id).n.title}</button>`).join('')}</details>`).join('')}`);
+  document.querySelectorAll('#sheet .fo-n').forEach(b=>b.onclick=()=>{const o=NOT(b.dataset.id);
+    sheet(card(o,'📚 Fiche',o.n.title,full(o))+'<button class="fo-btn" id="foList">← Toutes les fiches</button>');top0();$('foList').onclick=()=>openFiches(+b.dataset.l);});};
+const _album=openAlbum;openAlbum=function(k){return k?_album(k):openFiches();};
+})();

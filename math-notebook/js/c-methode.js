@@ -190,7 +190,7 @@ function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];con
   if(m===0){out.push(workedEx(d.id,i));out.push(main(seqItem(d.id,i)));}
   else if(m===2){const g=guided(d.id,i,lab(2));g.dkey=d.k;out.push(g);}
   else if(m===3){out.push({kind:'item',nid:d.id,label:lab(3)+' (échauffement)',it:seqItem(d.id,Math.max(0,i-2)),warm:true});out.push(main(seqItem(d.id,i)));}
-  else{out.push({kind:'ex',label:lab(4),title:n.title,lines:[`<div class="rcard"><div class="rc-b">${n.rule||''}</div></div>`],nid:d.id});out.push(main(seqItem(d.id,i)));}
+  else{out.push({kind:'ex',label:lab(4),title:n.title,lines:[`<div class="rcard"><div class="rc-b">${(window.focusRule&&focusRule(d.id,i))||n.rule||''}</div></div>`],nid:d.id});out.push(main(seqItem(d.id,i)));}
   d.m=(d.m||0)+1;return out;}
 /* ---------- ENTRAÎNEMENT DIFFICULTÉS ----------
    Pour chaque exercice raté, un cycle en 3 temps (même type d'exercice, d'autres nombres à chaque fois) :
@@ -291,7 +291,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
 
      ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ Tout le programme rédigé est acquis, jusqu'à ${sec.t}. Les séances sont des révisions espacées en attendant la suite.</div>`}
-     <button onclick="openTest()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:#ccfbf1;color:#0f766e;font:inherit;font-weight:800;font-size:1.02em">🧭 Test de positionnement${(M().testLast)?' · dernier : '+M().testLast.est:''}</button><button onclick="openGames()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#fde68a,#fbcfe8,#c7d2fe);color:#1e1b4b;font:inherit;font-weight:800;font-size:1.02em">🎲 Jeux mathématiques · pour se détendre</button>${p.diff.length?`<button onclick="startDiff()" style="margin-top:.6em;width:100%;border:0;border-radius:12px;padding:10px;background:#fee2e2;color:#b91c1c;font:inherit;font-weight:800">🩹 S'entraîner sur ${p.diff.length} difficulté${p.diff.length>1?'s':''} →</button>`:''}</div>`;}
+     <button onclick="openFiches()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:#ede9fe;color:#5b21b6;font:inherit;font-weight:800;font-size:1.02em">📚 Fiches de cours</button><button onclick="openTest()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:#ccfbf1;color:#0f766e;font:inherit;font-weight:800;font-size:1.02em">🧭 Test de positionnement${(M().testLast)?' · dernier : '+M().testLast.est:''}</button><button onclick="openGames()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#fde68a,#fbcfe8,#c7d2fe);color:#1e1b4b;font:inherit;font-weight:800;font-size:1.02em">🎲 Jeux mathématiques · pour se détendre</button>${p.diff.length?`<button onclick="startDiff()" style="margin-top:.6em;width:100%;border:0;border-radius:12px;padding:10px;background:#fee2e2;color:#b91c1c;font:inherit;font-weight:800">🩹 S'entraîner sur ${p.diff.length} difficulté${p.diff.length>1?'s':''} →</button>`:''}</div>`;}
 };
 window.startDaily=startLesson;
 const _homeW=home;
