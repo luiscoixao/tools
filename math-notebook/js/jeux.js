@@ -82,3 +82,91 @@ window.startGame=k=>{const G=GAMES.find(x=>x.k===k);if(!G)return;const sheetw=do
   openSession({mode:'practice',title:'Jeux',icon:G.e,color:G.c,game:1,queue:G.g().map(it=>({kind:'item',nid:null,label:G.e+' '+G.t,it})),onEnd:()=>{}});};
 window.openGames=()=>sheet(`<div class="rcard"><div class="rc-t">🎲 Jeux mathématiques</div><div style="color:#64748b;font-size:.92em;margin-bottom:10px">Pour se détendre : 6 manches, pas de note, une explication à chaque fois.</div>${GAMES.map(G=>`<button onclick="startGame('${G.k}')" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(135deg,${G.c}22,${G.c}11);font:inherit;cursor:pointer"><span style="font-size:30px">${G.e}</span><span><b style="color:#1e1b4b;font-size:1.05em">${G.t}</b><br><span style="color:#64748b;font-size:.88em">${G.d}</span></span></button>`).join('')}</div>`);
 })();
+
+/* =====================================================================
+   VRAIS JEUX — interactifs, avec l'idée mathématique dévoilée à la fin
+   ===================================================================== */
+(function(){
+const box=h=>`<div class="rcard" style="text-align:center">${h}</div>`;
+const btn=(t,f,c,ex)=>`<button onclick="${f}" style="border:0;border-radius:14px;padding:12px 16px;margin:4px;font:inherit;font-weight:800;font-size:1.05em;background:${c||'#7c3aed'};color:#fff;cursor:pointer;${ex||''}">${t}</button>`;
+const big=t=>`<div style="font-size:42px;font-weight:900;color:#1e1b4b;margin:10px 0">${t}</div>`;
+const note=t=>`<div style="background:#f5f3ff;border-radius:14px;padding:10px 12px;margin-top:12px;text-align:left;font-size:.95em;line-height:1.5">💡 ${t}</div>`;
+const set=h=>{if(!/⚡ Calcul éclair|Temps écoulé/.test(h))clearInterval(window.__ecl);const el=document.querySelector('#sheet .rcard');if(el)el.outerHTML=box(h);else sheet(box(h));};
+
+/* ---------- 1. Devine le nombre ---------- */
+let D={};
+window.gDev=()=>{D={x:Math.floor(Math.random()*101),n:0,lo:0,hi:100,v:'',log:[]};gDevDraw();};
+window.gDevKey=k=>{if(k==='⌫')D.v=D.v.slice(0,-1);else if(k==='OK'){const g=+D.v;if(D.v===''||g>100)return;D.n++;D.v='';if(g===D.x){gDevWin();return;}D.log.unshift(`${g} → ${g<D.x?'plus grand ⬆️':'plus petit ⬇️'}`);if(g<D.x)D.lo=Math.max(D.lo,g+1);else D.hi=Math.min(D.hi,g-1);}else if(D.v.length<3)D.v+=k;gDevDraw();};
+function gDevDraw(){const keys=['7','8','9','4','5','6','1','2','3','⌫','0','OK'];
+  set(`<div class="rc-t">🔢 Devine le nombre</div><div style="color:#64748b">J'ai choisi un nombre entier entre 0 et 100.</div>
+  <div style="margin:10px auto;height:14px;max-width:300px;background:#e5e7eb;border-radius:8px;position:relative;overflow:hidden"><i style="position:absolute;left:${D.lo}%;width:${Math.max(1,D.hi-D.lo+1)}%;top:0;bottom:0;background:#a78bfa;border-radius:8px"></i></div>
+  <div style="font-size:.85em;color:#6d28d9">il reste ${D.lo} à ${D.hi}</div>${big(D.v||'?')}
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto">${keys.map(k=>`<button onclick="gDevKey('${k}')" style="border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:1.2em;background:${k==='OK'?'#7c3aed':'#f1f5f9'};color:${k==='OK'?'#fff':'#1e1b4b'}">${k}</button>`).join('')}</div>
+  <div style="margin-top:10px;font-size:.95em;color:#334155;min-height:60px">${D.log.slice(0,4).join('<br>')}</div><div style="color:#64748b;font-size:.85em">Essais : ${D.n}</div>`);}
+function gDevWin(){set(`<div class="rc-t">🎉 Trouvé : ${D.x} !</div>${big(D.n+' essai'+(D.n>1?'s':''))}${D.n<=7?'<div style="color:#15803d;font-weight:800">Stratégie parfaite !</div>':''}
+  ${note(`<b>L'idée mathématique : la dichotomie.</b> En proposant toujours le milieu de ce qui reste (50, puis 25 ou 75…), on coupe les possibilités en deux à chaque essai. 101 nombres → 50 → 25 → 12 → 6 → 3 → 1 : <b>7 essais suffisent toujours</b>, car 2⁷ = 128 dépasse 101. Pour 1 000 nombres, 10 essais ; pour un million, 20. C'est la méthode qu'on utilise en Terminale pour encadrer une solution, et celle des ordinateurs pour chercher dans une liste triée.`)}
+  <div style="margin-top:10px">${btn('Rejouer','gDev()')}${btn('L’appli devine le tien','gDevRev()','#0ea5e9')}</div>`);}
+/* l'appli devine ton nombre */
+let R={};
+window.gDevRev=()=>{R={lo:0,hi:100,n:1};R.g=50;gRevDraw();};
+window.gRevAns=a=>{if(a==='='){set(`<div class="rc-t">😎 Trouvé en ${R.n} essai${R.n>1?'s':''}</div>${big(R.g)}${note('J\'ai toujours proposé le milieu de l\'intervalle restant : la dichotomie garantit de trouver en 7 essais au plus entre 0 et 100.')}<div style="margin-top:10px">${btn('Encore','gDevRev()','#0ea5e9')}${btn('À toi de deviner','gDev()')}</div>`);return;}
+  if(a==='+')R.lo=R.g+1;else R.hi=R.g-1;if(R.lo>R.hi){set(`<div class="rc-t">🤔 Tu as dû te tromper quelque part</div>${btn('Recommencer','gDevRev()','#0ea5e9')}`);return;}R.n++;R.g=Math.floor((R.lo+R.hi)/2);gRevDraw();};
+function gRevDraw(){set(`<div class="rc-t">🧠 Pense à un nombre entre 0 et 100</div><div style="color:#64748b">Je le trouve en 7 essais maximum.</div><div style="font-size:.9em;margin-top:8px">Essai n° ${R.n} : est-ce</div>${big(R.g)}${btn('C\'est plus ⬆️',"gRevAns('+')",'#16a34a')}${btn('C\'est moins ⬇️',"gRevAns('-')",'#dc2626')}<br>${btn('Trouvé ! 🎯',"gRevAns('=')",'#7c3aed')}<div style="font-size:.85em;color:#6d28d9;margin-top:6px">il reste ${R.lo} à ${R.hi}</div>`);}
+
+/* ---------- 2. Le jeu des allumettes (Nim) ---------- */
+let N={};
+window.gNim=()=>{N={m:21,turn:'toi',log:''};gNimDraw();};
+window.gNimTake=k=>{if(N.m<=1||k>N.m)return;N.m-=k;N.log=`Tu prends ${k}.`;if(N.m===1){gNimEnd('toi');return;}if(N.m===0){gNimEnd('moi');return;}
+  let a=(N.m-1)%4;if(a===0)a=1+Math.floor(Math.random()*Math.min(3,N.m-1));N.m-=a;N.log+=` J'en prends ${a}.`;if(N.m===1){gNimEnd('moi');return;}gNimDraw();};
+function gNimDraw(){set(`<div class="rc-t">🔥 Le jeu des allumettes</div><div style="color:#64748b;font-size:.92em">Chacun son tour, on prend 1, 2 ou 3 allumettes. <b>Celui qui prend la dernière a perdu.</b></div>
+  <div style="font-size:26px;letter-spacing:2px;margin:14px 0;line-height:1.3">${'🧨'.repeat(0)}${'<span style="display:inline-block;width:8px;height:44px;margin:3px;border-radius:3px;background:linear-gradient(#ef4444 0 18%,#f5d0a9 18%)"></span>'.repeat(N.m)}</div>
+  <div style="font-weight:800">${N.m} allumette${N.m>1?'s':''}</div><div style="color:#334155;min-height:22px;margin:4px 0">${N.log}</div>
+  ${[1,2,3].filter(k=>k<=N.m).map(k=>btn('Prendre '+k,`gNimTake(${k})`)).join('')}`);}
+function gNimEnd(w){set(`<div class="rc-t">${w==='moi'?'🎉 Bravo, tu as gagné !':'😈 J\'ai gagné…'}</div><div style="color:#334155">${N.log}${w==='toi'?' Il reste 1 allumette pour toi.':' Il me reste la dernière.'}</div>
+  ${note('<b>L\'idée mathématique : les restes de la division par 4.</b> Pour gagner, il faut laisser à l\'adversaire 1, 5, 9, 13, 17 ou 21 allumettes, c\'est-à-dire un nombre de la forme 4k + 1. Quoi qu\'il prenne (1, 2 ou 3), tu complètes à 4 et tu retombes sur cette forme. Au départ il y en a 21 = 4 × 5 + 1 : celui qui commence est donc en mauvaise posture… sauf si l\'autre se trompe. C\'est un raisonnement par récurrence et d\'arithmétique modulaire.')}
+  <div style="margin-top:10px">${btn('Revanche','gNim()')}</div>`);}
+
+/* ---------- 3. Le compte est bon : faire 24 ---------- */
+let V={};const SOLV=[[1,2,3,4],[2,3,4,6],[1,5,5,5],[3,3,8,8],[4,4,6,6],[2,2,6,6],[1,3,4,6],[2,4,6,8],[1,2,7,7],[3,4,5,6],[2,3,5,12],[1,1,4,6],[2,5,5,10],[1,6,6,8],[3,3,3,3],[4,5,6,7]];
+window.g24=()=>{const c=SOLV[Math.floor(Math.random()*SOLV.length)];V={start:c.slice(),c:c.map(v=>({v,used:false})),sel:null,op:null,hist:[]};g24Draw();};
+window.g24Num=i=>{const c=V.c[i];if(c.used)return;if(V.sel===null||V.op===null){V.sel=i;g24Draw();return;}if(i===V.sel)return;const a=V.c[V.sel].v,b=c.v;let r;
+  if(V.op==='+')r=a+b;else if(V.op==='−')r=a-b;else if(V.op==='×')r=a*b;else{if(b===0)return;r=a/b;}
+  V.hist.push(`${fmt(a)} ${V.op} ${fmt(b)} = ${fmt(r)}`);V.c[V.sel].used=true;c.v=r;V.sel=i;V.op=null;
+  const left=V.c.filter(x=>!x.used);if(left.length===1){if(Math.abs(left[0].v-24)<1e-9){set(`<div class="rc-t">🎉 24 !</div><div style="line-height:1.7">${V.hist.join('<br>')}</div>${note('<b>L\'idée mathématique : les priorités et l\'ordre des opérations.</b> Le même calcul peut s\'écrire en une ligne avec des parenthèses, par exemple ' + V.hist.length + ' étapes ici. Chercher une combinaison, c\'est explorer un arbre de possibilités : avec 4 nombres, il y a plus de 9 000 façons de combiner, d\'où l\'intérêt de raisonner (viser 4 × 6, 3 × 8, 2 × 12…).')}<div style="margin-top:10px">${btn('Nouvelle donne','g24()')}</div>`);return;}else{V.msg='Raté : il reste '+fmt(left[0].v)+'. Recommence ou change de donne.';}}
+  g24Draw();};
+window.g24Op=o=>{if(V.sel===null)return;V.op=o;g24Draw();};
+window.g24Reset=()=>{V.c=V.start.map(v=>({v,used:false}));V.sel=null;V.op=null;V.hist=[];V.msg='';g24Draw();};
+const fmt=v=>Number.isInteger(v)?String(v):String(Math.round(v*100)/100).replace('.',',');
+function g24Draw(){set(`<div class="rc-t">🃏 Le compte est bon : fais 24</div><div style="color:#64748b;font-size:.92em">Utilise les 4 nombres, chacun une fois, avec + − × ÷. Touche un nombre, une opération, puis un autre nombre.</div>
+  <div style="display:flex;justify-content:center;gap:10px;margin:16px 0;flex-wrap:wrap">${V.c.map((c,i)=>c.used?'':`<button onclick="g24Num(${i})" style="width:64px;height:84px;border-radius:14px;border:3px solid ${V.sel===i?'#7c3aed':'#e5e7eb'};background:#fff;font:inherit;font-size:26px;font-weight:900;color:#1e1b4b;box-shadow:0 4px 0 #e5e7eb">${fmt(c.v)}</button>`).join('')}</div>
+  <div>${['+','−','×','÷'].map(o=>`<button onclick="g24Op('${o}')" style="width:56px;height:52px;margin:4px;border-radius:12px;border:0;font:inherit;font-size:24px;font-weight:900;background:${V.op===o?'#7c3aed':'#ede9fe'};color:${V.op===o?'#fff':'#5b21b6'}">${o}</button>`).join('')}</div>
+  <div style="min-height:40px;margin-top:8px;color:#334155;font-size:.95em">${V.hist.join(' · ')}${V.msg?`<div style="color:#b91c1c">${V.msg}</div>`:''}</div>
+  ${btn('↺ Recommencer','g24Reset()','#64748b')}${btn('Autre donne','g24()','#0ea5e9')}`);}
+
+/* ---------- 4. Calcul éclair : 60 secondes ---------- */
+let E={};
+const eq=()=>{const t=Math.floor(Math.random()*6);let a,b,q,r;
+  if(t===0){a=10+Math.floor(Math.random()*40);b=10+Math.floor(Math.random()*40);q=`${a} + ${b}`;r=a+b;}
+  else if(t===1){a=2+Math.floor(Math.random()*11);b=2+Math.floor(Math.random()*11);q=`${a} × ${b}`;r=a*b;}
+  else if(t===2){b=2+Math.floor(Math.random()*9);r=2+Math.floor(Math.random()*11);a=b*r;q=`${a} ÷ ${b}`;}
+  else if(t===3){a=2+Math.floor(Math.random()*4);b=2+Math.floor(Math.random()*4);q=`${a}<sup>${b}</sup>`;r=a**b;}
+  else if(t===4){r=Math.floor(Math.random()*12)+2;q=`√${r*r}`;}
+  else{a=[10,20,25,50][Math.floor(Math.random()*4)];b=[20,40,60,80,100,200][Math.floor(Math.random()*6)];q=`${a} % de ${b}`;r=a*b/100;}
+  return {q,r};};
+window.gEcl=()=>{clearInterval(E.t);E={s:0,n:0,end:Date.now()+60000,v:'',e:eq()};window.__ecl=E.t=setInterval(()=>{if(!document.querySelector('#sheetw.open')){clearInterval(E.t);return;}if(Date.now()>=E.end){clearInterval(E.t);gEclEnd();}else gEclDraw();},250);gEclDraw();};
+window.gEclKey=k=>{if(Date.now()>=E.end)return;if(k==='⌫')E.v=E.v.slice(0,-1);else if(k==='OK'){if(E.v==='')return;if(+E.v.replace(',','.')===E.e.r){E.s++;E.flash='#dcfce7';}else E.flash='#fee2e2';E.n++;E.v='';E.e=eq();}else if(E.v.length<5)E.v+=k;gEclDraw();};
+function gEclDraw(){const left=Math.max(0,Math.ceil((E.end-Date.now())/1000)),keys=['7','8','9','4','5','6','1','2','3',',','0','⌫'];
+  set(`<div class="rc-t" style="display:flex;justify-content:space-between"><span>⚡ Calcul éclair</span><span style="color:${left<10?'#dc2626':'#6d28d9'}">⏱ ${left} s</span></div><div style="font-weight:800;color:#15803d">${E.s} bonne${E.s>1?'s':''} réponse${E.s>1?'s':''}</div>
+  <div style="background:${E.flash||'#fff'};border-radius:14px;transition:background .3s">${big(E.e.q)}</div><div style="font-size:30px;font-weight:900;color:#7c3aed;min-height:40px">${E.v||'…'}</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:260px;margin:0 auto">${keys.map(k=>`<button onclick="gEclKey('${k}')" style="border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:1.2em;background:#f1f5f9;color:#1e1b4b">${k}</button>`).join('')}</div>${btn('Valider','gEclKey(\'OK\')','#7c3aed','width:260px;margin-top:8px')}`);E.flash='';}
+function gEclEnd(){const p=M();p.eclBest=Math.max(p.eclBest||0,E.s);save&&save();
+  set(`<div class="rc-t">⏱ Temps écoulé !</div>${big(E.s+' / '+E.n)}<div>Record : <b>${p.eclBest}</b></div>${note('<b>Pourquoi s\'entraîner au calcul de tête ?</b> En maths, la difficulté vient rarement du calcul lui-même, mais il occupe la mémoire de travail : quand 7 × 8 ou 25 % de 80 sont automatiques, l\'esprit reste libre pour le raisonnement. C\'est ce que montrent les recherches sur la charge cognitive.')}<div style="margin-top:10px">${btn('Rejouer','gEcl()')}</div>`);}
+
+/* ---------- menu ---------- */
+const REAL=[['gDev()','🔢','Devine le nombre','Entre 0 et 100, en le moins d\'essais possible — ou laisse l\'appli deviner le tien','#7c3aed'],['gNim()','🔥','Le jeu des allumettes','Bats l\'appli… si tu trouves sa stratégie','#ef4444'],['g24()','🃏','Le compte est bon','Fais 24 avec 4 nombres et + − × ÷','#0ea5e9'],['gEcl()','⚡','Calcul éclair','Un maximum de calculs en 60 secondes','#f59e0b']];
+const old=window.openGames;
+window.openGames=()=>{clearInterval(window.__ecl);sheet(`<div class="rcard"><div class="rc-t">🎲 Jeux mathématiques</div><div style="color:#64748b;font-size:.92em;margin-bottom:10px">Pour se détendre. Chaque jeu cache une idée du programme, dévoilée à la fin.</div>
+  ${REAL.map(([f,e,t,d,c])=>`<button onclick="${f}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(135deg,${c}26,${c}10);font:inherit;cursor:pointer"><span style="font-size:32px">${e}</span><span><b style="color:#1e1b4b;font-size:1.05em">${t}</b><br><span style="color:#64748b;font-size:.88em">${d}</span></span></button>`).join('')}
+  <button onclick="oldGames()" style="width:100%;border:0;border-radius:14px;padding:10px;background:#f1f5f9;font:inherit;font-weight:700;color:#475569">🧩 Quiz : énigmes, intrus, courbes, ordres de grandeur →</button></div>`);};
+window.oldGames=old;
+})();
