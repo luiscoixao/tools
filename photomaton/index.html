@@ -232,7 +232,7 @@ function noel(x,G){
   [.08,.25,.41,.58,.75,.92].forEach((t,i)=>ball(x,t*W,Y(t)+72,i%2?40:50,C[i%3]));
   // neige au pied, sapin et cadeaux
   x.fillStyle='#fff';x.beginPath();x.moveTo(0,H);x.lineTo(0,bot-34);
-  x.bezierCurveTo(W*.16,bot-74,W*.26,bot+22,W*.36,bot+4);x.bezierCurveTo(W*.5,bot-16,W*.62,bot+22,W*.72,bot+2);x.bezierCurveTo(W*.84,bot-30,W*.92,bot-60,W,bot-30);
+  x.bezierCurveTo(W*.16,bot-74,W*.26,bot-6,W*.36,bot-16);x.bezierCurveTo(W*.5,bot-32,W*.62,bot-6,W*.72,bot-16);x.bezierCurveTo(W*.84,bot-38,W*.92,bot-60,W,bot-30);
   x.lineTo(W,bot+30);x.bezierCurveTo(W*.8,bot+10,W*.7,bot+50,W*.5,bot+26);x.bezierCurveTo(W*.3,bot+50,W*.2,bot+20,0,bot+40);x.fill();
   const a=150,b=H-34;x.fillStyle='#6b3d1e';x.fillRect(a-16,b-40,32,40);
   [[118,0],[94,92],[68,176]].forEach(([w,u],i)=>{poly(x,['#0f4a2a','#17683b','#1f7d47'][i],[[a-w,b-36-u],[a+w,b-36-u],[a,b-190-u]]);poly(x,'#fff',[[a-w*.26,b-156-u],[a,b-190-u],[a+w*.26,b-156-u],[a+w*.08,b-164-u],[a-w*.08,b-150-u]])});
@@ -317,7 +317,7 @@ function paint(x,G,photo,theme=S.theme){
   const put=(s,z,y,ff)=>{x.font=`${z}px ${ff}, sans-serif`;const w=x.measureText(s).width;if(w>room)x.font=`${Math.floor(z*room/w)}px ${ff}, sans-serif`;x.fillText(s,G.W/2,y)};
   const mid=(G.bot+G.H)/2+(t.d?14:0);
   if(a)put(a,t.d?86:78,b?mid-(t.d?41:30):mid,f);
-  if(b)put(b,38,a?mid+(t.d?64:58):mid,'Righteous');
+  if(b)put(b,38,a?mid+(t.d?67:58):mid,'Righteous');
 }
 function matrix(op,a){
   if(op==='contrast')return[a,0,0,0,a,0,0,0,a,127.5*(1-a)];
@@ -496,6 +496,17 @@ TOG.forEach(([v,l])=>{const b=document.createElement('button');b.dataset.v=v;b.t
 $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();clearTimeout(tm);tm=setTimeout(draw,250)};
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
+// Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
+const V='6';
+async function maj(){
+  if(shot||stream||busy||!location.protocol.startsWith('http'))return;
+  try{
+    const v=(await (await fetch(location.pathname+'?maj='+Date.now(),{cache:'no-store'})).text()).match(/const V='(\d+)'/)?.[1];
+    if(!v||+v<=+V||shot||stream||busy||sessionStorage.getItem('photomaton-maj')===v)return;
+    sessionStorage.setItem('photomaton-maj',v);location.replace(location.pathname+'?v='+v);
+  }catch{}
+}
+maj();D.addEventListener('visibilitychange',()=>{if(!D.hidden)maj()});
 Promise.all(['Pacifico','Righteous'].map(f=>document.fonts.load('60px '+f))).then(draw).catch(()=>{});
 }
 </script>
