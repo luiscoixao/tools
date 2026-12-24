@@ -116,13 +116,13 @@ function gRevDraw(){set(`<div class="rc-t">🧠 Pense à un nombre entre 0 et 10
 /* ---------- 2. Le jeu des allumettes (Nim) ---------- */
 let N={};
 window.gNim=()=>{N={m:21,turn:'toi',log:''};gNimDraw();};
-window.gNimTake=k=>{if(N.m<=1||k>N.m)return;N.m-=k;N.log=`Tu prends ${k}.`;if(N.m===1){gNimEnd('toi');return;}if(N.m===0){gNimEnd('moi');return;}
-  let a=(N.m-1)%4;if(a===0)a=1+Math.floor(Math.random()*Math.min(3,N.m-1));N.m-=a;N.log+=` J'en prends ${a}.`;if(N.m===1){gNimEnd('moi');return;}gNimDraw();};
+window.gNimTake=k=>{if(N.m<=1||k>N.m)return;N.m-=k;N.log=`Tu prends ${k}.`;if(N.m===1){gNimEnd('user');return;}if(N.m===0){gNimEnd('app');return;}
+  let a=(N.m-1)%4;if(a===0)a=1+Math.floor(Math.random()*Math.min(3,N.m-1));N.m-=a;N.log+=` J'en prends ${a}.`;if(N.m===1){gNimEnd('app');return;}gNimDraw();};
 function gNimDraw(){set(`<div class="rc-t">🔥 Le jeu des allumettes</div><div style="color:#64748b;font-size:.92em">Chacun son tour, on prend 1, 2 ou 3 allumettes. <b>Celui qui prend la dernière a perdu.</b></div>
   <div style="font-size:26px;letter-spacing:2px;margin:14px 0;line-height:1.3">${'🧨'.repeat(0)}${'<span style="display:inline-block;width:8px;height:44px;margin:3px;border-radius:3px;background:linear-gradient(#ef4444 0 18%,#f5d0a9 18%)"></span>'.repeat(N.m)}</div>
   <div style="font-weight:800">${N.m} allumette${N.m>1?'s':''}</div><div style="color:#334155;min-height:22px;margin:4px 0">${N.log}</div>
   ${[1,2,3].filter(k=>k<=N.m).map(k=>btn('Prendre '+k,`gNimTake(${k})`)).join('')}`);}
-function gNimEnd(w){set(`<div class="rc-t">${w==='moi'?'🎉 Bravo, tu as gagné !':'😈 J\'ai gagné…'}</div><div style="color:#334155">${N.log}${w==='toi'?' Il reste 1 allumette pour toi.':' Il me reste la dernière.'}</div>
+function gNimEnd(w){set(`<div class="rc-t">${w==='user'?'🎉 Bravo, tu as gagné !':'😈 J\'ai gagné…'}</div><div style="color:#334155">${N.log}${w==='user'?' Il me reste la dernière allumette : j\'ai perdu.':' La dernière allumette est pour toi.'}</div>
   ${note('<b>L\'idée mathématique : les restes de la division par 4.</b> Pour gagner, il faut laisser à l\'adversaire 1, 5, 9, 13, 17 ou 21 allumettes, c\'est-à-dire un nombre de la forme 4k + 1. Quoi qu\'il prenne (1, 2 ou 3), tu complètes à 4 et tu retombes sur cette forme. Au départ il y en a 21 = 4 × 5 + 1 : celui qui commence est donc en mauvaise posture… sauf si l\'autre se trompe. C\'est un raisonnement par récurrence et d\'arithmétique modulaire.')}
   <div style="margin-top:10px">${btn('Revanche','gNim()')}</div>`);}
 
