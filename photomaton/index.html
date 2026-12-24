@@ -18,7 +18,8 @@
 :root{color-scheme:light dark;--wall:light-dark(#c9211e,#5e0f10);--fold:light-dark(#a91614,#460a0b);--panel:light-dark(#fff,#1d1616);--ink:light-dark(#1c1212,#f8eeee);--soft:light-dark(#f1ecec,#332727);--sun:#ffd21f;--line:light-dark(#8b7b7b,#8f7c7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh;background:repeating-linear-gradient(90deg,var(--wall) 0 34px,var(--fold) 52px,var(--wall) 70px);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+html{background-color:var(--wall)}
+body{background-color:var(--wall)!important;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh;background:repeating-linear-gradient(90deg,var(--wall) 0 34px,var(--fold) 52px,var(--wall) 70px);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;cursor:pointer;border:0;border-radius:10px;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
@@ -315,8 +316,8 @@ function paint(x,G,photo,theme=S.theme){
   x.textAlign='center';x.textBaseline='middle';x.fillStyle=theme==='ete'?'#0b4f7d':fg;
   const put=(s,z,y,ff)=>{x.font=`${z}px ${ff}, sans-serif`;const w=x.measureText(s).width;if(w>room)x.font=`${Math.floor(z*room/w)}px ${ff}, sans-serif`;x.fillText(s,G.W/2,y)};
   const mid=(G.bot+G.H)/2+(t.d?14:0);
-  if(a)put(a,t.d?92:78,b?mid-30:mid,f);
-  if(b)put(b,40,a?mid+58:mid,'Righteous');
+  if(a)put(a,t.d?86:78,b?mid-(t.d?41:30):mid,f);
+  if(b)put(b,38,a?mid+(t.d?64:58):mid,'Righteous');
 }
 function matrix(op,a){
   if(op==='contrast')return[a,0,0,0,a,0,0,0,a,127.5*(1-a)];
