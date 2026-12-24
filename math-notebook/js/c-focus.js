@@ -67,6 +67,19 @@ const css=document.createElement('style');css.textContent=`
 /* la partie du cours utile à l'exercice i du chapitre id (null si la fiche est déjà courte ou l'exercice inconnu) */
 function part(id,i){const c=window.COURS&&COURS[id],m=MAP[id];if(!c||!m||i==null)return null;return c.s[+m[i]-1]||null;}
 function partHTML(x){return `${x.x?`<div class="cr-x">${x.x}</div>`:''}${x.fig?`<div class="cr-fig">${x.fig}</div>${x.cap?`<div class="cr-cap">${x.cap}</div>`:''}`:''}${x.box?`<div class="cr-box">${x.box}</div>`:''}${x.ex?`<div class="cr-ex">${x.ex}</div>`:''}`;}
+
+/* ne garder que les lignes du cours qui servent vraiment à la question (ex. « 2eˣ » → la dérivée de eˣ et la règle (ku)' = ku') */
+const NRM=t=>String(t).replace(/<[^>]+>/g,' ').replace(/\$/g,'').replace(/\\dfrac\{?1\}?\{?x\}?|\\frac\{?1\}?\{?x\}?/g,'1/x').replace(/\\sqrt\s*\{?x\}?/g,'√x').replace(/e\^\{?x\}?/g,'eˣ').replace(/\\ln/g,'ln').replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/x\^\{?2\}?/g,'x²').replace(/x\^\{?3\}?/g,'x³').replace(/x\^\{?([4-9])\}?/g,'xⁿ').replace(/\\,|\\;/g,' ');
+const TOK=['eˣ','ln','√x','1/x','x²','x³','xⁿ','sin','cos'];
+function trim(id,x,q){const c=window.COURS&&COURS[id];if(!c)return x;const Q=NRM(q);if(!/dérivée|f'|f''/.test(Q))return x;
+  const tk=TOK.filter(t=>Q.includes(t)),body=Q.replace(/^.*?(de|:)\s*/,''),coef=/(^|[^\d,.^])\d+\s*(eˣ|x|√x|ln|sin|cos)/.test(body),prod=/x\s*eˣ|x\s*ln|x\s*sin|x\s*cos/.test(Q),quot=/\\dfrac\{[^}]*x/.test(q),cst=/=\s*-?\d+\s*\.?\s*$/.test(Q.trim()),lin=/\d+x(?![²³ⁿ])/.test(Q)&&!/x[²³ⁿ]?\s*$/.test('');
+  const pieces=[];c.s.forEach(sc=>String(sc.box||'').split(/<br>|\s·\s/).forEach(pc=>{const t=pc.trim();if(t)pieces.push(t);}));
+  const esc=t=>t.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+  const cmp=/(sin|cos|e|ln)\s*\(?\s*\d+x/.test(Q.replace(/eˣ/g,'e^x'))||/e\^\{?\d+x/.test(q);
+  const want=pc=>{const n=NRM(pc).trim();if(/ en [+−-]?∞| en 0/.test(n))return false;if(cmp&&/\(ax ?\+ ?b\)\)'|\(e\^\(ax/.test(n)&&tk.some(t=>n.includes(t)))return true;return tk.some(t=>new RegExp('^\\(?'+esc(t)+'( |\\)|→)').test(n)&&/→|'/.test(n))||(coef&&/^\(ku\)'/.test(n))||(prod&&/^\(uv\)'/.test(n))||(quot&&/^\(u\/v\)'/.test(n))||(cst&&/^k → 0/.test(n))||(lin&&/^x → 1/.test(n));};
+  const keep=[...new Set(pieces.filter(want))].slice(0,4);if(!keep.length)return x;
+  const exl=String(x.ex||'').split('<br>').filter(l=>(prod||!/x e/.test(l))&&tk.some(t=>NRM(l).includes(t)));
+  return {t:x.t,box:keep.join('<br>'),ex:exl.join('<br>')};}
 window.focusRule=(id,i)=>{const x=part(id,i);return x?`<div class="cr-t"><span>${x.t}</span></div>${partHTML(x)}`:'';};
 
 const card=(o,top,title,body)=>`<div class="rcard" style="--k:${o.c.c[1]}"><div class="rc-top">${top} · ${o.c.label}</div><div class="rc-t">${title}</div>${body}</div>`;
@@ -74,7 +87,7 @@ const full=o=>`${o.n.ruleFig?`<div class="lfig">${o.n.ruleFig}</div>`:''}<div cl
 const top0=()=>{const e=$('sheet');if(e)e.scrollTop=0;};
 
 /* bouton « Cours » d'un exercice */
-window.coursFor=function(s){const o=NOT(s.nid),x=part(s.nid,s.seqIdx);
+window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0;
   if(!x){sheet(card(o,'📖 Cours',o.n.title,full(o))+'<p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l\'exercice.</p>');return;}
   const q=String(s.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table[\s\S]*?<\/table>/g,'');
   const focus=()=>{sheet(card(o,'📖 Le cours pour cette question',x.t,`<div class="fo-q"><b>Ta question :</b> ${q}</div><div class="rc-b">${partHTML(x)}</div>`)+
