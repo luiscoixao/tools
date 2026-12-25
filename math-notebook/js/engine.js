@@ -7,7 +7,11 @@ function chapter(def){CH.push(def);}
 const $=id=>document.getElementById(id);
 
 /* ---------- KaTeX ---------- */
-function math(el){if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}}
+function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))if(n.data.includes('^')&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.katex,script,style')))L.push(n);
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  L.forEach(n=>{const parts=n.data.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/);let ch=false;const h=parts.map((p,i)=>{if(i%2)return esc(p);const r=esc(p).replace(/\^\(([^()]{1,24})\)/g,'<sup>$1</sup>').replace(/\^\{([^{}]{1,24})\}/g,'<sup>$1</sup>').replace(/\^([−\-]?[0-9a-zA-Zπθα-ω]+)/g,'<sup>$1</sup>');if(r!==esc(p))ch=true;return r;}).join('');
+    if(!ch)return;const sp=document.createElement('span');sp.innerHTML=h;n.parentNode.replaceChild(sp,n);});}
+function math(el){supTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}}
 function loadScript(srcs,cb){const s=document.createElement('script');s.src=srcs[0];s.onload=cb;s.onerror=()=>{if(srcs.length>1)loadScript(srcs.slice(1),cb);};document.head.appendChild(s);}
 function startKatex(){
   const J='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/',U='https://unpkg.com/katex@0.16.11/dist/';
