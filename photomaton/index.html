@@ -69,14 +69,16 @@ h1{position:relative;margin:0;background:var(--sun);color:#1c1212;font:400 clamp
       <div class="cur l"></div><div class="cur r"></div>
       <div id="count" aria-hidden="true"></div><div id="flash"></div>
     </div>
-    <p id="msg" role="status">Choisissez un thème, puis ouvrez le rideau.</p>
+    <p id="msg" role="status">Choisissez un thème, puis prenez la photo.</p>
     <div class="act">
       <button class="big" id="save" hidden>Enregistrer</button>
       <button class="big" id="main">Ouvrir le rideau</button>
       <button class="alt" id="flip" hidden>Changer de caméra</button>
       <button class="alt" id="off" hidden>Couper la caméra</button>
+      <button class="big" id="hd" hidden>📷 Photo HD</button>
       <button class="alt" id="pick">Choisir une photo</button>
       <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <button class="alt" id="themes">Thèmes</button>
       <button class="alt" id="full" aria-pressed="false">Plein écran</button>
       <button class="alt" id="more" aria-expanded="false" aria-controls="set">Réglages</button>
@@ -129,7 +131,7 @@ body.tel.full .cab #stage{flex:none;margin:0;width:min(100vw,calc((var(--h) - 16
 body.tel.full #msg{flex:none;margin:6px 8px;font-size:14px;line-height:1.3;min-height:0}
 body.tel.full .act{flex:none;gap:8px 6px;padding:0 4px}
 body.tel.full .act button{min-height:44px;padding:6px 11px;font-size:14px}
-body.tel.full .act .big{font-size:17px;padding:8px 24px;min-height:48px}
+body.tel.full .act .big{font-size:16px;padding:8px 16px;min-height:48px}
 body.tel.full .act::before{content:"";order:1;flex-basis:100%;height:0;margin-top:-8px}
 body.tel.full .act button:not(.big){order:2}
 body.tel.full #off{display:none}
@@ -178,7 +180,7 @@ const THEME={
 };
 const OPT={
   theme:Object.entries(THEME).map(([k,v])=>[k,v.l]),
-  fmt:[['haut','Grand portrait'],['portrait','Portrait'],['carre','Carré'],['paysage','Paysage']],
+  fmt:[['haut','Grand portrait'],['portrait','Portrait'],['carre','Carré'],['paysage','Paysage'],['entier','Photo entière']],
   mood:[['nat','Naturel'],['nb','Noir et blanc'],['sepia','Sépia'],['70','Années 70'],['vif','Couleurs vives']],
   col:[['#ffffff','Blanc'],['#161212','Noir'],['#ffd21f','Jaune'],['#c9211e','Rouge'],['#174fb8','Bleu'],['#f5b5c8','Rose']],
   src:[['ordi','Ordinateur'],['iphone','iPhone']],
@@ -299,7 +301,9 @@ function amour(x,G){
 
 /* ---------- composition ---------- */
 function geo(){
-  const [w,h]=HOLE[S.fmt],m=96,bot=h+m,th=S.theme!=='aucun';
+  let [w,h]=HOLE[S.fmt]||[1200,1600];const m=96,th=S.theme!=='aucun';
+  if(S.fmt==='entier'&&shot&&!stream){const k=Math.sqrt(1.92e6/(shot.width*shot.height));w=Math.max(900,Math.round(shot.width*k));h=Math.round(w*shot.height/shot.width)} // la photo sans recadrage
+  const bot=h+m;
   const lines=[S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date?now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];
   return{w,h,m,bot,lines,W:w+2*m,H:bot+(th?250:lines.some(Boolean)?200:m)};
 }
@@ -340,9 +344,9 @@ async function draw(){
   Object.assign(video.style,{left:G.m/G.W*100+'%',top:G.m/G.H*100+'%',width:G.w/G.W*100+'%',height:G.h/G.H*100+'%',filter:MOOD[S.mood].map(([o,a])=>`${o}(${a})`).join(' ')||'none'});
   const cv=$('deco');cv.width=G.W;cv.height=G.H;paint(cv.getContext('2d'),G,stream?null:'vide');
   if(!shot){blob=null;ui();return}
-  const f=document.createElement('canvas');const q=Math.min(1.75,Math.max(1,Math.min(shot.width/G.w,shot.height/G.h))); // photo détaillée : image finale plus grande
+  const f=document.createElement('canvas');const q=Math.max(1,Math.min(shot.width/G.w,shot.height/G.h,Math.sqrt(12e6/(G.W*G.H)))); // photo détaillée : image finale plus grande
   f.width=Math.round(G.W*q);f.height=Math.round(G.H*q);const fx=f.getContext('2d');fx.scale(q,q);paint(fx,G,developed(G,q));
-  const b=await new Promise(r=>f.toBlob(r,'image/jpeg',.93));
+  const b=await new Promise(r=>f.toBlob(r,'image/jpeg',.98));
   if(me!==turn||!b)return;
   blob=b;const old=$('out').src;$('out').src=URL.createObjectURL(b);if(old)URL.revokeObjectURL(old);ui();
 }
@@ -392,12 +396,12 @@ async function openCam(){
     if(!video.videoWidth)throw 0;
     const f=st.getVideoTracks()[0].getSettings().facingMode;
     video.style.transform=(f||face)==='environment'?'none':'scaleX(-1)';
-    orienter();draw();say(manque?'iPhone introuvable : la caméra de l’ordinateur est utilisée. Voyez l’aide dans Réglages.':'Placez-vous dans le décor, puis prenez la photo.');return true;
+if(S.fmt==='entier'){S.fmt=petit?'haut':'paysage'}orienter();draw();say(manque?'iPhone introuvable : la caméra de l’ordinateur est utilisée. Voyez l’aide dans Réglages.':'Placez-vous dans le décor, puis prenez la photo.');return true;
   }catch(e){shut();draw();say(e?.message==='attente'?'La caméra ne répond pas. Regardez si le navigateur affiche une demande d’autorisation en haut de la fenêtre, puis réessayez.':'La caméra n’est pas accessible ici. Touchez « '+(petit?'Importer':'Choisir une photo')+' ».');return false}
 }
 function beep(f,d){if(!S.son||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
 function wake(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
-function grab(src,w,h){const k=Math.min(1,3600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function grab(src,w,h){const k=Math.min(1,Math.sqrt(12.4e6/(w*h))),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return c}
 async function shoot(){
   if(!$('set').hidden)panel(false);
   busy=true;stop=false;ui();$('stage').scrollIntoView({block:'nearest',behavior:'smooth'});say('Souriez !');
@@ -408,7 +412,8 @@ async function shoot(){
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');
   shut();await draw();say('C’est dans la boîte ! Pensez à enregistrer.');
 }
-$('main').onclick=async()=>{wake();if(busy){stop=true;return}if(stream)return shoot();$('main').disabled=true;await openCam();$('main').disabled=false};
+$('main').onclick=async()=>{wake();if(busy){stop=true;return}if(stream)return shoot();if(petit&&shot){shot=null;if(S.fmt==='entier')S.fmt='haut';orienter();draw();say('Choisissez : photo en direct ou Photo HD.');return} // retour au choix du départ
+  $('main').disabled=true;await openCam();$('main').disabled=false};
 const panel=o=>{$('set').hidden=!o;$('more').setAttribute('aria-expanded',o);if(o&&innerWidth<900)$('set').scrollIntoView({behavior:'smooth',block:'start'});if(!o)$('more').focus()};
 $('more').onclick=()=>panel($('set').hidden);$('close').onclick=()=>panel(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('set').hidden)panel(false)});
@@ -441,11 +446,11 @@ D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement)plein(false)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&B.classList.contains('full')&&!D.fullscreenElement&&$('set').hidden)plein(false)});
 $('off').onclick=()=>{shut();draw();say(shot?'Caméra coupée, votre photo est toujours là.':'Caméra coupée.')};
 $('flip').onclick=()=>{face=face==='user'?'environment':'user';shut();openCam()};
-$('pick').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
+$('pick').onclick=()=>$('file').click();$('hd').onclick=()=>$('cam').click();
+$('file').onchange=$('cam').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
-  try{im.src=u;await im.decode();shot=grab(im,im.naturalWidth,im.naturalHeight);shut();await draw();say('Votre photo est prête. Vous pouvez encore changer de thème.')}
+  try{im.src=u;await im.decode();shot=grab(im,im.naturalWidth,im.naturalHeight);if(S.fmt!=='carre')S.fmt='entier';shut();await draw();say('Votre photo est prête. Vous pouvez encore changer de thème.')}
   catch{say('Cette photo n’a pas pu être lue. Essayez-en une autre.')}
   URL.revokeObjectURL(u);
 };
@@ -478,7 +483,7 @@ function ui(){
   $('out').hidden=!done;$('save').hidden=!done;$('live').hidden=!stream;
   $('main').textContent=busy?'Arrêter':stream?'Prendre la photo':done?'Refaire une photo':'Ouvrir le rideau';
   $('main').className=done?'alt':'big';
-  $('flip').hidden=!tel||!stream||busy;$('off').hidden=!stream||busy;$('cams').hidden=tel;$('aide').hidden=S.src!=='iphone';$('pick').hidden=busy||!!stream;$('more').hidden=$('full').hidden=$('themes').hidden=busy;
+  $('flip').hidden=!tel||!stream||busy;$('off').hidden=!stream||busy;$('cams').hidden=tel;$('aide').hidden=S.src!=='iphone';$('pick').hidden=busy||!!stream;$('hd').hidden=!petit||busy||!!stream||done;$('more').hidden=$('full').hidden=$('themes').hidden=busy;
   if(petit){$('flip').textContent='Caméra';$('pick').textContent='Importer';if(done){$('main').textContent='Refaire';if(B.classList.contains('full'))$('pick').hidden=true}}
   $('cols').hidden=S.theme!=='aucun';$('cap').placeholder=THEME[S.theme].t||'Votre texte';$('cap').disabled=!S.txt;
   document.querySelectorAll('.opts[data-k] button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.k])===b.dataset.v));
@@ -497,7 +502,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='6';
+const V='7';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
