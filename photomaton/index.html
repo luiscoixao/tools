@@ -225,7 +225,7 @@ function gift(x,a,b,w,h,c,rib){x.fillStyle=c;x.fillRect(a,b-h,w,h);x.fillStyle='
 /* ---------- décors (G : W,H total, m marge, bot bas de la photo) ---------- */
 function noel(x,G){
   const R=rng(7),{W,H,m,bot}=G,Y=t=>m*.55+Math.sin(t*Math.PI*3)**2*m*.75;
-  for(let i=0;i<46;i++){const s=R()<.5;dot(x,s?R()*W*.16:W-R()*W*.16,m*2+R()*(bot-m*2),4+R()*9,'#ffffffd8')}
+  for(let i=0;i<24;i++){const s=R()<.5;dot(x,s?R()*W*.16:W-R()*W*.16,m*2+R()*(bot-m*2),3+R()*5,'#ffffff40')}
   [[.06,.34],[.95,.42],[.05,.6],[.94,.66]].forEach(([a,b],i)=>flake(x,a*W,(G.plein?b*.4:b)*bot,40+i%2*14,i));
   // guirlande de sapin
   x.lineCap='round';
@@ -513,7 +513,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='8';
+const V='9';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
