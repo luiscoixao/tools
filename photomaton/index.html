@@ -71,6 +71,7 @@ h1{position:relative;margin:0;background:var(--sun);color:#1c1212;font:400 clamp
     </div>
     <p id="msg" role="status">Choisissez un thème, puis prenez la photo.</p>
     <div class="act">
+      <div class="opts" id="usage" data-k="fmt" role="group" aria-label="Usage de l’image" hidden></div>
       <button class="big" id="save" hidden>Enregistrer</button>
       <button class="big" id="main">Ouvrir le rideau</button>
       <button class="alt" id="flip" hidden>Changer de caméra</button>
@@ -132,8 +133,10 @@ body.tel.full #msg{flex:none;margin:6px 8px;font-size:14px;line-height:1.3;min-h
 body.tel.full .act{flex:none;gap:8px 6px;padding:0 4px}
 body.tel.full .act button{min-height:44px;padding:6px 11px;font-size:14px}
 body.tel.full .act .big{font-size:16px;padding:8px 16px;min-height:48px}
+#usage{flex-wrap:nowrap;align-items:center;gap:4px;background:var(--panel);border-radius:14px;padding:4px}#usage button{white-space:nowrap}
+body.tel.full #usage button{padding:4px 8px;font-size:13px;min-height:40px}
 body.tel.full .act::before{content:"";order:1;flex-basis:100%;height:0;margin-top:-8px}
-body.tel.full .act button:not(.big){order:2}
+body.tel.full .act>button:not(.big){order:2}
 body.tel.full #off{display:none}
 body.tel.full #live{top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px)}
 body.tel.full .cab .opts[data-k=theme]{display:none}
@@ -174,26 +177,24 @@ const THEME={
   noel:{l:'Noël',t:'Joyeux Noël',bg:'#b5171c',fg:'#fff',d:noel},
   an:{l:'Nouvel An',t:'Bonne année '+an,bg:'#141b4d',fg:'#ffdf6b',d:nouvelAn},
   anniv:{l:'Anniversaire',t:'Joyeux anniversaire',bg:'#ff7fa5',fg:'#fff',d:anniv},
-  pt:{l:'Portugal',t:'Viva Portugal',bg:'#fff',fg:'#174a9c',d:portugal},
+  pt:{l:'Portugal',t:'Viva Portugal',bg:'#ffffff',fg:'#174a9c',d:portugal},
   ete:{l:'Été',t:'Bel été',bg:'#ffc93c',fg:'#0b4f7d',d:ete},
   love:{l:'Amour',t:'Avec amour',bg:'#ffe3ea',fg:'#c4183f',d:amour}
 };
 const OPT={
   theme:Object.entries(THEME).map(([k,v])=>[k,v.l]),
-  fmt:[['haut','Grand portrait'],['portrait','Portrait'],['carre','Carré'],['paysage','Paysage'],['entier','Photo entière']],
+  fmt:[['ecran','Écran'],['impr','Impression 10 × 15'],['carre','Carré'],['entier','Photo entière']],
   mood:[['nat','Naturel'],['nb','Noir et blanc'],['sepia','Sépia'],['70','Années 70'],['vif','Couleurs vives']],
   col:[['#ffffff','Blanc'],['#161212','Noir'],['#ffd21f','Jaune'],['#c9211e','Rouge'],['#174fb8','Bleu'],['#f5b5c8','Rose']],
   src:[['ordi','Ordinateur'],['iphone','iPhone']],
   sec:[[3,'3 s'],[5,'5 s'],[10,'10 s']]
 };
-const HOLE={haut:[1200,1850],portrait:[1200,1500],carre:[1300,1300],paysage:[1760,1100]};
+const HOLE={carre:[1300,1300]};
 const MOOD={nat:[],nb:[['grayscale',1],['contrast',1.12]],sepia:[['sepia',.85]],'70':[['sepia',.35],['saturate',1.25],['contrast',.92]],vif:[['saturate',1.35],['contrast',1.05]]};
 const TOG=[['txt','Texte'],['date','Date'],['son','Son'],['mir','Effet miroir']];
-const S={theme:now.getMonth()===11?'noel':'aucun',fmt:'portrait',mood:'nat',col:'#ffffff',src:'ordi',sec:3,cap:'',txt:true,date:true,son:true,mir:false};
+const S={theme:now.getMonth()===11?'noel':'aucun',fmt:'ecran',mood:'nat',col:'#ffffff',src:'ordi',sec:3,cap:'',txt:true,date:true,son:true,mir:false};
 try{const o=JSON.parse(localStorage.getItem('photomaton')||'{}');
   for(const k in S)if(typeof o[k]===typeof S[k]&&(!OPT[k]||OPT[k].some(x=>x[0]===o[k])))S[k]=o[k]}catch{}
-// écran large : paysage par défaut (une seule fois, ensuite le choix est gardé)
-try{if(innerWidth>=900&&!localStorage.getItem('photomaton-large')){S.fmt='paysage';localStorage.setItem('photomaton-large','1');localStorage.setItem('photomaton',JSON.stringify(S))}}catch{S.fmt=innerWidth>=900?'paysage':S.fmt}
 const keep=()=>{try{localStorage.setItem('photomaton',JSON.stringify(S))}catch{}};
 let shot=null,stream=null,face='user',busy=false,stop=false,audio=null,blob=null,turn=0;
 const video=$('video'),wait=ms=>new Promise(r=>setTimeout(r,ms)),say=t=>$('msg').textContent=t;
@@ -225,7 +226,7 @@ function gift(x,a,b,w,h,c,rib){x.fillStyle=c;x.fillRect(a,b-h,w,h);x.fillStyle='
 function noel(x,G){
   const R=rng(7),{W,H,m,bot}=G,Y=t=>m*.55+Math.sin(t*Math.PI*3)**2*m*.75;
   for(let i=0;i<46;i++){const s=R()<.5;dot(x,s?R()*W*.16:W-R()*W*.16,m*2+R()*(bot-m*2),4+R()*9,'#ffffffd8')}
-  [[.06,.34],[.95,.42],[.05,.6],[.94,.66]].forEach(([a,b],i)=>flake(x,a*W,b*bot,40+i%2*14,i));
+  [[.06,.34],[.95,.42],[.05,.6],[.94,.66]].forEach(([a,b],i)=>flake(x,a*W,(G.plein?b*.4:b)*bot,40+i%2*14,i));
   // guirlande de sapin
   x.lineCap='round';
   for(let i=0;i<1700;i++){const t=R(),a=t*W,b=Y(t),q=R()*T,l=26+R()*34;x.strokeStyle=['#0f4a2a','#17683b','#2a8a50'][i*3/1700|0];x.lineWidth=5;x.beginPath();x.moveTo(a,b);x.lineTo(a+Math.cos(q)*l,b+Math.sin(q)*l*.85);x.stroke()}
@@ -300,26 +301,36 @@ function amour(x,G){
 }
 
 /* ---------- composition ---------- */
+function lignes(){return [S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date?now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];}
+// la photo (ou la façon de tenir l'appareil) est-elle en largeur ?
+function large(){return shot&&!stream?shot.width>=shot.height:petit?matchMedia('(orientation:landscape)').matches:innerWidth>=innerHeight}
 function geo(){
+  if(S.fmt==='ecran'||S.fmt==='impr'){ // photo jusqu'aux bords, décor posé dessus : 16/9 pour l'écran, 3/2 exact pour un tirage 10 × 15
+    const L=S.fmt==='ecran'?2560:2160,W=large()?L:1440,H=large()?1440:L,bas=S.fmt==='ecran'?250:300; // plus de marge en bas pour l'impression
+    return{w:W,h:H,px:0,py:0,m:96,bot:H-bas,W,H,plein:true,lines:lignes()};}
   let [w,h]=HOLE[S.fmt]||[1200,1600];const m=96,th=S.theme!=='aucun';
   if(S.fmt==='entier'&&shot&&!stream){const k=Math.sqrt(1.92e6/(shot.width*shot.height));w=Math.max(900,Math.round(shot.width*k));h=Math.round(w*shot.height/shot.width)} // la photo sans recadrage
   const bot=h+m;
-  const lines=[S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date?now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];
-  return{w,h,m,bot,lines,W:w+2*m,H:bot+(th?250:lines.some(Boolean)?200:m)};
+  const lines=lignes();
+  return{w,h,px:m,py:m,m,bot,lines,W:w+2*m,H:bot+(th?250:lines.some(Boolean)?200:m)};
 }
 function silhouette(x,G){
-  x.save();x.beginPath();x.rect(G.m,G.m,G.w,G.h);x.clip();x.fillStyle='#cfdbe6';x.fillRect(G.m,G.m,G.w,G.h);
-  const a=G.W/2,b=G.m+G.h*.46,r=Math.min(G.w,G.h)*.17;x.fillStyle='#7f90a1';x.beginPath();x.ellipse(a,b+r*3.4,r*2.1,r*2.3,0,0,T);x.fill();dot(x,a,b,r+14,'#cfdbe6');dot(x,a,b,r,'#7f90a1');x.restore();
+  x.save();x.beginPath();x.rect(G.px,G.py,G.w,G.h);x.clip();x.fillStyle='#cfdbe6';x.fillRect(G.px,G.py,G.w,G.h);
+  const a=G.W/2,b=G.py+G.h*.46,r=Math.min(G.w,G.h)*.17;x.fillStyle='#7f90a1';x.beginPath();x.ellipse(a,b+r*3.4,r*2.1,r*2.3,0,0,T);x.fill();dot(x,a,b,r+14,'#cfdbe6');dot(x,a,b,r,'#7f90a1');x.restore();
 }
 function paint(x,G,photo,theme=S.theme){
   const t=THEME[theme],bg=t.bg||S.col;
   x.fillStyle=bg;x.fillRect(0,0,G.W,G.H);
-  if(photo==='vide')silhouette(x,G);else if(photo)x.drawImage(photo,G.m,G.m,G.w,G.h);else x.clearRect(G.m,G.m,G.w,G.h);
+  if(photo==='vide')silhouette(x,G);else if(photo)x.drawImage(photo,G.px,G.py,G.w,G.h);else x.clearRect(G.px,G.py,G.w,G.h);
+  if(G.plein){ // fondu de la couleur du thème sous le texte
+    if(G.lines.some(Boolean)){const g=x.createLinearGradient(0,G.bot-70,0,G.H);g.addColorStop(0,bg+'00');g.addColorStop(.32,bg+'d8');g.addColorStop(.6,bg);g.addColorStop(1,bg);x.fillStyle=g;x.fillRect(0,G.bot-70,G.W,G.H-G.bot+70)}
+    if(!t.d){x.strokeStyle=bg;x.lineWidth=110;x.strokeRect(0,0,G.W,G.H)}
+  }
   x.save();t.d?.(x,G);x.restore();
   const[a,b]=G.lines,room=G.W-(t.d?620:2*G.m),fg=t.fg||(['#161212','#c9211e','#174fb8'].includes(bg)?'#fff':'#161212'),f=t.d?'Pacifico':'Righteous';
   x.textAlign='center';x.textBaseline='middle';x.fillStyle=theme==='ete'?'#0b4f7d':fg;
   const put=(s,z,y,ff)=>{x.font=`${z}px ${ff}, sans-serif`;const w=x.measureText(s).width;if(w>room)x.font=`${Math.floor(z*room/w)}px ${ff}, sans-serif`;x.fillText(s,G.W/2,y)};
-  const mid=(G.bot+G.H)/2+(t.d?14:0);
+  const mid=t.d||G.plein?G.bot+139:(G.bot+G.H)/2;
   if(a)put(a,t.d?86:78,b?mid-(t.d?41:30):mid,f);
   if(b)put(b,38,a?mid+(t.d?67:58):mid,'Righteous');
 }
@@ -331,7 +342,7 @@ function matrix(op,a){
 }
 function developed(G0,q){const G={w:Math.round(G0.w*q),h:Math.round(G0.h*q)}; // recadrage centré, miroir, ambiance
   const c=document.createElement('canvas');c.width=G.w;c.height=G.h;const x=c.getContext('2d'),k=Math.max(G.w/shot.width,G.h/shot.height);
-  x.imageSmoothingQuality='high';x.translate(G.w/2,G.h/2);x.scale(S.mir?-k:k,k);x.drawImage(shot,-shot.width/2,-shot.height/2);
+  x.imageSmoothingQuality='high';x.translate(G.w/2,(G.h-shot.height*k)*.35);x.scale(S.mir?-k:k,k);x.drawImage(shot,-shot.width/2,0); // on coupe surtout en bas, pour garder les têtes
   const ops=MOOD[S.mood].map(o=>matrix(...o));if(!ops.length)return c;
   const im=x.getImageData(0,0,G.w,G.h),d=new Uint8ClampedArray(im.data.buffer);
   for(let i=0;i<d.length;i+=4)for(const m of ops){const r=d[i],g=d[i+1],b=d[i+2];
@@ -341,9 +352,10 @@ function developed(G0,q){const G={w:Math.round(G0.w*q),h:Math.round(G0.h*q)}; //
 async function draw(){
   const me=++turn,G=geo(),st=$('stage');
   st.style.setProperty('--r',G.W/G.H);
-  Object.assign(video.style,{left:G.m/G.W*100+'%',top:G.m/G.H*100+'%',width:G.w/G.W*100+'%',height:G.h/G.H*100+'%',filter:MOOD[S.mood].map(([o,a])=>`${o}(${a})`).join(' ')||'none'});
+  Object.assign(video.style,{objectPosition:'50% 35%',left:G.px/G.W*100+'%',top:G.py/G.H*100+'%',width:G.w/G.W*100+'%',height:G.h/G.H*100+'%',filter:MOOD[S.mood].map(([o,a])=>`${o}(${a})`).join(' ')||'none'});
   const cv=$('deco');cv.width=G.W;cv.height=G.H;paint(cv.getContext('2d'),G,stream?null:'vide');
   if(!shot){blob=null;ui();return}
+  $('save').disabled=true;
   const f=document.createElement('canvas');const q=Math.max(1,Math.min(shot.width/G.w,shot.height/G.h,Math.sqrt(12e6/(G.W*G.H)))); // photo détaillée : image finale plus grande
   f.width=Math.round(G.W*q);f.height=Math.round(G.H*q);const fx=f.getContext('2d');fx.scale(q,q);paint(fx,G,developed(G,q));
   const b=await new Promise(r=>f.toBlob(r,'image/jpeg',.98));
@@ -396,7 +408,7 @@ async function openCam(){
     if(!video.videoWidth)throw 0;
     const f=st.getVideoTracks()[0].getSettings().facingMode;
     video.style.transform=(f||face)==='environment'?'none':'scaleX(-1)';
-if(S.fmt==='entier'){S.fmt=petit?'haut':'paysage'}orienter();draw();say(manque?'iPhone introuvable : la caméra de l’ordinateur est utilisée. Voyez l’aide dans Réglages.':'Placez-vous dans le décor, puis prenez la photo.');return true;
+if(S.fmt==='entier')S.fmt='ecran';draw();say(manque?'iPhone introuvable : la caméra de l’ordinateur est utilisée. Voyez l’aide dans Réglages.':'Placez-vous dans le décor, puis prenez la photo.');return true;
   }catch(e){shut();draw();say(e?.message==='attente'?'La caméra ne répond pas. Regardez si le navigateur affiche une demande d’autorisation en haut de la fenêtre, puis réessayez.':'La caméra n’est pas accessible ici. Touchez « '+(petit?'Importer':'Choisir une photo')+' ».');return false}
 }
 function beep(f,d){if(!S.son||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
@@ -410,9 +422,9 @@ async function shoot(){
   if(stop||!stream){if(stream)say('Compte à rebours arrêté.');ui();return}
   shot=grab(video,video.videoWidth,video.videoHeight);beep(1200,.25);
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');
-  shut();await draw();say('C’est dans la boîte ! Pensez à enregistrer.');
+  shut();await draw();say('Écran ou impression ? Choisissez, puis enregistrez.');
 }
-$('main').onclick=async()=>{wake();if(busy){stop=true;return}if(stream)return shoot();if(petit&&shot){shot=null;if(S.fmt==='entier')S.fmt='haut';orienter();draw();say('Choisissez : photo en direct ou Photo HD.');return} // retour au choix du départ
+$('main').onclick=async()=>{wake();if(busy){stop=true;return}if(stream)return shoot();if(petit&&shot){shot=null;if(S.fmt==='entier')S.fmt='ecran';draw();say('Choisissez : photo en direct ou Photo HD.');return} // retour au choix du départ
   $('main').disabled=true;await openCam();$('main').disabled=false};
 const panel=o=>{$('set').hidden=!o;$('more').setAttribute('aria-expanded',o);if(o&&innerWidth<900)$('set').scrollIntoView({behavior:'smooth',block:'start'});if(!o)$('more').focus()};
 $('more').onclick=()=>panel($('set').hidden);$('close').onclick=()=>panel(false);
@@ -422,8 +434,7 @@ const B=document.body,D=document;
 const petit=tel&&Math.min(screen.width,screen.height)<600;B.classList.toggle('tel',petit);
 // téléphone : le format suit la façon dont on le tient (sauf si on a choisi « Carré »)
 function orienter(){
-  if(!petit||!B.classList.contains('full')||S.fmt==='carre'||busy||(shot&&!stream))return;
-  const f=matchMedia('(orientation:landscape)').matches?'paysage':'haut';if(S.fmt!==f){S.fmt=f;draw()}
+  if(!petit||busy||(shot&&!stream))return;draw();
 }
 matchMedia('(orientation:landscape)').addEventListener('change',orienter);
 $('themes').onclick=()=>B.classList.toggle('th');
@@ -450,7 +461,7 @@ $('pick').onclick=()=>$('file').click();$('hd').onclick=()=>$('cam').click();
 $('file').onchange=$('cam').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
-  try{im.src=u;await im.decode();shot=grab(im,im.naturalWidth,im.naturalHeight);if(S.fmt!=='carre')S.fmt='entier';shut();await draw();say('Votre photo est prête. Vous pouvez encore changer de thème.')}
+  try{im.src=u;await im.decode();shot=grab(im,im.naturalWidth,im.naturalHeight);shut();await draw();say('Écran ou impression ? Choisissez, puis enregistrez.')}
   catch{say('Cette photo n’a pas pu être lue. Essayez-en une autre.')}
   URL.revokeObjectURL(u);
 };
@@ -467,7 +478,7 @@ if(inClaude)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
 const HOLD='Appuyez longuement sur la photo (ou clic droit) pour l’enregistrer.';
 $('save').onclick=async()=>{
   if(!blob)return;const t=new Date(),p=n=>String(n).padStart(2,'0');
-  const name=`photomaton-${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}-${p(t.getHours())}h${p(t.getMinutes())}m${p(t.getSeconds())}.jpg`;
+  const name=`photomaton-${{ecran:'ecran-',impr:'impression-'}[S.fmt]||''}${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}-${p(t.getHours())}h${p(t.getMinutes())}m${p(t.getSeconds())}.jpg`;
   try{
     if(inClaude){if(!dl){say(HOLD);return}await dl.save({filename:name,data:blob});say('Photo enregistrée.');return}
     const f=new File([blob],name,{type:'image/jpeg'});
@@ -478,7 +489,7 @@ $('save').onclick=async()=>{
 
 /* ---------- réglages ---------- */
 function ui(){
-  const done=!!(shot&&blob&&!stream);
+  const done=!!(shot&&blob&&!stream);$('save').disabled=false;$('usage').hidden=!done;
   $('stage').classList.toggle('open',!!stream||done);
   $('out').hidden=!done;$('save').hidden=!done;$('live').hidden=!stream;
   $('main').textContent=busy?'Arrêter':stream?'Prendre la photo':done?'Refaire une photo':'Ouvrir le rideau';
@@ -489,11 +500,11 @@ function ui(){
   document.querySelectorAll('.opts[data-k] button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.k])===b.dataset.v));
   document.querySelectorAll('#tog button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.v]));
 }
-document.querySelectorAll('.opts[data-k]').forEach(box=>{const k=box.dataset.k;OPT[k].forEach(([v,l])=>{
+document.querySelectorAll('.opts[data-k]').forEach(box=>{const k=box.dataset.k;(box.id==='usage'?[['ecran','🖥️ Écran'],['impr','🖨️ Impression']]:OPT[k]).forEach(([v,l])=>{
   const b=document.createElement('button');b.dataset.v=v;
   if(k==='col'){b.className='sw';b.style.setProperty('--c',v);b.setAttribute('aria-label',l);b.title=l}
   else if(k==='theme'){ // vignette du décor
-    const G={w:1300,h:1000,m:96,bot:1096,W:1492,H:1346,lines:['','']},f=document.createElement('canvas'),c=document.createElement('canvas');f.width=G.W;f.height=G.H;paint(f.getContext('2d'),G,'vide',v);
+    const G={w:1300,h:1000,m:96,px:96,py:96,bot:1096,W:1492,H:1346,lines:['','']},f=document.createElement('canvas'),c=document.createElement('canvas');f.width=G.W;f.height=G.H;paint(f.getContext('2d'),G,'vide',v);
     c.width=240;c.height=Math.round(240*G.H/G.W);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(f,0,0,c.width,c.height);b.append(c,l)}
   else b.textContent=l;
   b.onclick=()=>{S[k]=v;keep();if(k==='src'&&stream&&!busy){shut();openCam()}else draw()};box.append(b)})});
@@ -502,7 +513,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='7';
+const V='8';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
