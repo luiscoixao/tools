@@ -57,7 +57,7 @@ const MAP={"s2n1": "12323311",
  "u8": "23322241",
  "u9": "23333322"};
 const css=document.createElement('style');css.textContent=`
-.fo-q{background:#f5f3ff;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.45;color:#3b0764}
+.fo-ex{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:10px 12px;margin:14px 0 4px;text-align:left}.fo-ext{font-weight:800;color:#15803d;font-size:14px}.fo-st{margin:6px 0;font-size:15px;line-height:1.45;color:#1e293b}.fo-ex .fo-q{background:#fff}.fo-q{background:#f5f3ff;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.45;color:#3b0764}
 .fo-btn{display:block;width:100%;border:2px solid #ddd6fe;background:#fff;color:#5b21b6;border-radius:14px;padding:12px;margin-top:10px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
 .fo-lv{border:1.5px solid #e5e7eb;border-radius:16px;margin:0 0 10px;background:#fff;overflow:hidden}
 .fo-lv summary{padding:14px;font-weight:800;font-size:17px;color:#1e1b4b;cursor:pointer}
@@ -66,7 +66,7 @@ const css=document.createElement('style');css.textContent=`
 
 /* la partie du cours utile à l'exercice i du chapitre id (null si la fiche est déjà courte ou l'exercice inconnu) */
 function part(id,i){const c=window.COURS&&COURS[id],m=MAP[id];if(!c||!m||i==null)return null;return c.s[+m[i]-1]||null;}
-function partHTML(x){return `${x.x?`<div class="cr-x">${x.x}</div>`:''}${x.fig?`<div class="cr-fig">${x.fig}</div>${x.cap?`<div class="cr-cap">${x.cap}</div>`:''}`:''}${x.box?`<div class="cr-box">${x.box}</div>`:''}${x.ex?`<div class="cr-ex">${x.ex}</div>`:''}`;}
+function partHTML(x){return `${x.x?`<div class="cr-x">${x.x}</div>`:''}${x.fig?`<div class="cr-fig">${x.fig}</div>${x.cap?`<div class="cr-cap">${x.cap}</div>`:''}`:''}${x.box?`<div class="cr-box">${String(x.box).split(/<br>|\s·\s/).map(t=>t.trim()).filter(Boolean).map(t=>`<div style="padding:3px 0;border-bottom:1px dashed #d1fae5">${t}</div>`).join('')}</div>`:''}${x.ex?`<div class="cr-ex">${x.ex}</div>`:''}`;}
 
 /* ne garder que les lignes du cours qui servent vraiment à la question (ex. « 2eˣ » → la dérivée de eˣ et la règle (ku)' = ku') */
 const NRM=t=>String(t).replace(/<[^>]+>/g,' ').replace(/\$/g,'').replace(/\\dfrac\{?1\}?\{?x\}?|\\frac\{?1\}?\{?x\}?/g,'1/x').replace(/\\sqrt\s*\{?x\}?/g,'√x').replace(/e\^\{?x\}?/g,'eˣ').replace(/\\ln/g,'ln').replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/x\^\{?2\}?/g,'x²').replace(/x\^\{?3\}?/g,'x³').replace(/x\^\{?([4-9])\}?/g,'xⁿ').replace(/\\,|\\;/g,' ');
@@ -95,11 +95,20 @@ const card=(o,top,title,body)=>`<div class="rcard" style="--k:${o.c.c[1]}"><div 
 const full=o=>`${o.n.ruleFig?`<div class="lfig">${o.n.ruleFig}</div>`:''}<div class="rc-b">${o.n.rule}</div>`;
 const top0=()=>{const e=$('sheet');if(e)e.scrollTop=0;};
 
-/* bouton « Cours » d'un exercice */
-window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0;
-  if(!x){sheet(card(o,'📖 Cours',o.n.title,full(o))+'<p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l\'exercice.</p>');return;}
-  const q=String(s.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table[\s\S]*?<\/table>/g,'');
-  const focus=()=>{sheet(card(o,'📖 Le cours pour cette question',x.t,`<div class="fo-q"><b>Ta question :</b> ${q}</div><div class="rc-b">${partHTML(x)}</div>`)+
+/* bouton « Cours » d'un exercice : la règle utile + un exemple résolu du même type, avec d'autres nombres */
+const strip=t=>String(t||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<table[\s\S]*?<\/table>/g,'');
+function twin(s){if(s.seqIdx==null||typeof seqItem!=='function')return null;const q0=strip(s.q).replace(/\s+/g,' ').trim();
+  for(let k=0;k<12;k++){let it;try{it=seqItem(s.nid,s.seqIdx);}catch(e){return null;}
+    if(!it||!it.steps||!it.steps.length)return null;const q1=strip(it.q).replace(/\s+/g,' ').trim();
+    const a0=String((s.a&&s.a[0])||''),a1=String(it.a&&it.a[0]||'');if(q1!==q0&&a1!==a0)return it;}
+  return null;}
+function twinHTML(it){const st=it.steps.map((x,i)=>Array.isArray(x)?`<div class="fo-st"><b>${i+1}. ${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st"><b>${i+1}.</b> ${x}</div>`).join('');
+  return `<div class="fo-ex"><div class="fo-ext">🧪 La même question, avec d'autres nombres, résolue pas à pas</div><div class="fo-q" style="margin:6px 0">${it.q}</div>${st}<div class="fo-st" style="color:#15803d"><b>Réponse :</b> ${it.a[0]}</div><div class="muted" style="font-size:.88em;margin-top:6px">Fais pareil avec tes nombres à toi.</div></div>`;}
+function keyHTML(s){const st=(s.steps||[]).slice(0,-1);if(!st.length)return '';return `<div class="fo-ex" style="background:#fffbeb;border-color:#fde68a"><div class="fo-ext" style="color:#b45309">🔑 Ce qu'il faut savoir pour répondre</div>${st.map(x=>Array.isArray(x)?`<div class="fo-st"><b>${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st">${x}</div>`).join('')}<div class="muted" style="font-size:.88em;margin-top:6px">À toi de conclure.</div></div>`;}
+window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0,tw=twin(s),ky=tw?'':keyHTML(s);
+  if(!x&&!tw&&!ky){sheet(card(o,'📖 Cours',o.n.title,full(o))+'<p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l\'exercice.</p>');return;}
+  const q=strip(s.q);
+  const focus=()=>{sheet(card(o,'📖 Le cours pour cette question',x?x.t:o.n.title,`<div class="fo-q"><b>Ta question :</b> ${q}</div>${x?`<div class="rc-b">${partHTML(x)}</div>`:''}${tw?twinHTML(tw):ky}`)+
       `<button class="fo-btn" id="foAll">📄 Voir la fiche complète</button><p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l'exercice.</p>`);
     top0();$('foAll').onclick=()=>{sheet(card(o,'📄 Fiche complète',o.n.title,full(o))+'<button class="fo-btn" id="foBack">← Revenir à l\'essentiel</button>');top0();$('foBack').onclick=focus;};};
   focus();};
