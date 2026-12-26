@@ -103,15 +103,29 @@ function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-
 function curio(){const p=PP(),H=p.filC=p.filC||[];let i,k=0;do{i=R(0,CURIO.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>CURIO.length-4)H.shift();
   const c=CURIO[i];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3]};}
 
+const X=window.FILX||{};if(X.curio)CURIO.push(...X.curio);if(X.enig)ENIG.push(...X.enig);
+function nohist(key,L){const p=PP(),H=p[key]=p[key]||[];let i,k=0;do{i=R(0,L-1);}while(H.includes(i)&&k++<60);H.push(i);while(H.length>Math.max(1,L-4))H.shift();return i;}
+function vf(){const L=X.vf||[];if(!L.length)return calc();const e=L[nohist('filV',L.length)];return {kind:'vf',tag:'✔️ Vrai ou faux ?',q:e[0],good:e[1]?'Vrai':'Faux',opts:['Vrai','Faux'],why:e[2],row:1};}
+function ordre(){const L=X.ordre||[];if(!L.length)return calc();const e=L[nohist('filO',L.length)];return {kind:'ordre',tag:'📏 Ordre de grandeur',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function erreur(){const L=X.erreur||[];if(!L.length)return calc();const e=L[nohist('filR',L.length)];return {kind:'erreur',tag:'🕵️ Erreur cachée',q:`Cette ligne contient une erreur :<div style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.1em;text-decoration:line-through;text-decoration-color:#f87171">${e[0]}</div>Quelle est la bonne version ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function cmp(){const L=X.cmp||[];if(!L.length)return calc();const e=L[nohist('filP',L.length)];const [a,va,b,vb]=Math.random()<.5?e:[e[2],e[3],e[0],e[1]];
+  const f=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('fr-FR'):String(Math.round(v*1000)/1000).replace('.',',');
+  return {kind:'cmp',tag:'⚖️ Le plus grand ?',q:'Lequel est le plus grand ?',good:va>vb?a:b,opts:[a,b],row:1,big:1,why:`${a} ≈ ${f(va)} et ${b} ≈ ${f(vb)}.`};}
+const FN=[['x²',x=>x*x],['−x²',x=>-x*x],['x³',x=>x**3],['√x',x=>x<0?NaN:Math.sqrt(x)],['1/x',x=>Math.abs(x)<.08?NaN:1/x],['eˣ',x=>Math.exp(x)],['ln x',x=>x<=0.02?NaN:Math.log(x)],['|x|',x=>Math.abs(x)],['2x + 1',x=>2*x+1],['−x + 2',x=>-x+2],['sin x',x=>Math.sin(x*1.5)],['3 (constante)',x=>3]];
+const FWHY={'x²':'Parabole tournée vers le haut, sommet en (0 ; 0).','−x²':'Parabole tournée vers le bas : le signe moins retourne la courbe.','x³':'Monte toujours, passe par (0 ; 0) en s\'aplatissant, négative pour x < 0.','√x':'N\'existe que pour x ≥ 0, monte de moins en moins vite.','1/x':'Deux branches (hyperbole), jamais de valeur en x = 0.','eˣ':'Toujours au-dessus de l\'axe, passe par (0 ; 1), explose vers la droite.','ln x':'N\'existe que pour x > 0, passe par (1 ; 0), monte lentement.','|x|':'Un V : la valeur absolue rend tout positif.','2x + 1':'Une droite qui monte (pente 2) et coupe l\'axe vertical en 1.','−x + 2':'Une droite qui descend (pente −1) et coupe l\'axe vertical en 2.','sin x':'Une vague qui oscille entre −1 et 1.','3 (constante)':'Une droite horizontale : la valeur ne change jamais.'};
+function mini(f){let d='',pen=false;for(let i=0;i<=80;i++){const x=-3+i*6/80,y=f(x);if(!isFinite(y)||Math.abs(y)>4.5){pen=false;continue;}const X=5+i*1.125,Y=45-y*8.5;d+=(pen?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);pen=true;}
+  return `<svg viewBox="0 0 100 90" width="100%" height="76" style="display:block"><line x1="0" y1="45" x2="100" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="50" y1="0" x2="50" y2="90" stroke="#94a3b8" stroke-width="1"/><path d="${d}" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/></svg>`;}
+function graph(){const idx=shuf(FN.map((_,i)=>i)).slice(0,3),g=FN[idx[0]];const H={};idx.forEach(i=>H[FN[i][0]]=mini(FN[i][1]));
+  return {kind:'graph',tag:'📈 Quelle courbe ?',q:`Quelle courbe représente <b>f(x) = ${g[0]}</b> ?`,good:g[0],opts:shuf(idx.map(i=>FN[i][0])),optH:H,why:FWHY[g[0]]};}
 /* ---------- état ---------- */
 let F=null;
 function today(){return new Date().toISOString().slice(0,10);}
 function next(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2]].filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
-  c=kind==='defi'?defi():kind==='calc'?calc():kind==='enig'?enig():curio();F.last=c.kind;
+  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph})[kind]();F.last=c.kind;
   if(gold&&c.kind!=='curio')c.gold=true;return c;}
 
 /* ---------- rendu ---------- */
@@ -119,6 +133,8 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:84px 22px 70px;box-sizing:border-box;color:#fff;position:relative}
 #fil .fc.defi{background:linear-gradient(160deg,#4c1d95,#1e1b4b)}#fil .fc.calc{background:linear-gradient(160deg,#0e7490,#082f49)}
 #fil .fc.enig{background:linear-gradient(160deg,#9d174d,#3b0764)}#fil .fc.curio{background:linear-gradient(160deg,#c2410c,#451a03)}
+#fil .fc.vf{background:linear-gradient(160deg,#1d4ed8,#172554)}#fil .fc.ordre{background:linear-gradient(160deg,#0f766e,#042f2e)}#fil .fc.erreur{background:linear-gradient(160deg,#b91c1c,#450a0a)}#fil .fc.cmp{background:linear-gradient(160deg,#6d28d9,#831843)}#fil .fc.graph{background:linear-gradient(160deg,#4338ca,#0c4a6e)}
+#fil .frow{display:flex;gap:10px}#fil .frow .fo{text-align:center}#fil .fo.gr{background:#fff;padding:6px}#fil .fo.gr.ok{background:#bbf7d0;border:4px solid #16a34a}#fil .fo.gr.ko{background:#fecaca;border:4px solid #dc2626}#fil .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
@@ -146,7 +162,7 @@ function cardEl(c,idx){const d=document.createElement('section');d.className='fc
     <button class="fo" style="text-align:center;margin-top:22px" data-c="1">🤔 Pourquoi ?</button><div class="fw">${c.why}</div><div class="fsw">fais glisser ↑</div>`;
     d.querySelector('.fo').onclick=e=>{e.target.style.display='none';d.querySelector('.fw').classList.add('on');d.querySelector('.fsw').classList.add('on');F.done++;add(1,false);bar();};return d;}
   d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${c.q}</div>
-    ${c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}<div class="fw"></div><div class="fsw">fais glisser pour la suite ↑</div>`;
+    ${c.optH?`<div class="fgrid">${c.opts.map(o=>`<button class="fo gr" data-v="${esc(o)}">${c.optH[o]}</button>`).join('')}</div>`:c.row?`<div class="frow">${c.opts.map(o=>`<button class="fo" style="${c.big?'font-size:24px;padding:22px 8px':''}" data-v="${esc(o)}">${o}</button>`).join('')}</div>`:c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}<div class="fw"></div><div class="fsw">fais glisser pour la suite ↑</div>`;
   d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));return d;}
 function add(n,gold){const p=PP();p.filStars=(p.filStars||0)+(gold?n*3:n);const t=today();if(p.filDay!==t){p.filDay=t;p.filN=0;}p.filN=(p.filN||0)+1;sv();}
 function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.dataset.v,ok=v===String(c.good);
