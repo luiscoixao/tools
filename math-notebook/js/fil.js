@@ -97,15 +97,14 @@ function calc(){const t=R(0,9),fm=v=>String(Math.round(v*100)/100).replace('.','
   return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why,timer:8};}
 
 /* ---------- défi tiré des chapitres ---------- */
-function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));
-  if(ids.length<3&&window.COURS)ids=ids.concat(Object.keys(COURS).filter(x=>/^(s2|p1)/.test(x)&&NOT(x)&&NOT(x).n.seq));return ids;}
+function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};const all=window.COURS?Object.keys(COURS):[];let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));const uni=ids.some(x=>/^u/.test(x));ids=ids.concat(all.filter(x=>(uni?/^(s2|p1|t|u)/:/^(s2|p1|t)/).test(x)&&NOT(x)&&NOT(x).n.seq));return [...new Set(ids)];}
 const sstrip=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\$/g,'');
-function defi(){const ids=myIds();for(let k=0;k<25;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);let it;try{it=seqItem(id,i);}catch(e){continue;}
+function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);if(seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
     if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
     const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;
     const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
-    return {kind:'defi',tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+    seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();return {kind:'defi',tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
@@ -130,15 +129,17 @@ function mini(f){let d='',pen=false;for(let i=0;i<=80;i++){const x=-3+i*6/80,y=f
   return `<svg viewBox="0 0 100 90" width="100%" height="76" style="display:block"><line x1="0" y1="45" x2="100" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="50" y1="0" x2="50" y2="90" stroke="#94a3b8" stroke-width="1"/><path d="${d}" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/></svg>`;}
 function graph(){const idx=shuf(FN.map((_,i)=>i)).slice(0,3),g=FN[idx[0]];const H={};idx.forEach(i=>H[FN[i][0]]=mini(FN[i][1]));
   return {kind:'graph',tag:'📈 Quelle courbe ?',q:`Quelle courbe représente <b>f(x) = ${g[0]}</b> ?`,good:g[0],opts:shuf(idx.map(i=>FN[i][0])),optH:H,why:FWHY[g[0]]};}
+function geo(){return window.FILGEO?FILGEO():calc();}
+function hist(){const L=window.FILHIST||[];if(!L.length)return curio();const e=L[nohist('filH',L.length)];return {kind:'hist',tag:'📜 Histoire des maths',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 /* ---------- état ---------- */
 let F=null;
 function today(){return new Date().toISOString().slice(0,10);}
 function next(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2]].filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
-  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph})[kind]();F.last=c.kind;
+  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist})[kind]();F.last=c.kind;
   if(gold&&c.kind!=='curio')c.gold=true;return c;}
 
 /* ---------- rendu ---------- */
@@ -149,6 +150,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.vf{background:linear-gradient(160deg,#1d4ed8,#172554)}#fil .fc.ordre{background:linear-gradient(160deg,#0f766e,#042f2e)}#fil .fc.erreur{background:linear-gradient(160deg,#b91c1c,#450a0a)}#fil .fc.cmp{background:linear-gradient(160deg,#6d28d9,#831843)}#fil .fc.graph{background:linear-gradient(160deg,#4338ca,#0c4a6e)}
 #fil .frow{display:flex;gap:10px}#fil .frow .fo{text-align:center;flex:1 1 0;min-width:0}#fil .fgrid .fo{min-width:0}#fil .fo.gr{background:#fff;padding:6px}#fil .fo.gr.ok{background:#bbf7d0;border:4px solid #16a34a}#fil .fo.gr.ko{background:#fecaca;border:4px solid #dc2626}#fil .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 #fil .fc.stp{justify-content:flex-start;overflow-y:auto}#fil .fc.stp .fi,#fil .fc.stp .ftx{display:none}#fil .fc.stp .ft{font-size:20px;margin:0 0 6px}#fil .fw svg{max-height:250px}
+#fil .fc.geo{background:linear-gradient(160deg,#0369a1,#1e1b4b)}#fil .fc.hist{background:linear-gradient(160deg,#92400e,#1c1917)}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
@@ -194,7 +196,7 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   else{F.combo=0;}
   const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?c.errs[v]+'<br><br>':'')+(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
   if(window.math)math(w);bar();
-  if(c.kind==='defi'&&c.nid){const p=PP();(p.filSeen=p.filSeen||[]).push(c.nid+'#'+c.seqIdx);if(p.filSeen.length>200)p.filSeen.splice(0,50);if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
+  if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
 function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);}}
 let obs;
 function onShow(el){const i=+el.dataset.i,c=F.cards[i];if(!c)return;if(i>=F.cards.length-3)more(4);
