@@ -143,11 +143,11 @@ function next(){const n=F.n;F.n++;
 
 /* ---------- rendu ---------- */
 const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
-#fil .fc{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:84px 22px 70px;box-sizing:border-box;color:#fff;position:relative}
+#fil .fc{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;overflow-x:hidden;padding:84px 22px 70px;box-sizing:border-box;color:#fff;position:relative}
 #fil .fc.defi{background:linear-gradient(160deg,#4c1d95,#1e1b4b)}#fil .fc.calc{background:linear-gradient(160deg,#0e7490,#082f49)}
 #fil .fc.enig{background:linear-gradient(160deg,#9d174d,#3b0764)}#fil .fc.curio{background:linear-gradient(160deg,#c2410c,#451a03)}
 #fil .fc.vf{background:linear-gradient(160deg,#1d4ed8,#172554)}#fil .fc.ordre{background:linear-gradient(160deg,#0f766e,#042f2e)}#fil .fc.erreur{background:linear-gradient(160deg,#b91c1c,#450a0a)}#fil .fc.cmp{background:linear-gradient(160deg,#6d28d9,#831843)}#fil .fc.graph{background:linear-gradient(160deg,#4338ca,#0c4a6e)}
-#fil .frow{display:flex;gap:10px}#fil .frow .fo{text-align:center}#fil .fo.gr{background:#fff;padding:6px}#fil .fo.gr.ok{background:#bbf7d0;border:4px solid #16a34a}#fil .fo.gr.ko{background:#fecaca;border:4px solid #dc2626}#fil .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#fil .frow{display:flex;gap:10px}#fil .frow .fo{text-align:center;flex:1 1 0;min-width:0}#fil .fgrid .fo{min-width:0}#fil .fo.gr{background:#fff;padding:6px}#fil .fo.gr.ok{background:#bbf7d0;border:4px solid #16a34a}#fil .fo.gr.ko{background:#fecaca;border:4px solid #dc2626}#fil .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 #fil .fc.stp{justify-content:flex-start;overflow-y:auto}#fil .fc.stp .fi,#fil .fc.stp .ftx{display:none}#fil .fc.stp .ft{font-size:20px;margin:0 0 6px}#fil .fw svg{max-height:250px}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
