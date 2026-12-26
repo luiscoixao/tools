@@ -192,8 +192,8 @@ const OPT={
 };
 const HOLE={carre:[1300,1300]};
 const MOOD={nat:[],nb:[['grayscale',1],['contrast',1.12]],sepia:[['sepia',.85]],'70':[['sepia',.35],['saturate',1.25],['contrast',.92]],vif:[['saturate',1.35],['contrast',1.05]]};
-const TOG=[['txt','Texte'],['date','Date'],['son','Son'],['mir','Effet miroir']];
-const S={theme:now.getMonth()===11?'noel':'aucun',fmt:'ecran',mood:'nat',col:'#ffffff',src:'ordi',sec:3,cap:'',txt:true,date:true,son:true,mir:false};
+const TOG=[['txt','Texte'],['date','Date'],['son','Son'],['mir','Effet miroir'],['orig','Garder aussi sans cadre']];
+const S={theme:now.getMonth()===11?'noel':'aucun',fmt:'ecran',mood:'nat',col:'#ffffff',src:'ordi',sec:3,cap:'',txt:true,date:true,son:true,mir:false,orig:true};
 try{const o=JSON.parse(localStorage.getItem('photomaton')||'{}');
   for(const k in S)if(typeof o[k]===typeof S[k]&&(!OPT[k]||OPT[k].some(x=>x[0]===o[k])))S[k]=o[k]}catch{}
 const keep=()=>{try{localStorage.setItem('photomaton',JSON.stringify(S))}catch{}};
@@ -302,6 +302,8 @@ function amour(x,G){
 }
 
 /* ---------- composition ---------- */
+let brut=null; // photo sans cadre, enregistrée en même temps que la version décorée (null si elle vient déjà de la photothèque ou si c'est fait)
+const garder=()=>{brut=null;const s0=shot;s0.toBlob(b=>{if(shot===s0)brut=b},'image/jpeg',.98)};
 let quand=null,cx=.5,cy=.35; // quand : null = aujourd'hui, false = date inconnue ; cx, cy : cadrage de la photo
 function lignes(){return [S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date&&quand!==false?(quand||now).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];}
 // la photo (ou la façon de tenir l'appareil) est-elle en largeur ?
@@ -423,7 +425,7 @@ async function shoot(){
   for(let s=S.sec;s>0&&!stop;s--){$('count').textContent=s;beep(660,.12);for(let k=0;k<10&&!stop;k++)await wait(100)}
   $('count').textContent='';busy=false;
   if(stop||!stream){if(stream)say('Compte à rebours arrêté.');ui();return}
-  quand=null;cx=.5;cy=.35;shot=grab(video,video.videoWidth,video.videoHeight);beep(1200,.25);
+  quand=null;cx=.5;cy=.35;shot=grab(video,video.videoWidth,video.videoHeight);garder();beep(1200,.25);
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');
   shut();await draw();say('Écran ou impression ? Choisissez, puis enregistrez.');
 }
@@ -485,7 +487,7 @@ const fin=async()=>{const h=g;g=null;if(h&&h.on){await draw();o.style.opacity=''
 $('file').onchange=$('cam').onchange=async e=>{
   const f=e.target.files[0],galerie=e.target.id==='file';e.target.value='';if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
-  try{im.src=u;await im.decode();const d=galerie?await datePhoto(f):null;quand=galerie?d||false:null;cx=.5;cy=.35;shot=grab(im,im.naturalWidth,im.naturalHeight);shut();await draw();say(galerie?'Faites glisser la photo pour la recadrer, puis enregistrez.':'Écran ou impression ? Choisissez, puis enregistrez.')}
+  try{im.src=u;await im.decode();const d=galerie?await datePhoto(f):null;quand=galerie?d||false:null;cx=.5;cy=.35;shot=grab(im,im.naturalWidth,im.naturalHeight);if(galerie)brut=null;else if(f.type==='image/jpeg')brut=f;else garder();shut();await draw();say(galerie?'Faites glisser la photo pour la recadrer, puis enregistrez.':'Écran ou impression ? Choisissez, puis enregistrez.')}
   catch{say('Cette photo n’a pas pu être lue. Essayez-en une autre.')}
   URL.revokeObjectURL(u);
 };
@@ -505,9 +507,16 @@ $('save').onclick=async()=>{
   const name=`photomaton-${{ecran:'ecran-',impr:'impression-'}[S.fmt]||''}${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}-${p(t.getHours())}h${p(t.getMinutes())}m${p(t.getSeconds())}.jpg`;
   try{
     if(inClaude){if(!dl){say(HOLD);return}await dl.save({filename:name,data:blob});say('Photo enregistrée.');return}
-    const f=new File([blob],name,{type:'image/jpeg'});
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
-    const a=document.createElement('a');a.href=$('out').src;a.download=name;document.body.append(a);a.click();a.remove();say('Photo enregistrée dans vos téléchargements.');
+    const f=new File([blob],name,{type:'image/jpeg'}),b0=S.orig?brut:null,nu=b0&&new File([b0],name.replace(/^photomaton-(ecran-|impression-)?/,'photomaton-sans-cadre-'),{type:'image/jpeg'});
+    const fait=nu?'Photo enregistrée, avec et sans cadre.':'Photo enregistrée.';
+    if(tel){
+      const lot=nu&&navigator.canShare?.({files:[f,nu]})?[f,nu]:[f];
+      if(navigator.canShare?.({files:lot})){await navigator.share({files:lot});if(lot.length>1&&brut===b0)brut=null;return}
+    }
+    const poser=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove()};
+    poser($('out').src,name);
+    if(nu){await wait(400);const u=URL.createObjectURL(nu);poser(u,nu.name);setTimeout(()=>URL.revokeObjectURL(u),60000);if(brut===b0)brut=null}
+    say(fait);
   }catch(e){if(e?.name!=='AbortError')say(HOLD)}
 };
 
@@ -537,7 +546,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='11';
+const V='12';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
