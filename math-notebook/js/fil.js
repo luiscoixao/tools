@@ -117,7 +117,10 @@ const X=window.FILX||{};if(X.curio)CURIO.push(...X.curio);if(X.enig)ENIG.push(..
 function nohist(key,L){const p=PP(),H=p[key]=p[key]||[];let i,k=0;do{i=R(0,L-1);}while(H.includes(i)&&k++<60);H.push(i);while(H.length>Math.max(1,L-4))H.shift();return i;}
 function vf(){const L=X.vf||[];if(!L.length)return calc();const e=L[nohist('filV',L.length)];return {kind:'vf',tag:'✔️ Vrai ou faux ?',q:e[0],good:e[1]?'Vrai':'Faux',opts:['Vrai','Faux'],why:e[2],row:1};}
 function ordre(){const L=X.ordre||[];if(!L.length)return calc();const e=L[nohist('filO',L.length)];return {kind:'ordre',tag:'📏 Ordre de grandeur',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
-function erreur(){const L=X.erreur||[];if(!L.length)return calc();const e=L[nohist('filR',L.length)];return {kind:'erreur',tag:'🕵️ Erreur cachée',q:`Cette ligne contient une erreur :<div style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.1em;text-decoration:line-through;text-decoration-color:#f87171">${e[0]}</div>Quelle est la bonne version ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function erreur(){const L=X.erreur||[];if(!L.length)return calc();const e=L[nohist('filR',L.length)];
+  const line=e[0].replace(/\[\[(.+?)\]\]/,'<span style="color:#fecaca;text-decoration:underline wavy #f87171;text-underline-offset:5px">$1</span>');
+  const fixed=e[0].replace(/\[\[(.+?)\]\]/,`<span style="color:#bbf7d0;text-decoration:underline #4ade80;text-underline-offset:5px">${e[1]}</span>`);
+  return {kind:'erreur',tag:'🕵️ Erreur cachée',q:`La partie soulignée en rouge est fausse :<div style="margin:12px 0;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.15em">${line}</div>Par quoi faut-il la remplacer ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:`<div style="margin-bottom:8px;font-weight:800">${fixed}</div>${e[3]}`};}
 function cmp(){const L=X.cmp||[];if(!L.length)return calc();const e=L[nohist('filP',L.length)];const [a,va,b,vb]=Math.random()<.5?e:[e[2],e[3],e[0],e[1]];
   const f=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('fr-FR'):String(Math.round(v*1000)/1000).replace('.',',');
   return {kind:'cmp',tag:'⚖️ Le plus grand ?',q:'Lequel est le plus grand ?',good:va>vb?a:b,opts:[a,b],row:1,big:1,why:`${a} ≈ ${f(va)} et ${b} ≈ ${f(vb)}.`};}
@@ -140,7 +143,7 @@ function next(){const n=F.n;F.n++;
 
 /* ---------- rendu ---------- */
 const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
-#fil .fc{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:84px 22px 70px;box-sizing:border-box;color:#fff;position:relative}
+#fil .fc{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding:84px 22px 70px;box-sizing:border-box;color:#fff;position:relative}
 #fil .fc.defi{background:linear-gradient(160deg,#4c1d95,#1e1b4b)}#fil .fc.calc{background:linear-gradient(160deg,#0e7490,#082f49)}
 #fil .fc.enig{background:linear-gradient(160deg,#9d174d,#3b0764)}#fil .fc.curio{background:linear-gradient(160deg,#c2410c,#451a03)}
 #fil .fc.vf{background:linear-gradient(160deg,#1d4ed8,#172554)}#fil .fc.ordre{background:linear-gradient(160deg,#0f766e,#042f2e)}#fil .fc.erreur{background:linear-gradient(160deg,#b91c1c,#450a0a)}#fil .fc.cmp{background:linear-gradient(160deg,#6d28d9,#831843)}#fil .fc.graph{background:linear-gradient(160deg,#4338ca,#0c4a6e)}
@@ -149,9 +152,9 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
-#fil .fo{display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;overflow-x:auto;overflow-wrap:anywhere}
+#fil .fo{flex-shrink:0;display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;overflow-x:auto;overflow-wrap:anywhere}
 #fil .fo.ok{background:#16a34a;border-color:#16a34a}#fil .fo.ko{background:#dc2626;border-color:#dc2626}#fil .fo:disabled{opacity:1}
-#fil .fw{margin-top:14px;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;display:none}
+#fil .fw{flex-shrink:0;margin-top:14px;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;display:none}
 #fil .fw.on{display:block;animation:fup .3s}#fil .fsw{margin-top:14px;text-align:center;opacity:.7;font-size:14px;display:none}#fil .fsw.on{display:block;animation:bob 1.4s infinite}
 #fil .fi{font-size:64px;text-align:center}#fil .ft{font-size:24px;font-weight:900;text-align:center;margin:8px 0 12px}#fil .ftx{font-size:18px;line-height:1.5}
 #filbar{position:fixed;top:0;left:0;right:0;z-index:9001;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#0f0a1fcc,transparent);color:#fff;font-weight:800}
