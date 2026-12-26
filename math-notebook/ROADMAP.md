@@ -1,0 +1,36 @@
+# Math Notebook — feuille de route de l'optimisation quotidienne
+
+La tâche quotidienne prend le premier point non coché, le réalise entièrement, le coche ici (avec la date) et ajoute une ligne au journal en bas.
+
+## Principes (demandés par Luis)
+- Ce n'est pas à Luis de débugger : tout est testé avant d'être envoyé, avec le vrai rendu des formules (KaTeX) et des captures relues une par une.
+- Faisable de tête sur téléphone, ludique mais exigeant, jamais répétitif, schémas partout où c'est possible.
+- Énoncés en phrases claires ; corrections expliquées pas à pas, adaptées aux nombres de l'exercice, sans bla-bla ni XP.
+- Explications rigoureuses mais progressives : une idée par étape, du concret vers l'abstrait, question de vérification à la fin.
+- Inspirations : Brilliant (manipuler avant de lire la règle), Duolingo (séances courtes, fin de séance gratifiante, série), SmartyMe (leçon qui raconte : situation → notion → à retenir).
+- Seules des informations vérifiées (dates, faits historiques, chiffres).
+
+## À faire (dans l'ordre)
+- [ ] Leçon à manipuler : la parabole (curseurs a, b, c ; on voit sommet, ouverture, racines bouger) puis 3 questions
+- [ ] Leçon à manipuler : dérivée et tangente (point à déplacer sur la courbe, pente affichée en direct)
+- [ ] Leçon à manipuler : loi des grands nombres (lancer 10, 100, 1 000 pièces ; fréquence qui se stabilise)
+- [ ] Leçon à manipuler : aire sous la courbe (rectangles de plus en plus fins → intégrale)
+- [ ] Leçon à manipuler : cercle trigonométrique (angle à faire tourner, cos et sin qui bougent)
+- [ ] Leçon à manipuler : suite géométrique et exponentielle (curseur de raison, croissance / décroissance)
+- [ ] Leçon à manipuler : loi binomiale (curseurs n et p, histogramme en direct)
+- [ ] Leçon à manipuler : nombres complexes (point dans le plan, module et argument)
+- [ ] Séance express de 3 minutes + écran de fin animé (série du jour, objectif atteint), accessible depuis l'accueil
+- [ ] Accueil simplifié : deux grands boutons (« Ma séance du jour », « Le fil »), le reste dans un menu
+- [ ] Fil : schémas étape par étape pour Monty Hall, Königsberg, Thalès, Achille, flocon de Koch, triangle sur la sphère
+- [ ] Fil : +10 curiosités expliquées pas à pas (avec schéma et question de vérification)
+- [ ] Fil : +12 énigmes et +10 cartes d'histoire des maths (faits vérifiés)
+- [ ] Fil : 6 nouveaux générateurs de figures (Thalès réciproque, trigonométrie dans le triangle rectangle, vecteurs, symétries, agrandissement/aires, cône/cylindre)
+- [ ] Relecture complète Terminale : chaque exercice (énoncé, réponses, correction, schéma), un chapitre par passage si nécessaire
+- [ ] Relecture complète Première
+- [ ] Relecture complète Seconde
+- [ ] Relecture complète Licence 1
+- [ ] Leçons de Terminale à 16 exercices chacune (avec schémas et pièges) pour les chapitres qui en ont moins
+- [ ] Collège refait avec des contextes adultes (en dernier)
+
+## Journal
+- 2026-12-26 : feuille de route créée.
