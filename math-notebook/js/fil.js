@@ -100,8 +100,9 @@ function defi(){const ids=myIds();for(let k=0;k<25;k++){const id=pk(ids),n=NOT(i
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function curioCard(c){const st=(window.FILSTEPS||{})[c[1]];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:st?st[0]:c[3],quiz:st?st[1]:c[4]};}
 function curio(){const p=PP(),H=p.filC=p.filC||[];let i,k=0;do{i=R(0,CURIO.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>CURIO.length-4)H.shift();
-  const c=CURIO[i];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3],quiz:c[4]};}
+  return curioCard(CURIO[i]);}
 
 const X=window.FILX||{};if(X.curio)CURIO.push(...X.curio);if(X.enig)ENIG.push(...X.enig);
 function nohist(key,L){const p=PP(),H=p[key]=p[key]||[];let i,k=0;do{i=R(0,L-1);}while(H.includes(i)&&k++<60);H.push(i);while(H.length>Math.max(1,L-4))H.shift();return i;}
@@ -190,7 +191,7 @@ window.openFil=function(){if(!document.getElementById('filcss')){const s=documen
   F={n:0,cards:[],done:0,ok:0,combo:0,best:0,last:null};
   const box=document.createElement('div');box.id='fil';document.body.appendChild(box);const b=document.createElement('div');b.id='filbar';document.body.appendChild(b);
   obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)onShow(e.target);}),{root:box,threshold:[.6]});
-  document.body.style.overflow='hidden';if(window.__filFirst){const i=CURIO.findIndex(c=>c[1]===window.__filFirst);if(i>=0){const c=CURIO[i],cc={kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3],quiz:c[4]};F.cards.push(cc);const el=cardEl(cc,0);box.appendChild(el);obs.observe(el);}}more(5);bar();};
+  document.body.style.overflow='hidden';if(window.__filFirst){const i=CURIO.findIndex(c=>c[1]===window.__filFirst);if(i>=0){const cc=curioCard(CURIO[i]);F.cards.push(cc);const el=cardEl(cc,0);box.appendChild(el);obs.observe(el);}}more(5);bar();};
 window.closeFil=function(){const a=document.getElementById('fil'),b=document.getElementById('filbar');if(a)a.remove();if(b)b.remove();if(obs)obs.disconnect();document.body.style.overflow='';
   try{typeof home==='function'&&home();}catch(e){}};
 })();
