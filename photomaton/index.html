@@ -33,9 +33,10 @@ main{max-width:1500px;margin:auto;padding:12px 16px 24px;display:grid;grid-templ
 <style>
 #start{position:fixed;inset:0;z-index:8;width:100%;border-radius:0;display:grid;place-content:center;gap:28px;justify-items:center;padding:24px;background:repeating-linear-gradient(90deg,#d92c28 0 40px,#8f1210 70px,#d92c28 100px);color:#fff}
 #start b{font:400 clamp(44px,9vw,130px)/1.05 Righteous,sans-serif}
-#start span{background:#ffd21f;color:#1c1212;border-radius:20px;padding:20px 44px;font:700 clamp(22px,3.4vw,46px)/1.2 Rubik,sans-serif}
+#start button{background:#ffd21f;color:#1c1212;border-radius:20px;padding:18px 36px;font:700 clamp(20px,3vw,40px)/1.2 Rubik,sans-serif;width:100%}
+#start button+button{background:#fff;margin-top:-10px}
 </style>
-<button id="start"><b>Photomaton</b><span>Cliquez ici pour commencer</span></button>
+<div id="start"><b>Photomaton</b><button id="go">📷 Prendre une photo</button><button id="goPhoto">🖼️ Partir d’une photo existante</button></div>
 <main>
 <style>
 .box{background:var(--panel);border-radius:18px;overflow:hidden}
@@ -44,7 +45,7 @@ h1{position:relative;margin:0;background:var(--sun);color:#1c1212;font:400 clamp
 #stage{position:relative;aspect-ratio:var(--r,.75);width:min(100%,calc(max(300px,100vh - 350px)*var(--r,.75)));margin:auto;background:#120c0c;border-radius:8px;overflow:hidden;box-shadow:0 5px 18px #0004}
 #video{position:absolute;object-fit:cover;display:block;background:#120c0c}
 #deco,#out{position:absolute;inset:0;width:100%;height:100%;display:block}
-#deco{pointer-events:none}
+#deco{pointer-events:none}#out{cursor:grab;touch-action:none;user-select:none}
 .cur{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#d92c28 0 14px,#8f1210 26px,#d92c28 38px);transition:transform .8s ease;pointer-events:none}
 .cur.l{left:0;transform:translateX(-76%)}.cur.r{right:0;transform:translateX(76%)}
 .open .cur.l{transform:translateX(-101%)}.open .cur.r{transform:translateX(101%)}
@@ -77,7 +78,7 @@ h1{position:relative;margin:0;background:var(--sun);color:#1c1212;font:400 clamp
       <button class="alt" id="flip" hidden>Changer de caméra</button>
       <button class="alt" id="off" hidden>Couper la caméra</button>
       <button class="big" id="hd" hidden>📷 Photo HD</button>
-      <button class="alt" id="pick">Choisir une photo</button>
+      <button class="alt" id="pick">🖼️ Photo existante</button>
       <input type="file" id="file" accept="image/*" hidden>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <button class="alt" id="themes">Thèmes</button>
@@ -136,7 +137,7 @@ body.tel.full .act .big{font-size:16px;padding:8px 16px;min-height:48px}
 #usage{flex-wrap:nowrap;align-items:center;gap:4px;background:var(--panel);border-radius:14px;padding:4px}#usage button{white-space:nowrap}
 body.tel.full #usage button{padding:4px 8px;font-size:13px;min-height:40px}
 body.tel.full .act::before{content:"";order:1;flex-basis:100%;height:0;margin-top:-8px}
-body.tel.full .act>button:not(.big){order:2}
+body.tel.full .act>button:not(.big){order:2;padding-inline:9px}
 body.tel.full #off{display:none}
 body.tel.full #live{top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px)}
 body.tel.full .cab .opts[data-k=theme]{display:none}
@@ -301,7 +302,8 @@ function amour(x,G){
 }
 
 /* ---------- composition ---------- */
-function lignes(){return [S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date?now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];}
+let quand=null,cx=.5,cy=.35; // quand : null = aujourd'hui, false = date inconnue ; cx, cy : cadrage de la photo
+function lignes(){return [S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date&&quand!==false?(quand||now).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];}
 // la photo (ou la façon de tenir l'appareil) est-elle en largeur ?
 function large(){return shot&&!stream?shot.width>=shot.height:petit?matchMedia('(orientation:landscape)').matches:innerWidth>=innerHeight}
 function geo(){
@@ -342,7 +344,8 @@ function matrix(op,a){
 }
 function developed(G0,q){const G={w:Math.round(G0.w*q),h:Math.round(G0.h*q)}; // recadrage centré, miroir, ambiance
   const c=document.createElement('canvas');c.width=G.w;c.height=G.h;const x=c.getContext('2d'),k=Math.max(G.w/shot.width,G.h/shot.height);
-  x.imageSmoothingQuality='high';x.translate(G.w/2,(G.h-shot.height*k)*.35);x.scale(S.mir?-k:k,k);x.drawImage(shot,-shot.width/2,0); // on coupe surtout en bas, pour garder les têtes
+  x.imageSmoothingQuality='high';if(S.mir){x.translate(G.w,0);x.scale(-1,1)}
+  x.drawImage(shot,(G.w-shot.width*k)*(S.mir?1-cx:cx),(G.h-shot.height*k)*cy,shot.width*k,shot.height*k); // au départ on coupe surtout en bas, pour garder les têtes
   const ops=MOOD[S.mood].map(o=>matrix(...o));if(!ops.length)return c;
   const im=x.getImageData(0,0,G.w,G.h),d=new Uint8ClampedArray(im.data.buffer);
   for(let i=0;i<d.length;i+=4)for(const m of ops){const r=d[i],g=d[i+1],b=d[i+2];
@@ -409,7 +412,7 @@ async function openCam(){
     const f=st.getVideoTracks()[0].getSettings().facingMode;
     video.style.transform=(f||face)==='environment'?'none':'scaleX(-1)';
 if(S.fmt==='entier')S.fmt='ecran';draw();say(manque?'iPhone introuvable : la caméra de l’ordinateur est utilisée. Voyez l’aide dans Réglages.':'Placez-vous dans le décor, puis prenez la photo.');return true;
-  }catch(e){shut();draw();say(e?.message==='attente'?'La caméra ne répond pas. Regardez si le navigateur affiche une demande d’autorisation en haut de la fenêtre, puis réessayez.':'La caméra n’est pas accessible ici. Touchez « '+(petit?'Importer':'Choisir une photo')+' ».');return false}
+  }catch(e){shut();draw();say(e?.message==='attente'?'La caméra ne répond pas. Regardez si le navigateur affiche une demande d’autorisation en haut de la fenêtre, puis réessayez.':'La caméra n’est pas accessible ici. Touchez « Photo existante ».');return false}
 }
 function beep(f,d){if(!S.son||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
 function wake(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
@@ -420,7 +423,7 @@ async function shoot(){
   for(let s=S.sec;s>0&&!stop;s--){$('count').textContent=s;beep(660,.12);for(let k=0;k<10&&!stop;k++)await wait(100)}
   $('count').textContent='';busy=false;
   if(stop||!stream){if(stream)say('Compte à rebours arrêté.');ui();return}
-  shot=grab(video,video.videoWidth,video.videoHeight);beep(1200,.25);
+  quand=null;cx=.5;cy=.35;shot=grab(video,video.videoWidth,video.videoHeight);beep(1200,.25);
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');
   shut();await draw();say('Écran ou impression ? Choisissez, puis enregistrez.');
 }
@@ -443,9 +446,10 @@ function plein(o){B.classList.toggle('full',o);orienter();ui();$('full').textCon
 // Version à ouvrir sur l'ordinateur : plein écran automatique au premier clic, sauf si on l'a quitté exprès
 const aide=/Mac/.test(navigator.platform)?'Si la barre d’adresse reste visible : Cmd + Maj + F.':'Si la barre d’adresse reste visible : touche F11.';
 let sorti=false;
-$('start').onclick=()=>{$('start').remove();if(petit)plein(true)};
+const entrer=()=>{$('start').remove();if(petit)plein(true)};
+$('go').onclick=entrer;$('goPhoto').onclick=()=>{entrer();$('file').click()};
 addEventListener('click',e=>{
-  if(sorti||D.fullscreenElement||B.classList.contains('full')||e.target.closest?.('#full,#pick,#save'))return;
+  if(sorti||D.fullscreenElement||B.classList.contains('full')||e.target.closest?.('#full,#pick,#save,#goPhoto,#file,#cam'))return;
   D.documentElement.requestFullscreen?.().then(()=>plein(true)).catch(x=>{plein(true);say(aide)});
 },true);
 $('full').onclick=async()=>{
@@ -458,10 +462,30 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&B.classList.contains('full')
 $('off').onclick=()=>{shut();draw();say(shot?'Caméra coupée, votre photo est toujours là.':'Caméra coupée.')};
 $('flip').onclick=()=>{face=face==='user'?'environment':'user';shut();openCam()};
 $('pick').onclick=()=>$('file').click();$('hd').onclick=()=>$('cam').click();
+// date de prise de vue inscrite dans le fichier par l'appareil photo (null si absente)
+async function datePhoto(f){try{
+  const v=new DataView(await f.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xFFD8)return null;
+  for(let p=2;p<v.byteLength-12;){const m=v.getUint16(p),n=v.getUint16(p+2);if(m>>8!==0xFF||m===0xFFDA)return null;
+    if(m===0xFFE1&&v.getUint32(p+4)===0x45786966){const t=p+10,L=v.getUint16(t)===0x4949,u2=o=>v.getUint16(t+o,L),u4=o=>v.getUint32(t+o,L);
+      const tag=(ifd,k)=>{for(let i=0,c=u2(ifd);i<c;i++){const o=ifd+2+i*12;if(u2(o)===k)return u4(o+8)}};
+      const ex=tag(u4(4),0x8769),o=ex&&tag(ex,0x9003);if(!o)return null;
+      let z='';for(let i=0;i<10;i++)z+=String.fromCharCode(v.getUint8(t+o+i));const q=z.match(/^(\d{4}):(\d\d):(\d\d)$/);return q&&+q[1]>1900?new Date(+q[1],q[2]-1,+q[3]):null}
+    p+=2+n}
+}catch{}return null}
+
+/* recadrer en faisant glisser la photo : aperçu léger pendant le geste, image complète à la fin */
+{let g=null,att=0;const o=$('out');o.draggable=false;
+o.addEventListener('pointerdown',e=>{if(!shot||busy||e.button)return;const G=geo(),R=o.getBoundingClientRect(),k=Math.max(G.w/shot.width,G.h/shot.height),u=G.W/R.width;
+  g={x:e.clientX,y:e.clientY,cx,cy,dx:(G.w-shot.width*k)/u,dy:(G.h-shot.height*k)/u,G,on:false}});
+addEventListener('pointermove',e=>{if(!g)return;const mx=e.clientX-g.x,my=e.clientY-g.y;if(!g.on&&Math.hypot(mx,my)<6)return;
+  if(!g.on){g.on=true;try{o.setPointerCapture(e.pointerId)}catch{}}
+  const lim=v=>Math.min(1,Math.max(0,v));if(g.dx<-1)cx=lim(g.cx+mx/g.dx);if(g.dy<-1)cy=lim(g.cy+my/g.dy);
+  if(!att)att=requestAnimationFrame(()=>{att=0;if(!g)return;const c=$('deco'),q=.5;c.width=g.G.W*q;c.height=g.G.H*q;const x=c.getContext('2d');x.scale(q,q);paint(x,g.G,developed(g.G,q));o.style.opacity=0})});
+const fin=async()=>{const h=g;g=null;if(h&&h.on){await draw();o.style.opacity=''}};addEventListener('pointerup',fin);addEventListener('pointercancel',fin)}
 $('file').onchange=$('cam').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const f=e.target.files[0],galerie=e.target.id==='file';e.target.value='';if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
-  try{im.src=u;await im.decode();shot=grab(im,im.naturalWidth,im.naturalHeight);shut();await draw();say('Écran ou impression ? Choisissez, puis enregistrez.')}
+  try{im.src=u;await im.decode();const d=galerie?await datePhoto(f):null;quand=galerie?d||false:null;cx=.5;cy=.35;shot=grab(im,im.naturalWidth,im.naturalHeight);shut();await draw();say(galerie?'Faites glisser la photo pour la recadrer, puis enregistrez.':'Écran ou impression ? Choisissez, puis enregistrez.')}
   catch{say('Cette photo n’a pas pu être lue. Essayez-en une autre.')}
   URL.revokeObjectURL(u);
 };
@@ -495,7 +519,7 @@ function ui(){
   $('main').textContent=busy?'Arrêter':stream?'Prendre la photo':done?'Refaire une photo':'Ouvrir le rideau';
   $('main').className=done?'alt':'big';
   $('flip').hidden=!tel||!stream||busy;$('off').hidden=!stream||busy;$('cams').hidden=tel;$('aide').hidden=S.src!=='iphone';$('pick').hidden=busy||!!stream;$('hd').hidden=!petit||busy||!!stream||done;$('more').hidden=$('full').hidden=$('themes').hidden=busy;
-  if(petit){$('flip').textContent='Caméra';$('pick').textContent='Importer';if(done){$('main').textContent='Refaire';if(B.classList.contains('full'))$('pick').hidden=true}}
+  if(petit){$('flip').textContent='Caméra';$('pick').textContent='Photo existante';if(done){$('main').textContent='Refaire';if(B.classList.contains('full'))$('pick').hidden=true}}
   $('cols').hidden=S.theme!=='aucun';$('cap').placeholder=THEME[S.theme].t||'Votre texte';$('cap').disabled=!S.txt;
   document.querySelectorAll('.opts[data-k] button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.k])===b.dataset.v));
   document.querySelectorAll('#tog button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.v]));
@@ -513,7 +537,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='10';
+const V='11';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
