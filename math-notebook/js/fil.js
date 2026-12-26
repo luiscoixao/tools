@@ -101,7 +101,7 @@ function defi(){const ids=myIds();for(let k=0;k<25;k++){const id=pk(ids),n=NOT(i
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 function curio(){const p=PP(),H=p.filC=p.filC||[];let i,k=0;do{i=R(0,CURIO.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>CURIO.length-4)H.shift();
-  const c=CURIO[i];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3]};}
+  const c=CURIO[i];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3],quiz:c[4]};}
 
 const X=window.FILX||{};if(X.curio)CURIO.push(...X.curio);if(X.enig)ENIG.push(...X.enig);
 function nohist(key,L){const p=PP(),H=p[key]=p[key]||[];let i,k=0;do{i=R(0,L-1);}while(H.includes(i)&&k++<60);H.push(i);while(H.length>Math.max(1,L-4))H.shift();return i;}
@@ -135,6 +135,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.enig{background:linear-gradient(160deg,#9d174d,#3b0764)}#fil .fc.curio{background:linear-gradient(160deg,#c2410c,#451a03)}
 #fil .fc.vf{background:linear-gradient(160deg,#1d4ed8,#172554)}#fil .fc.ordre{background:linear-gradient(160deg,#0f766e,#042f2e)}#fil .fc.erreur{background:linear-gradient(160deg,#b91c1c,#450a0a)}#fil .fc.cmp{background:linear-gradient(160deg,#6d28d9,#831843)}#fil .fc.graph{background:linear-gradient(160deg,#4338ca,#0c4a6e)}
 #fil .frow{display:flex;gap:10px}#fil .frow .fo{text-align:center}#fil .fo.gr{background:#fff;padding:6px}#fil .fo.gr.ok{background:#bbf7d0;border:4px solid #16a34a}#fil .fo.gr.ko{background:#fecaca;border:4px solid #dc2626}#fil .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#fil .fc.stp{justify-content:flex-start;overflow-y:auto}#fil .fc.stp .fi,#fil .fc.stp .ftx{display:none}#fil .fc.stp .ft{font-size:20px;margin:0 0 6px}#fil .fw svg{max-height:250px}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
@@ -159,8 +160,15 @@ function cardEl(c,idx){const d=document.createElement('section');d.className='fc
   if(c.kind==='pause'){const p=PP();d.innerHTML=`<div class="fi">🌿</div><div class="ft">${F.done} cartes, bien joué !</div><div class="ftx" style="text-align:center">${F.ok} bonnes réponses · meilleure série : ${F.best} 🔥<br><br>Une pause aide ta mémoire à ranger ce que tu viens de voir. Tu peux t'arrêter ici sans rien perdre.</div>
     <button class="fbig" style="background:#fff;color:#15803d;margin-top:22px" onclick="closeFil()">✋ M'arrêter là</button><div class="fsw on">ou fais glisser vers le haut pour continuer ↑</div>`;return d;}
   if(c.kind==='curio'){d.innerHTML=`<div class="ftag">${c.tag}</div><div class="fi">${c.icon}</div><div class="ft">${c.title}</div><div class="ftx">${c.txt}</div>
-    <button class="fo" style="text-align:center;margin-top:22px" data-c="1">🤔 Pourquoi ?</button><div class="fw">${c.why}</div><div class="fsw">fais glisser ↑</div>`;
-    d.querySelector('.fo').onclick=e=>{e.target.style.display='none';d.querySelector('.fw').classList.add('on');d.querySelector('.fsw').classList.add('on');F.done++;add(1,false);bar();};return d;}
+    <button class="fo" style="text-align:center;margin-top:22px" data-c="1">🤔 Pourquoi ?</button><div class="fw">${Array.isArray(c.why)?'':c.why}</div><div class="fsw">fais glisser ↑</div>`;
+    const w=d.querySelector('.fw'),sw=d.querySelector('.fsw'),fin=()=>{sw.classList.add('on');F.done++;add(1,false);bar();};
+    if(Array.isArray(c.why)){let k=0;const show=()=>{d.classList.add('stp');d.scrollTop=0;w.innerHTML=`<div style="opacity:.75;font-size:13px;font-weight:800">Étape ${k+1} sur ${c.why.length}</div>`+c.why[k]+(k<c.why.length-1?`<button class="fo" style="text-align:center;margin-top:12px" id="nx">Étape suivante ›</button>`:(c.quiz?`<button class="fo" style="text-align:center;margin-top:12px" id="nx">🎯 Vérifier que j’ai compris</button>`:''));w.classList.add('on');
+        const nx=w.querySelector('#nx');if(nx)nx.onclick=()=>{if(k<c.why.length-1){k++;show();}else quiz();};if(k===c.why.length-1&&!c.quiz)fin();};
+      const quiz=()=>{const q=c.quiz,op=shuf([q[1],...q[2]]);w.innerHTML=`<div style="font-weight:800;margin-bottom:8px">${q[0]}</div>`+op.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')+'<div class="fq2"></div>';
+        w.querySelectorAll('.fo').forEach(b=>b.onclick=()=>{if(w.dataset.q)return;w.dataset.q=1;const ok=b.dataset.v===q[1];w.querySelectorAll('.fo').forEach(x=>{if(x.dataset.v===q[1])x.classList.add('ok');});if(!ok)b.classList.add('ko');else{F.combo++;add(2,false);}
+          w.querySelector('.fq2').innerHTML=`<div style="margin-top:10px">${ok?'✅ ':'❌ '}${q[3]}</div>`;fin();});};
+      d.querySelector('.fo').onclick=e=>{e.target.style.display='none';show();};return d;}
+    d.querySelector('.fo').onclick=e=>{e.target.style.display='none';w.classList.add('on');fin();};return d;}
   d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${c.q}</div>
     ${c.optH?`<div class="fgrid">${c.opts.map(o=>`<button class="fo gr" data-v="${esc(o)}">${c.optH[o]}</button>`).join('')}</div>`:c.row?`<div class="frow">${c.opts.map(o=>`<button class="fo" style="${c.big?'font-size:24px;padding:22px 8px':''}" data-v="${esc(o)}">${o}</button>`).join('')}</div>`:c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}<div class="fw"></div><div class="fsw">fais glisser pour la suite ↑</div>`;
   d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));return d;}
@@ -182,7 +190,7 @@ window.openFil=function(){if(!document.getElementById('filcss')){const s=documen
   F={n:0,cards:[],done:0,ok:0,combo:0,best:0,last:null};
   const box=document.createElement('div');box.id='fil';document.body.appendChild(box);const b=document.createElement('div');b.id='filbar';document.body.appendChild(b);
   obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)onShow(e.target);}),{root:box,threshold:[.6]});
-  document.body.style.overflow='hidden';more(5);bar();};
+  document.body.style.overflow='hidden';if(window.__filFirst){const i=CURIO.findIndex(c=>c[1]===window.__filFirst);if(i>=0){const c=CURIO[i],cc={kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3],quiz:c[4]};F.cards.push(cc);const el=cardEl(cc,0);box.appendChild(el);obs.observe(el);}}more(5);bar();};
 window.closeFil=function(){const a=document.getElementById('fil'),b=document.getElementById('filbar');if(a)a.remove();if(b)b.remove();if(obs)obs.disconnect();document.body.style.overflow='';
   try{typeof home==='function'&&home();}catch(e){}};
 })();
