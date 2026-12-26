@@ -1,0 +1,172 @@
+/* =====================================================================
+   LE FIL — des cartes plein écran qu'on fait défiler du doigt, comme un
+   réseau social : défis éclair tirés des chapitres travaillés, calcul de
+   tête, énigmes, curiosités vérifiées, carte dorée rare, série, et une
+   pause proposée toutes les 15 cartes (on peut s'arrêter sans rien perdre).
+   ===================================================================== */
+(function(){
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sv=()=>{try{save&&save();}catch(e){}};
+
+/* ---------- curiosités (faits établis) ---------- */
+const CURIO=[
+['🎂','Le paradoxe des anniversaires','Dans un groupe de seulement <b>23 personnes</b>, il y a plus d\'une chance sur deux que deux d\'entre elles aient le même jour d\'anniversaire.','Ce n\'est pas 23 contre 365 : on compare toutes les <b>paires</b> possibles, et 23 personnes forment déjà 253 paires.'],
+['📄','Plier une feuille 42 fois','Une feuille de 0,1 mm d\'épaisseur, pliée en deux 42 fois (si c\'était possible), dépasserait la distance de la Terre à la Lune.','Chaque pli double l\'épaisseur : 0,1 mm × 2⁴² ≈ 440 000 km, alors que la Lune est à environ 384 000 km. C\'est la force des suites géométriques.'],
+['♾️','0,999… = 1','Le nombre 0,9999… (avec une infinité de 9) est exactement égal à 1.','Si x = 0,999…, alors 10x = 9,999…, donc 10x − x = 9 : 9x = 9, x = 1.'],
+['🔢','Les nombres premiers ne s\'arrêtent jamais','Il existe une infinité de nombres premiers. Euclide l\'a démontré il y a environ 2 300 ans.','S\'il y en avait un nombre fini, on les multiplierait tous et on ajouterait 1 : ce nouveau nombre ne serait divisible par aucun d\'eux. Contradiction.'],
+['🐚','Le nombre d\'or caché dans Fibonacci','Dans la suite 1, 1, 2, 3, 5, 8, 13, 21…, le quotient de deux termes voisins se rapproche de 1,618…, le nombre d\'or.','21 ÷ 13 ≈ 1,615 ; 34 ÷ 21 ≈ 1,619 ; et ainsi de suite vers (1 + √5)/2.'],
+['🚪','Le problème de Monty Hall','Trois portes, une voiture derrière l\'une. Tu en choisis une ; l\'animateur ouvre une porte perdante. <b>Changer de porte</b> te fait gagner 2 fois sur 3.','Ta première porte n\'avait qu\'1 chance sur 3. Les 2 chances sur 3 restantes se reportent sur l\'autre porte fermée.'],
+['🌾','Les grains de riz de l\'échiquier','1 grain sur la première case, 2 sur la deuxième, 4, 8… sur 64 cases : au total environ 18 milliards de milliards de grains.','Le total vaut 2⁶⁴ − 1 ≈ 1,8 × 10¹⁹, bien plus que toute la production mondiale de riz.'],
+['📜','D\'où vient le mot « algorithme » ?','Il vient du nom d\'al-Khwârizmî, savant de Bagdad du IXᵉ siècle. Le mot « algèbre » vient du titre de son livre (al-jabr).','Son traité expliquait comment résoudre les équations pas à pas : la méthode, avant tout.'],
+['🟰','Qui a inventé le signe = ?','Le Gallois Robert Recorde, en 1557. Il disait que rien n\'est plus égal que deux traits parallèles.','Avant lui, on écrivait « est égal à » en toutes lettres.'],
+['🏨','L\'hôtel infini','Il y a autant de nombres pairs que de nombres entiers : on peut les associer un à un (1↔2, 2↔4, 3↔6…).','Avec l\'infini, une partie peut être « aussi grande » que le tout. En revanche, Cantor a montré qu\'il y a strictement plus de nombres réels que d\'entiers.'],
+['🧩','Le dernier théorème de Fermat','Fermat avait écrit en 1637 avoir une preuve « merveilleuse » qui ne tenait pas dans la marge. Il a fallu attendre Andrew Wiles, en 1994.','L\'énoncé : aⁿ + bⁿ = cⁿ n\'a aucune solution en entiers positifs dès que n vaut 3 ou plus.'],
+['🐝','Pourquoi des hexagones chez les abeilles ?','Parmi les façons de découper un plan en cases de même aire, l\'hexagone est celle qui utilise le moins de bord, donc le moins de cire.','C\'était une conjecture très ancienne ; Thomas Hales l\'a démontrée en 1999.'],
+['🚕','1729, le nombre du taxi','1729 est le plus petit nombre qui s\'écrit de deux façons comme somme de deux cubes : 1³ + 12³ et 9³ + 10³.','Ramanujan l\'avait remarqué de tête, à propos du numéro d\'un taxi, lors d\'une visite de son collègue Hardy.'],
+['🔺','Un triangle à trois angles droits','Sur une sphère, un triangle peut avoir trois angles droits : la somme de ses angles fait alors 270°.','Pars du pôle Nord, descends jusqu\'à l\'équateur, longe-le d\'un quart de tour, puis remonte au pôle. Le « 180° » ne vaut que sur une surface plane.'],
+['🎗️','Le ruban à une seule face','Prends une bande de papier, fais-lui un demi-tour et colle les bouts : tu obtiens un ruban de Möbius, qui n\'a qu\'une face et qu\'un bord.','Trace une ligne au milieu sans lever le crayon : tu reviens au départ après être passé « des deux côtés ».'],
+['✨','Les nombres parfaits','6 = 1 + 2 + 3 : il est égal à la somme de ses diviseurs (sauf lui-même). 28 = 1 + 2 + 4 + 7 + 14 aussi.','On ne connaît qu\'une cinquantaine de nombres parfaits, et on ne sait toujours pas s\'il en existe un impair.'],
+['🪞','Un carré qui fait un palindrome','111 111 111 × 111 111 111 = 12 345 678 987 654 321.','On le voit en posant la multiplication : les retenues n\'apparaissent jamais, chaque colonne ajoute 1 de plus jusqu\'au milieu.'],
+['🃏','Mélanger un jeu de cartes','Il y a environ 8 × 10⁶⁷ façons d\'ordonner un jeu de 52 cartes. Un vrai mélange donne presque sûrement un ordre jamais vu dans l\'histoire.','Ce nombre, c\'est 52! = 52 × 51 × 50 × … × 1.'],
+['1️⃣','La loi de Benford','Dans beaucoup de données réelles (populations, factures, longueurs de fleuves), environ 30 % des nombres commencent par le chiffre 1.','On s\'en sert pour repérer des chiffres inventés dans des comptes : un faussaire met trop souvent des 5 ou des 7.'],
+['💶','La règle de 72','Pour savoir en combien d\'années un placement double, divise 72 par le taux : à 6 % par an, environ 12 ans.','C\'est une approximation du calcul exact avec le logarithme : ln 2 ≈ 0,69.'],
+['🗺️','Quatre couleurs suffisent','N\'importe quelle carte de pays peut être coloriée avec 4 couleurs, sans que deux pays voisins aient la même.','Démontré en 1976 par Appel et Haken : la première grande preuve vérifiée par ordinateur.'],
+['🔍','Google vient d\'un nombre','Un « googol » est 10¹⁰⁰ : un 1 suivi de cent zéros. Le nom de Google en est inspiré.','C\'est plus que le nombre d\'atomes estimé dans l\'univers observable (environ 10⁸⁰).'],
+['🥧','π n\'en finit pas','On connaît aujourd\'hui plus de 100 000 milliards de décimales de π, et elles ne se répètent jamais.','Lambert a démontré en 1761 que π est irrationnel. Pour la NASA, une quinzaine de décimales suffisent largement.'],
+['🏅','Le prix refusé','Grigori Perelman a résolu la conjecture de Poincaré en 2003, puis a refusé la médaille Fields en 2006 et un prix d\'un million de dollars.','Il a déclaré que sa contribution n\'était pas plus grande que celle d\'autres mathématiciens.'],
+['🌟','Maryam Mirzakhani','En 2014, l\'Iranienne Maryam Mirzakhani est devenue la première femme à recevoir la médaille Fields, la plus haute récompense en mathématiques.','Elle étudiait la géométrie des surfaces courbes.'],
+['🏃','Achille et la tortue','1/2 + 1/4 + 1/8 + 1/16 + … : on additionne une infinité de nombres, et pourtant le total vaut exactement 1.','Chaque terme comble la moitié de ce qui manque pour arriver à 1. C\'est une série géométrique.'],
+['⚓','Pedro Nunes, mathématicien portugais','Pedro Nunes (1502-1578), cosmographe du roi du Portugal, a inventé le « nónio », un système pour lire des fractions de degré sur les instruments de navigation.','Il a aussi étudié la loxodromie, la route à cap constant suivie par les navires sur le globe.'],
+['🔟','Les chiffres « arabes » viennent d\'Inde','Nos chiffres de 0 à 9 et l\'écriture par position sont nés en Inde, transmis par le monde arabe, puis popularisés en Europe par Fibonacci en 1202.','Avant, en Europe, on calculait en chiffres romains, sans zéro : essaie de poser XLVII × XIII !'],
+['🧮','e^{iπ} + 1 = 0','La formule d\'Euler relie en une ligne les cinq nombres les plus célèbres : 0, 1, π, e et i.','On la voit en Terminale avec la forme exponentielle des nombres complexes.'],
+['📐','La diagonale du carré','La diagonale d\'un carré de côté 1 mesure √2 ≈ 1,414…, un nombre qui ne s\'écrit pas comme une fraction.','Cette découverte des Grecs anciens a montré qu\'il existe des longueurs « incommensurables ».']
+];
+
+/* ---------- énigmes (réponse vérifiée) ---------- */
+const ENIG=[
+['Une batte et une balle coûtent 1,10 € en tout. La batte coûte 1 € de plus que la balle. Combien coûte la balle ?','0,05 €',['0,10 €','0,01 €','0,15 €'],'Si la balle coûte 0,10 €, la batte coûte 1,10 € et le total ferait 1,20 €. Avec 0,05 € : batte 1,05 €, total 1,10 €.'],
+['5 machines fabriquent 5 objets en 5 minutes. Combien de temps faut-il à 100 machines pour fabriquer 100 objets ?','5 minutes',['100 minutes','20 minutes','1 minute'],'Chaque machine fait 1 objet en 5 minutes. 100 machines font donc 100 objets en 5 minutes.'],
+['Des nénuphars doublent leur surface chaque jour et couvrent tout le lac en 48 jours. En combien de jours couvrent-ils la moitié du lac ?','47 jours',['24 jours','36 jours','46 jours'],'Ils doublent chaque jour : la veille du jour où le lac est plein, il est à moitié couvert.'],
+['Un escargot au fond d\'un puits de 10 m monte de 3 m le jour et glisse de 2 m la nuit. En combien de jours sort-il ?','8 jours',['10 jours','7 jours','9 jours'],'Il gagne 1 m par jour complet. Après 7 jours il est à 7 m ; le 8ᵉ jour il monte de 3 m et atteint 10 m : il sort avant de glisser.'],
+['10 personnes se serrent toutes la main une fois. Combien de poignées de main ?','45',['100','90','50'],'Chacune serre 9 mains : 10 × 9 = 90, mais chaque poignée est comptée deux fois : 90 ÷ 2 = 45.'],
+['Un père a 4 fois l\'âge de son fils. Dans 20 ans, il aura le double. Quel âge a le fils ?','10 ans',['5 ans','15 ans','20 ans'],'Fils f, père 4f. Dans 20 ans : 4f + 20 = 2(f + 20), donc 2f = 20 et f = 10. Vérif : 40 + 20 = 60 = 2 × 30.'],
+['En 12 heures, combien de fois les aiguilles des heures et des minutes se superposent-elles ?','11 fois',['12 fois','24 fois','10 fois'],'La grande aiguille rattrape la petite toutes les 12/11 h ≈ 1 h 05. En 12 h, cela arrive 11 fois (midi et minuit comptent pour une).'],
+['Combien y a-t-il de carrés, de toutes tailles, sur un échiquier 8 × 8 ?','204',['64','128','100'],'64 carrés 1×1, 49 de 2×2, 36 de 3×3… jusqu\'à 1 de 8×8 : 64 + 49 + 36 + 25 + 16 + 9 + 4 + 1 = 204.'],
+['3 chats attrapent 3 souris en 3 minutes. Combien de chats faut-il pour attraper 100 souris en 100 minutes ?','3 chats',['100 chats','33 chats','10 chats'],'3 chats attrapent 1 souris par minute à eux trois. En 100 minutes, ils en attrapent 100.'],
+['Pendant une course, tu dépasses le deuxième. Quelle est ta place ?','Deuxième',['Premier','Troisième','On ne peut pas savoir'],'Tu prends la place de celui que tu dépasses : la deuxième.'],
+['Tu fais un trajet à l\'aller à 30 km/h et au retour à 60 km/h. Quelle est ta vitesse moyenne ?','40 km/h',['45 km/h','50 km/h','35 km/h'],'Pour 60 km : aller 2 h, retour 1 h. 120 km en 3 h = 40 km/h. On passe plus de temps à la vitesse lente.'],
+['Une brique pèse 1 kg plus une demi-brique. Combien pèse la brique ?','2 kg',['1,5 kg','1 kg','3 kg'],'Si la brique pèse b : b = 1 + b/2, donc b/2 = 1 et b = 2 kg.'],
+['Combien vaut la moitié des deux tiers des trois quarts des quatre cinquièmes de 100 ?','20',['25','10','40'],'100 × 4/5 = 80, × 3/4 = 60, × 2/3 = 40, × 1/2 = 20. Ou d\'un coup : les fractions se simplifient en 1/5.'],
+['Quel est le plus petit nombre divisible par tous les entiers de 1 à 10 ?','2520',['3628800','1260','5040'],'Il faut 2³ (pour 8), 3² (pour 9), 5 et 7 : 8 × 9 × 5 × 7 = 2520.'],
+['Combien un hexagone (6 côtés) a-t-il de diagonales ?','9',['6','12','15'],'Chaque sommet se relie à 3 sommets non voisins : 6 × 3 = 18, compté deux fois : 9.'],
+['On lance une pièce 3 fois. Quelle est la probabilité d\'avoir au moins un pile ?','7/8',['3/4','1/2','2/3'],'Le seul cas sans pile est « face, face, face » : 1/8. Donc 1 − 1/8 = 7/8.'],
+['Un nombre à deux chiffres : la somme de ses chiffres est 7, et en inversant ses chiffres on ajoute 27. Quel est ce nombre ?','25',['16','34','52'],'25 → 52 : 52 − 25 = 27, et 2 + 5 = 7.'],
+['Combien de zéros se trouvent à la fin de 100! (1 × 2 × … × 100) ?','24',['20','10','11'],'Chaque zéro vient d\'un 5 × 2. On compte les 5 : 20 multiples de 5, plus 4 de plus pour 25, 50, 75, 100 : 24.'],
+['Une feuille A4 coupée en deux donne deux A5 de même forme. Le rapport longueur / largeur d\'une feuille A est donc…','√2 ≈ 1,41',['2','1,5','Le nombre d\'or'],'Si L/l = l/(L/2), alors L² = 2l², donc L/l = √2. C\'est pour ça que l\'A4 mesure 29,7 × 21 cm.'],
+['Dans un tiroir : 10 chaussettes noires et 10 blanches, dans le noir. Combien en prendre au minimum pour être sûr d\'avoir une paire ?','3',['2','11','21'],'Avec 3 chaussettes et seulement 2 couleurs, deux sont forcément de la même couleur (principe des tiroirs).'],
+['Un article baisse de 50 %, puis remonte de 50 %. Par rapport au prix de départ, il est…','25 % moins cher',['Au même prix','50 % moins cher','25 % plus cher'],'100 € → 50 € → 50 × 1,5 = 75 €. Les pourcentages ne se compensent pas : ils s\'appliquent à des bases différentes.'],
+['Si 1 = 5, 2 = 25, 3 = 125, 4 = 625, alors 5 = ?','1',['3125','3025','5'],'L\'énoncé commence par « 1 = 5 » : donc 5 = 1. (Le piège : on cherche la suite des puissances de 5.)'],
+['Un nombre multiplié par lui-même donne 2 fois lui-même. Il n\'est pas nul. Quel est-il ?','2',['1','4','√2'],'x × x = 2x et x ≠ 0 : on divise par x, x = 2.'],
+['Combien de fois le chiffre 9 apparaît-il quand on écrit tous les nombres de 1 à 100 ?','20',['10','11','19'],'10 fois en chiffre des unités (9, 19, …, 99) et 10 fois en chiffre des dizaines (90 à 99) : 20.']
+];
+
+/* ---------- calcul de tête ---------- */
+function calc(){const t=R(0,9);let q,a;
+  if(t===0){const x=R(12,29),y=R(3,9);q=`${x} × ${y}`;a=x*y;}
+  else if(t===1){const x=pk([15,25,35,45]);q=`${x}²`;a=x*x;}
+  else if(t===2){const p=pk([10,15,20,25,30,40,75]),b=pk([40,60,80,120,200,240]);q=`${p} % de ${b}`;a=p*b/100;}
+  else if(t===3){const y=R(6,15),x=y*R(6,15);q=`${x} ÷ ${y}`;a=x/y;}
+  else if(t===4){const x=R(101,499),y=R(101,499);q=`${x} + ${y}`;a=x+y;}
+  else if(t===5){const x=R(301,900),y=R(102,299);q=`${x} − ${y}`;a=x-y;}
+  else if(t===6){const x=R(11,19);q=`${x} × 11`;a=x*11;}
+  else if(t===7){const x=pk([2,3,5]),n=x===2?R(5,10):x===3?R(3,5):R(2,4);q=`${x}${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]||'^'+n}`;a=x**n;if(n>9)q=`${x}^${n}`;}
+  else if(t===8){const x=R(2,9),y=R(2,9);q=`${x*10} × ${y*10}`;a=x*y*100;}
+  else{const x=pk([0.5,0.25,0.2,0.1]),b=pk([36,48,60,84,120]);q=`${String(x).replace('.',',')} × ${b}`;a=x*b;}
+  const fm=v=>String(Math.round(v*100)/100).replace('.',',');
+  const opts=new Set([a]);const d=[1,-1,10,-10,2,a>50?a*0.1|0:3];while(opts.size<4){const v=a+pk(d)*(Math.random()<.5?1:-1);if(v>0&&v!==a)opts.add(v);}
+  return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why:'Astuce : décompose. Par exemple 18 × 7 = 10 × 7 + 8 × 7 = 70 + 56.',timer:8};}
+
+/* ---------- défi tiré des chapitres ---------- */
+function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));
+  if(ids.length<3&&window.COURS)ids=ids.concat(Object.keys(COURS).filter(x=>/^(s2|p1)/.test(x)&&NOT(x)&&NOT(x).n.seq));return ids;}
+const sstrip=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\$/g,'');
+function defi(){const ids=myIds();for(let k=0;k<25;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);let it;try{it=seqItem(id,i);}catch(e){continue;}
+    if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
+    const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;
+    const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
+    const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
+    return {kind:'defi',tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+  return calc();}
+function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
+  const e=ENIG[i];return {kind:'enig',tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function curio(){const p=PP(),H=p.filC=p.filC||[];let i,k=0;do{i=R(0,CURIO.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>CURIO.length-4)H.shift();
+  const c=CURIO[i];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:c[3]};}
+
+/* ---------- état ---------- */
+let F=null;
+function today(){return new Date().toISOString().slice(0,10);}
+function next(){const n=F.n;F.n++;
+  if(n>0&&n%15===0)return {kind:'pause'};
+  const gold=n>3&&Math.random()<0.07;
+  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2]].filter(x=>x[0]!==last);
+  const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
+  c=kind==='defi'?defi():kind==='calc'?calc():kind==='enig'?enig():curio();F.last=c.kind;
+  if(gold&&c.kind!=='curio')c.gold=true;return c;}
+
+/* ---------- rendu ---------- */
+const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+#fil .fc{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:84px 22px 70px;box-sizing:border-box;color:#fff;position:relative}
+#fil .fc.defi{background:linear-gradient(160deg,#4c1d95,#1e1b4b)}#fil .fc.calc{background:linear-gradient(160deg,#0e7490,#082f49)}
+#fil .fc.enig{background:linear-gradient(160deg,#9d174d,#3b0764)}#fil .fc.curio{background:linear-gradient(160deg,#c2410c,#451a03)}
+#fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
+#fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
+#fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
+#fil .fo{display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;overflow-x:auto;overflow-wrap:anywhere}
+#fil .fo.ok{background:#16a34a;border-color:#16a34a}#fil .fo.ko{background:#dc2626;border-color:#dc2626}#fil .fo:disabled{opacity:1}
+#fil .fw{margin-top:14px;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;display:none}
+#fil .fw.on{display:block;animation:fup .3s}#fil .fsw{margin-top:14px;text-align:center;opacity:.7;font-size:14px;display:none}#fil .fsw.on{display:block;animation:bob 1.4s infinite}
+#fil .fi{font-size:64px;text-align:center}#fil .ft{font-size:24px;font-weight:900;text-align:center;margin:8px 0 12px}#fil .ftx{font-size:18px;line-height:1.5}
+#filbar{position:fixed;top:0;left:0;right:0;z-index:9001;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#0f0a1fcc,transparent);color:#fff;font-weight:800}
+#filbar button{border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:20px;width:40px;height:40px;border-radius:50%}
+#filbar .fs{background:rgba(255,255,255,.16);border-radius:20px;padding:6px 12px;font-size:15px}#filbar .fs.hot{background:#f97316;animation:pop .3s}
+#fil .ftm{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:-8px 0 16px}#fil .ftm i{display:block;height:100%;background:#facc15;width:100%}
+#filtoast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9002;font-size:30px;font-weight:900;color:#fff;text-shadow:0 4px 20px #000;pointer-events:none;animation:toast 1.2s forwards}
+#fil .fbig{display:block;width:100%;margin:10px 0;padding:15px;border:0;border-radius:16px;font:inherit;font-size:18px;font-weight:900}
+@keyframes fup{from{opacity:0;transform:translateY(8px)}to{opacity:1}}@keyframes bob{50%{transform:translateY(-6px)}}@keyframes pop{50%{transform:scale(1.2)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}`;
+function toast(t){const d=document.createElement('div');d.id='filtoast';d.innerHTML=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1250);}
+function bar(){const b=document.getElementById('filbar');if(!b)return;const p=PP();
+  b.innerHTML=`<button onclick="closeFil()" aria-label="Fermer">✕</button><span class="fs">⭐ ${p.filStars||0}</span><span class="fs ${F.combo>=3?'hot':''}">🔥 ${F.combo}</span><span style="flex:1"></span><span class="fs">🃏 ${F.done}</span>`;}
+function esc(t){return String(t).replace(/"/g,'&quot;');}
+function cardEl(c,idx){const d=document.createElement('section');d.className='fc '+c.kind+(c.gold?' gold':'');d.dataset.i=idx;
+  if(c.kind==='pause'){const p=PP();d.innerHTML=`<div class="fi">🌿</div><div class="ft">${F.done} cartes, bien joué !</div><div class="ftx" style="text-align:center">${F.ok} bonnes réponses · meilleure série : ${F.best} 🔥<br><br>Une pause aide ta mémoire à ranger ce que tu viens de voir. Tu peux t'arrêter ici sans rien perdre.</div>
+    <button class="fbig" style="background:#fff;color:#15803d;margin-top:22px" onclick="closeFil()">✋ M'arrêter là</button><div class="fsw on">ou fais glisser vers le haut pour continuer ↑</div>`;return d;}
+  if(c.kind==='curio'){d.innerHTML=`<div class="ftag">${c.tag}</div><div class="fi">${c.icon}</div><div class="ft">${c.title}</div><div class="ftx">${c.txt}</div>
+    <button class="fo" style="text-align:center;margin-top:22px" data-c="1">🤔 Pourquoi ?</button><div class="fw">${c.why}</div><div class="fsw">fais glisser ↑</div>`;
+    d.querySelector('.fo').onclick=e=>{e.target.style.display='none';d.querySelector('.fw').classList.add('on');d.querySelector('.fsw').classList.add('on');F.done++;add(1,false);bar();};return d;}
+  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${c.q}</div>
+    ${c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}<div class="fw"></div><div class="fsw">fais glisser pour la suite ↑</div>`;
+  d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));return d;}
+function add(n,gold){const p=PP();p.filStars=(p.filStars||0)+(gold?n*3:n);const t=today();if(p.filDay!==t){p.filDay=t;p.filN=0;}p.filN=(p.filN||0)+1;sv();}
+function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.dataset.v,ok=v===String(c.good);
+  d.querySelectorAll('.fo').forEach(x=>{x.disabled=true;if(x.dataset.v===String(c.good))x.classList.add('ok');});if(!ok)b.classList.add('ko');
+  F.done++;const fast=c.t0&&Date.now()-c.t0<4000;
+  if(ok){F.ok++;F.combo++;F.best=Math.max(F.best,F.combo);add(1+(F.combo>=3?1:0)+(fast&&c.kind==='calc'?1:0),c.gold);
+    if(F.combo===5||F.combo===10||F.combo%20===0)toast(`🔥 Série de ${F.combo} !`);else if(c.gold)toast('🌟 ×3 !');else if(fast&&c.kind==='calc')toast('⚡ Rapide !');}
+  else{F.combo=0;}
+  const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?c.errs[v]+'<br><br>':'')+(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
+  if(window.math)math(w);bar();
+  if(c.kind==='defi'&&c.nid){const p=PP();(p.filSeen=p.filSeen||[]).push(c.nid+'#'+c.seqIdx);if(p.filSeen.length>200)p.filSeen.splice(0,50);if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
+function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);}}
+let obs;
+function onShow(el){const i=+el.dataset.i,c=F.cards[i];if(!c)return;if(i>=F.cards.length-3)more(4);
+  if(c.timer&&!c.t0&&!el.dataset.done){c.t0=Date.now();const bar=el.querySelector('.ftm i');if(bar){bar.style.transition=`width ${c.timer}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='0%'));}}}
+window.openFil=function(){if(!document.getElementById('filcss')){const s=document.createElement('style');s.id='filcss';s.textContent=CSS;document.head.appendChild(s);}
+  F={n:0,cards:[],done:0,ok:0,combo:0,best:0,last:null};
+  const box=document.createElement('div');box.id='fil';document.body.appendChild(box);const b=document.createElement('div');b.id='filbar';document.body.appendChild(b);
+  obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)onShow(e.target);}),{root:box,threshold:[.6]});
+  document.body.style.overflow='hidden';more(5);bar();};
+window.closeFil=function(){const a=document.getElementById('fil'),b=document.getElementById('filbar');if(a)a.remove();if(b)b.remove();if(obs)obs.disconnect();document.body.style.overflow='';
+  try{typeof home==='function'&&home();}catch(e){}};
+})();
