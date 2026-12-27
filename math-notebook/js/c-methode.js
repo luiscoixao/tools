@@ -216,7 +216,7 @@ function trainItems(d,used){used=used||new Set();const n=NOT(d.id)&&NOT(d.id).n;
   const si=(!d.ok&&!used.has(d.id+'#'+i)&&now-seen(i)>432e5)?(used.add(d.id+'#'+i),i):pick([i]);
   // exemple résolu « Comprendre » : celui montré il y a le plus longtemps (on mémorise chaque affichage), jamais le même deux fois en une semaine
   const wex=()=>{p.wexH=p.wexH||{};const W=x=>p.wexH[d.id+'#'+x]||0;const c=[...Array(L).keys()].filter(x=>x!==si&&!used.has(d.id+'#'+x));const pool=c.length?c:[...Array(L).keys()];pool.sort((x,y)=>W(x)-W(y)+(Math.random()-.5)*36e5);const r=pool[0];p.wexH[d.id+'#'+r]=now;(p.seenT=p.seenT||{})[d.id+'#'+r]=now;used.add(d.id+'#'+r);return r;};
-  if(!d.ok){const w=workedEx(d.id,wex());w.label='👀 Comprendre · '+n.title;w.lines.push('<span style="color:#5b21b6">🗣️ Redis-toi la méthode en une phrase avant de continuer.</span>');pre.push(w);
+  if(!d.ok){const w=workedEx(d.id,wex());w.label='👀 Comprendre · '+n.title;pre.push(w);
     const h=seqItem(d.id,pick([i,si]));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
@@ -298,10 +298,10 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
     pp.innerHTML=`<div class="pcard">
      ${p.diff.length?`<button class="hdiff" style="margin:0 0 12px" onclick="startDiff()">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir →</button>`:''}
      <div class="hgrid" style="margin-top:0">
-       <button onclick="openLecons()"><span>🎛️</span><b>Leçons à manipuler</b><small>bouger, observer</small></button>
-       <button onclick="openFiches()"><span>📚</span><b>Fiches de cours</b><small>tout le programme</small></button>
-       <button onclick="openGames()"><span>🎲</span><b>Jeux</b><small>pour se détendre</small></button>
-       <button onclick="openTest()"><span>🧭</span><b>Test de niveau</b><small>${M().testLast?'dernier : '+M().testLast.est:'10 minutes'}</small></button>
+       <button onclick="openLecons()"><span>🎛️</span><b>Leçons à manipuler</b></button>
+       <button onclick="openFiches()"><span>📚</span><b>Fiches de cours</b></button>
+       <button onclick="openGames()"><span>🎲</span><b>Jeux</b></button>
+       <button onclick="openTest()"><span>🧭</span><b>Test de niveau</b></button>
      </div></div>`;}
 };
 window.startDaily=startLesson;

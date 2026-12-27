@@ -37,7 +37,7 @@ function stop(){if(Z){clearInterval(Z.t);clearTimeout(Z.c);}}
 window.closeSpeed=function(){stop();const d=document.getElementById('spd');if(d)d.remove();try{typeof home==='function'&&home();}catch(e){}};
 window.openSpeed=function(){stop();const p=PP(),d=el(),best=p.spdBest||0;
   d.innerHTML=`<button class="sx" onclick="closeSpeed()">✕</button><div style="margin:auto 0 0;text-align:center"><div style="font-size:64px">⚡</div><div style="font-size:34px;font-weight:900">Speed calcul</div>
-   <div style="opacity:.85;margin-top:8px;font-size:17px;line-height:1.5">60 secondes pour enchaîner un maximum de calculs de tête.<br>Pas besoin de valider : la réponse est vérifiée dès que tu as tapé le bon nombre de chiffres.<br>Plus tu réussis, plus ça monte en difficulté.</div>
+   <div style="opacity:.85;margin-top:8px;font-size:17px">60 secondes · réponse validée automatiquement</div>
    <div class="card" style="text-align:center;margin-left:auto;margin-right:auto">🏆 Ton record : <b>${best}</b>${p.spdN?` · ${p.spdN} partie${p.spdN>1?'s':''}`:''}</div></div>
    <button class="go" style="margin-bottom:auto" onclick="spdCount()">▶ C'est parti</button>`;};
 window.spdCount=function(){const d=el();let n=3;const show=()=>{d.innerHTML=`<button class="sx" onclick="closeSpeed()">✕</button><div class="big">${n||'GO'}</div>`;};show();

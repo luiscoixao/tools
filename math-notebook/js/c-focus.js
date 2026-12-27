@@ -103,20 +103,20 @@ function twin(s){if(s.seqIdx==null||typeof seqItem!=='function')return null;cons
     const a0=String((s.a&&s.a[0])||''),a1=String(it.a&&it.a[0]||'');if(q1!==q0&&a1!==a0)return it;}
   return null;}
 function twinHTML(it){const st=it.steps.map((x,i)=>Array.isArray(x)?`<div class="fo-st"><b>${i+1}. ${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st"><b>${i+1}.</b> ${x}</div>`).join('');
-  return `<div class="fo-ex"><div class="fo-ext">🧪 La même question, avec d'autres nombres, résolue pas à pas</div><div class="fo-q" style="margin:6px 0">${it.q}</div>${st}<div class="fo-st" style="color:#15803d"><b>Réponse :</b> ${it.a[0]}</div><div class="muted" style="font-size:.88em;margin-top:6px">Fais pareil avec tes nombres à toi.</div></div>`;}
-function keyHTML(s){const st=(s.steps||[]).slice(0,-1);if(!st.length)return '';return `<div class="fo-ex" style="background:#fffbeb;border-color:#fde68a"><div class="fo-ext" style="color:#b45309">🔑 Ce qu'il faut savoir pour répondre</div>${st.map(x=>Array.isArray(x)?`<div class="fo-st"><b>${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st">${x}</div>`).join('')}<div class="muted" style="font-size:.88em;margin-top:6px">À toi de conclure.</div></div>`;}
+  return `<div class="fo-ex"><div class="fo-ext">🧪 La même question, avec d'autres nombres, résolue pas à pas</div><div class="fo-q" style="margin:6px 0">${it.q}</div>${st}<div class="fo-st" style="color:#15803d"><b>Réponse :</b> ${it.a[0]}</div></div>`;}
+function keyHTML(s){const st=(s.steps||[]).slice(0,-1);if(!st.length)return '';return `<div class="fo-ex" style="background:#fffbeb;border-color:#fde68a"><div class="fo-ext" style="color:#b45309">🔑 Ce qu'il faut savoir pour répondre</div>${st.map(x=>Array.isArray(x)?`<div class="fo-st"><b>${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st">${x}</div>`).join('')}</div>`;}
 window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0,tw=twin(s),ky=tw?'':keyHTML(s);
-  if(!x&&!tw&&!ky){sheet(card(o,'📖 Cours',o.n.title,full(o))+'<p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l\'exercice.</p>');return;}
+  if(!x&&!tw&&!ky){sheet(card(o,'📖 Cours',o.n.title,full(o)));return;}
   const q=strip(s.q);
   const focus=()=>{sheet(card(o,'📖 Le cours pour cette question',x?x.t:o.n.title,`<div class="fo-q"><b>Ta question :</b> ${q}</div>${x?`<div class="rc-b">${partHTML(x)}</div>`:''}${tw?twinHTML(tw):ky}`)+
-      `<button class="fo-btn" id="foAll">📄 Voir la fiche complète</button><p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l'exercice.</p>`);
+      `<button class="fo-btn" id="foAll">📄 Voir la fiche complète</button>`);
     top0();$('foAll').onclick=()=>{sheet(card(o,'📄 Fiche complète',o.n.title,full(o))+'<button class="fo-btn" id="foBack">← Revenir à l\'essentiel</button>');top0();$('foBack').onclick=focus;};};
   focus();};
 
 /* toutes les fiches, par niveau : aucune n'est verrouillée */
 window.openFiches=function(open){const p=PP(),lv=PARC.map((s,i)=>({i,s,ids:s.units.flatMap(u=>u.n).filter(id=>!soon(id)&&NOT(id)&&NOT(id).n.seq)})).filter(x=>x.ids.length);
   if(open==null){const c=lv.find(x=>x.ids.some(id=>!(p.acq||{})[id]))||lv[lv.length-1];open=c.i;}
-  sheet(`<div class="sh-h">📚 Fiches de cours</div><p class="muted">Tout le programme, à lire quand tu veux.</p>${lv.map(x=>`<details class="fo-lv" ${x.i===open?'open':''}><summary>${x.s.ic} ${x.s.t}<small>${x.ids.length} fiches</small></summary>${x.ids.map(id=>`<button class="fo-n" data-id="${id}" data-l="${x.i}">${NOT(id).n.title}</button>`).join('')}</details>`).join('')}`);
+  sheet(`<div class="sh-h">📚 Fiches de cours</div>${lv.map(x=>`<details class="fo-lv" ${x.i===open?'open':''}><summary>${x.s.ic} ${x.s.t}<small>${x.ids.length} fiches</small></summary>${x.ids.map(id=>`<button class="fo-n" data-id="${id}" data-l="${x.i}">${NOT(id).n.title}</button>`).join('')}</details>`).join('')}`);
   document.querySelectorAll('#sheet .fo-n').forEach(b=>b.onclick=()=>{const o=NOT(b.dataset.id);
     sheet(card(o,'📚 Fiche',o.n.title,full(o))+'<button class="fo-btn" id="foList">← Toutes les fiches</button>');top0();$('foList').onclick=()=>openFiches(+b.dataset.l);});};
 const _album=openAlbum;openAlbum=function(k){return k?_album(k):openFiches();};

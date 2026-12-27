@@ -228,7 +228,7 @@ window.startLecon=function(id){
 };
 window.openLecons=function(){
   const done=(typeof st!=='undefined'&&st.lecons)||{};
-  sheet(`<div class="rcard"><div class="rc-t">🎛️ Leçons à manipuler</div><div style="color:#64748b;font-size:.92em;margin-bottom:10px">On bouge des curseurs, on observe, puis on retient la règle. Environ 5 minutes, 3 questions à la fin.</div>${LECONS.map(L=>`<button class="lecbtn" onclick="startLecon('${L.id}')"><span>${L.icon}</span><div><b>${L.title}${done[L.id]?' ✅':''}</b><small>${L.lv}</small><em>${L.sum}</em></div></button>`).join('')}<p class="muted" style="text-align:center;margin:10px 0 0">D'autres leçons arrivent : dérivée et tangente, loi des grands nombres, aire sous la courbe…</p></div>`);
+  sheet(`<div class="rcard"><div class="rc-t">🎛️ Leçons à manipuler</div>${LECONS.map(L=>`<button class="lecbtn" onclick="startLecon('${L.id}')"><span>${L.icon}</span><div><b>${L.title}${done[L.id]?' ✅':''}</b><small>${L.lv}</small></div></button>`).join('')}</div>`);
 };
 const css=document.createElement('style');css.textContent=`.lecbtn{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;margin:6px 0;background:#f5f3ff;cursor:pointer}
 .lecbtn>span{font-size:30px}.lecbtn b{display:block;font-size:1.05em;color:#4c1d95}.lecbtn small{display:block;font-weight:800;color:#7c3aed;font-size:.8em}.lecbtn em{display:block;font-style:normal;color:#475569;font-size:.88em;margin-top:2px}`;

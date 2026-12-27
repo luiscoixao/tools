@@ -105,7 +105,7 @@ function renderItem(s,box,onAnswer){
   box.querySelectorAll('.glc').forEach(b=>b.onclick=()=>{const g=GLOSS[+b.dataset.g];sheet(`<div class="defcard"><div class="rc-top">📚 Définition</div><div class="rc-t">${g[1]}</div><p>${g[2]}</p>${g[3]?`<p class="defex">Exemple : ${g[3]}</p>`:''}</div>`);});
   box.querySelector('#cb').onclick=()=>{const x=s.nid&&NOT(s.nid);
     if(x)coursFor(s);
-    else if(s.tip){sheet(`<div class="tipbox"><b>💡 L'astuce</b>${s.tip}</div><p class="muted" style="text-align:center">Ferme cette fiche pour revenir à l'exercice.</p>`);math($('sheetw'));}
+    else if(s.tip){sheet(`<div class="tipbox"><b>💡 L'astuce</b>${s.tip}</div>`);math($('sheetw'));}
     else if(S&&S.chap)openAlbum(S.chap);};
   hb.onclick=()=>{if(used<H.length){hz.insertAdjacentHTML('beforeend',`<div class="hintbox on">${used===0?'💡':'🧭'} ${H[used]}</div>`);math(hz);used++;s.penalty=used;}
     if(used>=H.length){hb.style.display='none';} else hb.textContent='🧭 Méthode';};
