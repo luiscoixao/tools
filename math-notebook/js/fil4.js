@@ -36,10 +36,10 @@ const G=[
   good:String(an*k),bad:[String(an+am*k-am),String(an*k+k),String(am*k)].filter(v=>v!==String(an*k)),why:`Thalès : AM/AB = AN/AC. Ici AM/AB = ${am}/${am*k} = 1/${k} : le petit triangle est ${k} fois plus petit. Donc AC = ${k} × ${an} = ${an*k}.`};},
 /* aire du disque */
 ()=>{const r=R(2,9);return {q:`Un disque a un rayon de ${r} cm. Quelle est son aire exacte ?`+SV(`<circle cx="150" cy="100" r="75" fill="#ede9fe" stroke="#1e1b4b" stroke-width="3"/>`+L([150,100],[225,100],'#dc2626',3)+T(188,92,r+' cm','#dc2626',14)+`<circle cx="150" cy="100" r="4" fill="#1e1b4b"/>`),
-  good:`${r*r}π cm²`,bad:[`${2*r}π cm²`,`${r}π cm²`,`${2*r*r}π cm²`].filter(v=>v!==`${r*r}π cm²`),why:`Aire du disque = π × r² = π × ${r}² = ${r*r}π cm² (environ ${fm(Math.PI*r*r)} cm²). Attention : 2πr, c’est le périmètre.`};},
+  good:`${r*r}π cm²`,bad:[`${2*r}π cm²`,`${r}π cm²`,`${2*r*r}π cm²`,`${r*r+1}π cm²`].filter(v=>v!==`${r*r}π cm²`),why:`Aire du disque = π × r² = π × ${r}² = ${r*r}π cm² (environ ${fm(Math.PI*r*r)} cm²). Attention : 2πr, c’est le périmètre.`};},
 /* périmètre du cercle */
 ()=>{const r=R(2,9);return {q:`Un cercle a un rayon de ${r} cm. Quelle est sa longueur (son périmètre) exacte ?`+SV(`<circle cx="150" cy="100" r="75" fill="none" stroke="#7c3aed" stroke-width="5"/>`+L([150,100],[225,100],'#dc2626',3)+T(188,92,r+' cm','#dc2626',14)),
-  good:`${2*r}π cm`,bad:[`${r*r}π cm`,`${r}π cm`,`${4*r}π cm`].filter(v=>v!==`${2*r}π cm`),why:`Périmètre du cercle = 2 × π × r = 2 × π × ${r} = ${2*r}π cm (environ ${fm(2*Math.PI*r)} cm).`};},
+  good:`${2*r}π cm`,bad:[`${r*r}π cm`,`${r}π cm`,`${4*r}π cm`,`${3*r}π cm`].filter(v=>v!==`${2*r}π cm`),why:`Périmètre du cercle = 2 × π × r = 2 × π × ${r} = ${2*r}π cm (environ ${fm(2*Math.PI*r)} cm).`};},
 /* polygone : somme des angles */
 ()=>{const n=R(5,10),pts=[];for(let i=0;i<n;i++){const t=-Math.PI/2+i*2*Math.PI/n;pts.push([150+80*Math.cos(t),105+80*Math.sin(t)]);}
  return {q:`Quelle est la somme des angles intérieurs de ce polygone à ${n} côtés ?`+SV(P(pts)+pts.slice(1,n-1).map(p=>L(pts[0],p,'#a78bfa',2,1)).join(''),210),
