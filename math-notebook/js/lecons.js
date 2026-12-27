@@ -134,6 +134,90 @@ const LECONS=[
 window.LECONS=LECONS;
 window.lecItems={qSensC,qSommet,qDelta};
 
+/* =================== TRIGONOMÉTRIE : le cercle à faire tourner =================== */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function radT(d){if(!d)return '0';const g=gcd(d,180),n=d/g,m=180/g;return (n===1?'':n)+'\\pi'+(m===1?'':'/'+m);}          // LaTeX court : 5\pi/6
+function radF(d){if(!d)return '0';const g=gcd(d,180),n=d/g,m=180/g;return m===1?(n===1?'\\pi':n+'\\pi'):'\\dfrac{'+(n===1?'':n)+'\\pi}{'+m+'}';}
+const REF={0:['0','1'],30:['\\dfrac{1}{2}','\\dfrac{\\sqrt3}{2}'],45:['\\dfrac{\\sqrt2}{2}','\\dfrac{\\sqrt2}{2}'],60:['\\dfrac{\\sqrt3}{2}','\\dfrac{1}{2}'],90:['1','0']};
+/* valeur exacte (LaTeX) de sin (k=0) ou cos (k=1) pour un angle remarquable de 0 à 360°, sinon null */
+function exact(d,k){d=((d%360)+360)%360;let ref,ss=1,sc=1;
+  if(d<=90)ref=d;else if(d<=180){ref=180-d;sc=-1;}else if(d<=270){ref=d-180;ss=-1;sc=-1;}else{ref=360-d;ss=-1;}
+  if(!(ref in REF))return null;const v=REF[ref][k],sg=k?sc:ss;return v==='0'?'0':(sg<0?'-':'')+v;}
+const dec=v=>TXT(Math.round(v*100)/100);
+function trigFig(deg,o={}){
+  const R=88,cx=150,cy=112,X=v=>cx+R*v,Y=v=>cy-R*v;let ex='';
+  if(o.h!=null)ex+=`<line x1="${X(-1.15)}" y1="${Y(o.h)}" x2="${X(1.15)}" y2="${Y(o.h)}" stroke="#f97316" stroke-width="3" stroke-dasharray="7 6"/>`;
+  if(o.w!=null)ex+=`<line x1="${X(o.w)}" y1="${Y(-1.15)}" x2="${X(o.w)}" y2="${Y(1.15)}" stroke="#2563eb" stroke-width="3" stroke-dasharray="7 6"/>`;
+  if(o.diag)ex+=`<line x1="${X(-1.05)}" y1="${Y(-1.05)}" x2="${X(1.05)}" y2="${Y(1.05)}" stroke="#16a34a" stroke-width="3" stroke-dasharray="7 6"/>`;
+  if(o.ghost!=null){const t=o.ghost*Math.PI/180;ex+=`<line x1="${cx}" y1="${cy}" x2="${X(Math.cos(t))}" y2="${Y(Math.sin(t))}" stroke="#a8a3c2" stroke-width="2.5" stroke-dasharray="5 5"/><circle cx="${X(Math.cos(t))}" cy="${Y(Math.sin(t))}" r="7" fill="#a8a3c2"/>`;}
+  if(o.target!=null){const t=o.target*Math.PI/180;ex+=`<circle cx="${X(Math.cos(t))}" cy="${Y(Math.sin(t))}" r="13" fill="none" stroke="#e11d48" stroke-width="3"/>`;}
+  const svg=circleFig(deg,{vals:o.vals});return svg.replace('</svg>',ex+'</svg>');}
+window.trigFig=trigFig;
+function trigRead(d){const T=x=>x.replace(/\\dfrac/g,'\\tfrac'),sv=exact(d,0),cv=exact(d,1),t=d*Math.PI/180;
+  return `<div style="font-size:.78em;line-height:1.6">${d}° = $${radT(d)}$<br><b style="color:#2563eb">cos</b> ${cv!=null?'$='+T(cv)+'$':'≈ '+dec(Math.cos(t))} &nbsp;·&nbsp; <b style="color:#f97316">sin</b> ${sv!=null?'$='+T(sv)+'$':'≈ '+dec(Math.sin(t))}</div>`;}
+const degShow=(id,v)=>v+'°';
+
+/* Q1 : valeur de sin ou cos d'un angle de référence */
+function qTrig(){const d=pk([30,45,60]),k=pk([0,1]),f=k?'cos':'sin',g=exact(d,k),all=['\\dfrac{1}{2}','\\dfrac{\\sqrt2}{2}','\\dfrac{\\sqrt3}{2}','1'];
+  const h=k?'la largeur (le trait bleu)':'la hauteur (le trait orange)';
+  return item(`Combien vaut $\\${f}\\left(${radF(d)}\\right)$ ?`,`$${g}$`,all.filter(x=>x!==g).map(x=>`$${x}$`),
+    [['Sur le cercle',`$${radF(d)}$ = ${d}°. Le ${f} est ${h} du point.`],
+     ['La suite à retenir',`Pour le sinus, de 0° à 90° : $\\dfrac{\\sqrt0}{2},\\dfrac{\\sqrt1}{2},\\dfrac{\\sqrt2}{2},\\dfrac{\\sqrt3}{2},\\dfrac{\\sqrt4}{2}$ pour 0°, 30°, 45°, 60°, 90°. Le cosinus, c'est la même suite à l'envers.`],
+     ['Conclusion',`$\\${f}\\left(${radF(d)}\\right)=${g}$ ≈ ${dec(k?Math.cos(d*Math.PI/180):Math.sin(d*Math.PI/180))}`],
+     ['Sur le dessin',trigFig(d)]],
+    ['Le sinus est la hauteur du point, le cosinus sa largeur.','Retiens √0/2, √1/2, √2/2, √3/2, √4/2 pour 0°, 30°, 45°, 60°, 90°.'],trigFig(d,{vals:false}),null,
+    'sin : √0/2, √1/2, √2/2, √3/2, √4/2 pour 0°, 30°, 45°, 60°, 90° ; cos : la même suite à l\'envers.');}
+/* Q2 : radians → degrés */
+function qRad(){const d=pk([30,45,60,120,135,150,210,240,270,300]),g=gcd(d,180),n=d/g,m=180/g;
+  const bad=[...new Set([d+30,d-30>0?d-30:d+60,180-d>0&&180-d!==d?180-d:d+90,n*m,d+45,d+90])].filter(x=>x!==d&&x>0).slice(0,3);
+  return item(`À combien de degrés correspond l'angle $${radF(d)}$ ?`,d+'°',bad.map(x=>x+'°'),
+    [['La correspondance','π radians = 180° (un demi-tour).'],['On remplace π par 180°',`$${radF(d)}$ = ${n} × 180° ÷ ${m}`],['On calcule',`${n} × 180 = ${n*180}, et ${n*180} ÷ ${m} = ${d}°`],['Sur le dessin',trigFig(d)]],
+    ['π, c\'est un demi-tour : 180°.','Remplace π par 180, puis calcule.'],null,{ans:d},'π rad = 180°. Pour convertir, on remplace π par 180° : π/3 = 180° ÷ 3 = 60°.');}
+/* Q3 : angle symétrique (π − x, π + x, −x) */
+function qSym(){const ref=pk([30,45,60]),kind=pk(['pi-','pi+','-']),d=kind==='pi-'?180-ref:kind==='pi+'?180+ref:360-ref,k=pk([0,1]),f=k?'cos':'sin',g=exact(d,k),r0=exact(ref,k);
+  const opp=g.startsWith('-')?g.slice(1):'-'+g,others=['\\dfrac{1}{2}','\\dfrac{\\sqrt2}{2}','\\dfrac{\\sqrt3}{2}'].filter(x=>x!==r0);
+  const nm={'pi-':`π − ${radT(ref).replace('\\pi','π')}`,'pi+':`π + ${radT(ref).replace('\\pi','π')}`,'-':`−${radT(ref).replace('\\pi','π')}`}[kind];
+  const why={'pi-':'Symétrique par rapport à l\'axe vertical : même hauteur (sin identique), largeur opposée (cos change de signe).','pi+':'Symétrique par rapport au centre : la hauteur et la largeur changent toutes les deux de signe.','-':'Symétrique par rapport à l\'axe horizontal : même largeur (cos identique), hauteur opposée (sin change de signe).'}[kind];
+  const qa=kind==='-'?'-'+radF(ref):radF(d);
+  return item(`Combien vaut $\\${f}\\left(${qa}\\right)$ ?`,`$${g}$`,[`$${opp}$`,...others.slice(0,2).map(x=>`$${(g.startsWith('-')?'-':'')+x}$`)],
+    [['On repère l\'angle',`C'est ${nm}, l'angle associé à $${radF(ref)}$ (${ref}°).`],['La symétrie',why],
+     ['On part de la valeur connue',`$\\${f}\\left(${radF(ref)}\\right)=${r0}$`],['Conclusion',`$${g}$`],['Sur le dessin',trigFig(d,{ghost:ref})]],
+    ['Repère l\'angle de référence (π/6, π/4 ou π/3) qui lui est associé.','Regarde par quelle symétrie on passe de l\'un à l\'autre : la hauteur et la largeur gardent-elles leur signe ?'],trigFig(d,{vals:false}),null,
+    'π − x : même sin, cos opposé. π + x : sin et cos opposés. −x : même cos, sin opposé.');}
+
+LECONS.push({id:'trig',icon:'🎡',title:'Le cercle trigonométrique',lv:'1re · trigonométrie',color:'#db2777',
+ sum:'Fais tourner le point sur le cercle : son cosinus et son sinus changent sous tes yeux.',
+ build:()=>[
+  {kind:'hook',fig:trigFig(60),html:`<p>Imagine une grande roue de rayon 1, centrée au milieu du repère. Ta nacelle part tout à droite, puis tourne d'un certain angle.</p><p>Sa <b style="color:#2563eb">largeur</b> par rapport au centre (le trait bleu) s'appelle le <b>cosinus</b> de l'angle. Sa <b style="color:#f97316">hauteur</b> (le trait orange) s'appelle le <b>sinus</b>.</p><p>Fais tourner la roue pour trouver toi-même les valeurs à connaître.</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · la hauteur, c\'est le sinus.',mount:mSlider({
+    sliders:[{id:'d',label:'angle',min:0,max:90,step:15,val:0,col:'#db2777'}],show:degShow,
+    draw:v=>trigFig(v.d,{h:.5}),read:v=>trigRead(v.d),
+    task:'🎯 Fais monter le point jusqu\'à la ligne orange, à la hauteur 0,5.',goal:v=>v.d===30,got:'Pile sur la ligne !',
+    win:`À 30° (soit $\\dfrac{\\pi}{6}$), la hauteur vaut exactement la moitié du rayon : $\\sin\\left(\\dfrac{\\pi}{6}\\right)=\\dfrac{1}{2}$. Sa largeur vaut alors $\\cos\\left(\\dfrac{\\pi}{6}\\right)=\\dfrac{\\sqrt3}{2}\\approx0{,}87$.`})},
+  {kind:'play',text:'Étape 2 sur 4 · quand la largeur égale la hauteur.',mount:mSlider({
+    sliders:[{id:'d',label:'angle',min:0,max:90,step:15,val:15,col:'#db2777'}],show:degShow,
+    draw:v=>trigFig(v.d,{diag:true}),read:v=>trigRead(v.d),
+    task:'🎯 Place le point sur la diagonale verte : là, le trait bleu et le trait orange ont la même longueur.',goal:v=>v.d===45,got:'Sur la diagonale !',
+    win:`À 45° ($\\dfrac{\\pi}{4}$), largeur = hauteur = $h$. Pythagore dans le triangle rose : $h^2+h^2=1$, donc $h^2=\\dfrac12$ et $h=\\dfrac{\\sqrt2}{2}\\approx0{,}71$. C'est la moitié de la diagonale d'un carré de côté 1.`})},
+  {kind:'play',text:'Étape 3 sur 4 · la largeur, c\'est le cosinus.',mount:mSlider({
+    sliders:[{id:'d',label:'angle',min:0,max:90,step:15,val:0,col:'#db2777'}],show:degShow,
+    draw:v=>trigFig(v.d,{w:.5}),read:v=>trigRead(v.d),
+    task:'🎯 Fais tourner le point jusqu\'à ce que sa largeur vaille 0,5 (la ligne bleue).',goal:v=>v.d===60,got:'Sur la ligne bleue !',
+    win:`À 60° ($\\dfrac{\\pi}{3}$), c'est le miroir de 30° : $\\cos\\left(\\dfrac{\\pi}{3}\\right)=\\dfrac12$ et $\\sin\\left(\\dfrac{\\pi}{3}\\right)=\\dfrac{\\sqrt3}{2}$. Les valeurs de 30° et de 60° s'échangent.`})},
+  {kind:'play',text:'Étape 4 sur 4 · tout le tour, et les symétries.',mount:mSlider({
+    sliders:[{id:'d',label:'angle',min:0,max:360,step:15,val:30,col:'#db2777'}],show:degShow,
+    draw:v=>trigFig(v.d,{ghost:30,target:150}),read:v=>trigRead(v.d),
+    task:'🎯 Le point gris est à 30°. Amène ton point dans le cercle rouge : son reflet de l\'autre côté de l\'axe vertical.',goal:v=>v.d===150,got:'Reflet trouvé !',
+    help:'Le reflet est à gauche, à la même hauteur. Il faut dépasser 90°.',helpAt:8,
+    win:`150° = $\\pi-\\dfrac{\\pi}{6}=\\dfrac{5\\pi}{6}$. Même hauteur : $\\sin\\left(\\dfrac{5\\pi}{6}\\right)=\\dfrac12$. Largeur opposée : $\\cos\\left(\\dfrac{5\\pi}{6}\\right)=-\\dfrac{\\sqrt3}{2}$. Règle : $\\sin(\\pi-x)=\\sin x$ et $\\cos(\\pi-x)=-\\cos x$.`})},
+  {kind:'rule',id:'lec-trig',noAlbum:true,num:'🎡',title:'Le cercle trigonométrique',fig:trigFig(45),
+   html:`<div class="legend"><div><b style="color:#2563eb">cos</b> = la largeur du point, <b style="color:#f97316">sin</b> = sa hauteur. Toujours entre −1 et 1, et $\\cos^2x+\\sin^2x=1$.</div><div>De 0° à 90°, le sinus suit $\\dfrac{\\sqrt0}{2},\\dfrac{\\sqrt1}{2},\\dfrac{\\sqrt2}{2},\\dfrac{\\sqrt3}{2},\\dfrac{\\sqrt4}{2}$ (0°, 30°, 45°, 60°, 90°) ; le cosinus suit la même suite à l'envers.</div><div>π rad = 180° : $\\dfrac{\\pi}{6}$ = 30°, $\\dfrac{\\pi}{4}$ = 45°, $\\dfrac{\\pi}{3}$ = 60°, $\\dfrac{\\pi}{2}$ = 90°.</div><div>Symétries : $\\pi-x$ garde le sinus, $-x$ garde le cosinus, $\\pi+x$ change les deux signes.</div></div>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qTrig()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qRad()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qSym()},
+ ]});
+window.lecItems.qTrig=qTrig;window.lecItems.qRad=qRad;window.lecItems.qSym=qSym;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}

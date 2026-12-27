@@ -15,7 +15,7 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 - [ ] Leçon à manipuler : dérivée et tangente (point à déplacer sur la courbe, pente affichée en direct)
 - [ ] Leçon à manipuler : loi des grands nombres (lancer 10, 100, 1 000 pièces ; fréquence qui se stabilise)
 - [ ] Leçon à manipuler : aire sous la courbe (rectangles de plus en plus fins → intégrale)
-- [ ] Leçon à manipuler : cercle trigonométrique (angle à faire tourner, cos et sin qui bougent)
+- [x] Leçon à manipuler : cercle trigonométrique (angle à faire tourner, cos et sin qui bougent) — fait le 2026-12-27 à la demande de Luis (js/lecons.js, id 'trig')
 - [ ] Leçon à manipuler : suite géométrique et exponentielle (curseur de raison, croissance / décroissance)
 - [ ] Leçon à manipuler : loi binomiale (curseurs n et p, histogramme en direct)
 - [ ] Leçon à manipuler : nombres complexes (point dans le plan, module et argument)
@@ -36,3 +36,4 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 - 2026-12-26 : feuille de route créée.
 - 2026-12-27 : leçon à manipuler « La parabole » (4 étapes à curseurs c, a, b puis les trois, carte À retenir, 3 questions tirées au hasard avec correction et dessin) ; contrôle qualité : titres d'étapes plus en majuscules (x restait X), bouton Continuer toujours visible dans les longues corrections, équation cartésienne sans « + 0 » ni « 1x », « 3 + i » au lieu de « 3 + 1i », matrices et coefficients binomiaux en vraie notation, produit d'exponentielles complexes lisible, DL (1 + x)^0,5 corrigé, règle du dôme reformulée.
 - 2026-12-27 : (session avec Luis) repères et maths du quotidien dans le fil (40 cartes), mode « Speed calcul » (décompte, 60 s, niveaux, record), racine carrée du fil réparée.
+- 2026-12-27 : (session avec Luis) leçon à manipuler « Le cercle trigonométrique » (4 étapes + règle + 3 questions : valeurs remarquables, radians → degrés, angles associés).
