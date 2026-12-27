@@ -132,6 +132,7 @@ function graph(){const idx=shuf(FN.map((_,i)=>i)).slice(0,3),g=FN[idx[0]];const 
 function geo(){return window.FILGEO?FILGEO():calc();}
 function rep(){const L=window.FILREP||[];if(!L.length)return curio();const e=L[nohist('filQ',L.length)];return {kind:'rep',tag:'🌍 Repères et maths du quotidien',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 function speedc(){return {kind:'speed'};}
+const G6=f=>()=>window[f]?window[f]():calc();const suite=G6('FILSUITE'),proba=G6('FILPROBA'),pct=G6('FILPCT'),estim=G6('FILESTIM');
 function hist(){const L=window.FILHIST||[];if(!L.length)return curio();const e=L[nohist('filH',L.length)];return {kind:'hist',tag:'📜 Histoire des maths',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 /* ---------- état ---------- */
 let F=null;
@@ -139,9 +140,9 @@ function today(){return new Date().toISOString().slice(0,10);}
 function next(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5],['suite',1.2],['proba',1.2],['pct',1.2],['estim',1]].filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
-  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc})[kind]();F.last=c.kind;
+  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc,suite,proba,pct,estim})[kind]();F.last=c.kind;
   if(gold&&c.kind!=='curio'&&c.kind!=='speed')c.gold=true;return c;}
 
 /* ---------- rendu ---------- */
@@ -154,6 +155,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.stp{justify-content:flex-start;overflow-y:auto}#fil .fc.stp .fi,#fil .fc.stp .ftx{display:none}#fil .fc.stp .ft{font-size:20px;margin:0 0 6px}#fil .fw svg{max-height:250px}
 #fil .fc.geo{background:linear-gradient(160deg,#0369a1,#1e1b4b)}#fil .fc.hist{background:linear-gradient(160deg,#92400e,#1c1917)}
 #fil .fc.rep{background:linear-gradient(160deg,#047857,#022c22)}#fil .fc.speed{background:linear-gradient(160deg,#9a3412,#1e1b4b)}
+#fil .fc.suite{background:linear-gradient(160deg,#4f46e5,#1e1b4b)}#fil .fc.proba{background:linear-gradient(160deg,#be123c,#4c0519)}#fil .fc.pct{background:linear-gradient(160deg,#0d9488,#134e4a)}#fil .fc.estim{background:linear-gradient(160deg,#a16207,#422006)}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fc>*{flex-shrink:0}#fil .fq svg{max-height:250px}#fil .katex-display{overflow-x:auto;overflow-y:hidden;margin:.4em 0}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}#fil .katex svg{max-width:none!important;max-height:none!important;height:inherit!important;background:none!important;border-radius:0!important;margin:0!important;display:block}
@@ -200,7 +202,7 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   else{F.combo=0;}
   const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?c.errs[v]+'<br><br>':'')+(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
   if(window.math)math(w);fit(d);bar();
-  try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok);else{const cat={calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok);}}catch(e){}
+  try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok);else{const cat={calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture',suite:'logique',proba:'logique',pct:'calc',estim:'calc'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok);}}catch(e){}
   if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
 function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
 function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);requestAnimationFrame(()=>fit(el));}}
