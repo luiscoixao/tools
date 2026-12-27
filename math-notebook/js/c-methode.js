@@ -272,7 +272,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   const due=typeof diffDue==='function'&&diffDue(),revs=dueReviews(3).length;
   if(due){go.onclick=startLesson;return;}
   if(fundDue()){go.innerHTML=`<span class="go-k">🧱 Toutes les 10 séances</span><span class="go-t">Révision des fondamentaux <span class="go-a">→</span></span><span class="go-s">10 exercices sur 10 notions de base différentes</span>`;go.onclick=startLesson;return;}
-  go.innerHTML=`<span class="go-k">▶ ${id?PARC[LV(id)].t:''} · 10 exercices</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
+  go.innerHTML=`<span class="go-k">▶ Ma séance du jour · ${id?PARC[LV(id)].t.replace(' spécialité',''):''}</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
   go.onclick=startLesson;
   const lb=$('lvbar');if(lb){const SH={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
     const dif=new Set((p.diff||[]).map(d=>d.id));
@@ -295,13 +295,14 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   const pp=$('ppath');if(pp){let lv=id?LV(id):PARC.length-1;if(!id){while(lv>0&&!PARC[lv].units.flatMap(realN).some(x=>NOT(x)&&NOT(x).n.seq))lv--;}
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
-    pp.innerHTML=`<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:1.15em">📍 Où tu en es</b><b style="color:#16a34a;font-size:1.3em">${acq} / ${tot}</b></div>
-     <div style="font-size:.85em;color:#64748b">notions acquises sur tout le programme rédigé</div>
-     <div style="margin:.6em 0 .2em"><b>${sec.t}</b> : ${a} / ${ids.length} notions</div>
-     <div style="height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${ids.length?Math.round(a/ids.length*100):0}%;background:linear-gradient(90deg,#22c55e,#0ea5e9)"></i></div>
-
-     ${id?`<div style="margin-top:.6em">Notion en cours : <b>${NOT(id).n.title}</b></div>`:`<div style="margin-top:.6em">✅ Tout le programme rédigé est acquis, jusqu'à ${sec.t}. Les séances sont des révisions espacées en attendant la suite.</div>`}
-     <button onclick="openFiches()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:#ede9fe;color:#5b21b6;font:inherit;font-weight:800;font-size:1.02em">📚 Fiches de cours</button><button onclick="openLecons()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font:inherit;font-weight:800;font-size:1.02em">🎛️ Leçons à manipuler</button><button onclick="openTest()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:#ccfbf1;color:#0f766e;font:inherit;font-weight:800;font-size:1.02em">🧭 Test de positionnement${(M().testLast)?' · dernier : '+M().testLast.est:''}</button><button onclick="openGames()" style="margin-top:.6em;width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(135deg,#fde68a,#fbcfe8,#c7d2fe);color:#1e1b4b;font:inherit;font-weight:800;font-size:1.02em">🎲 Jeux mathématiques · pour se détendre</button>${p.diff.length?`<button onclick="startDiff()" style="margin-top:.6em;width:100%;border:0;border-radius:12px;padding:10px;background:#fee2e2;color:#b91c1c;font:inherit;font-weight:800">🩹 S'entraîner sur ${p.diff.length} difficulté${p.diff.length>1?'s':''} →</button>`:''}</div>`;}
+    pp.innerHTML=`<div class="pcard">
+     ${p.diff.length?`<button class="hdiff" style="margin:0 0 12px" onclick="startDiff()">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir →</button>`:''}
+     <div class="hgrid" style="margin-top:0">
+       <button onclick="openLecons()"><span>🎛️</span><b>Leçons à manipuler</b><small>bouger, observer</small></button>
+       <button onclick="openFiches()"><span>📚</span><b>Fiches de cours</b><small>tout le programme</small></button>
+       <button onclick="openGames()"><span>🎲</span><b>Jeux</b><small>pour se détendre</small></button>
+       <button onclick="openTest()"><span>🧭</span><b>Test de niveau</b><small>${M().testLast?'dernier : '+M().testLast.est:'10 minutes'}</small></button>
+     </div></div>`;}
 };
 window.startDaily=startLesson;
 const _homeW=home;
