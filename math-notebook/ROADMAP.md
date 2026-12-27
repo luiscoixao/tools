@@ -35,3 +35,4 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 ## Journal
 - 2026-12-26 : feuille de route créée.
 - 2026-12-27 : leçon à manipuler « La parabole » (4 étapes à curseurs c, a, b puis les trois, carte À retenir, 3 questions tirées au hasard avec correction et dessin) ; contrôle qualité : titres d'étapes plus en majuscules (x restait X), bouton Continuer toujours visible dans les longues corrections, équation cartésienne sans « + 0 » ni « 1x », « 3 + i » au lieu de « 3 + 1i », matrices et coefficients binomiaux en vraie notation, produit d'exponentielles complexes lisible, DL (1 + x)^0,5 corrigé, règle du dôme reformulée.
+- 2026-12-27 : (session avec Luis) repères et maths du quotidien dans le fil (40 cartes), mode « Speed calcul » (décompte, 60 s, niveaux, record), racine carrée du fil réparée.

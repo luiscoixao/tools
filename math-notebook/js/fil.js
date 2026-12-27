@@ -130,6 +130,8 @@ function mini(f){let d='',pen=false;for(let i=0;i<=80;i++){const x=-3+i*6/80,y=f
 function graph(){const idx=shuf(FN.map((_,i)=>i)).slice(0,3),g=FN[idx[0]];const H={};idx.forEach(i=>H[FN[i][0]]=mini(FN[i][1]));
   return {kind:'graph',tag:'📈 Quelle courbe ?',q:`Quelle courbe représente <b>f(x) = ${g[0]}</b> ?`,good:g[0],opts:shuf(idx.map(i=>FN[i][0])),optH:H,why:FWHY[g[0]]};}
 function geo(){return window.FILGEO?FILGEO():calc();}
+function rep(){const L=window.FILREP||[];if(!L.length)return curio();const e=L[nohist('filQ',L.length)];return {kind:'rep',tag:'🌍 Repères et maths du quotidien',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function speedc(){return {kind:'speed'};}
 function hist(){const L=window.FILHIST||[];if(!L.length)return curio();const e=L[nohist('filH',L.length)];return {kind:'hist',tag:'📜 Histoire des maths',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 /* ---------- état ---------- */
 let F=null;
@@ -137,10 +139,10 @@ function today(){return new Date().toISOString().slice(0,10);}
 function next(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5]].filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
-  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist})[kind]();F.last=c.kind;
-  if(gold&&c.kind!=='curio')c.gold=true;return c;}
+  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc})[kind]();F.last=c.kind;
+  if(gold&&c.kind!=='curio'&&c.kind!=='speed')c.gold=true;return c;}
 
 /* ---------- rendu ---------- */
 const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
@@ -151,9 +153,10 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .frow{display:flex;gap:10px}#fil .frow .fo{text-align:center;flex:1 1 0;min-width:0}#fil .fgrid .fo{min-width:0}#fil .fo.gr{background:#fff;padding:6px}#fil .fo.gr.ok{background:#bbf7d0;border:4px solid #16a34a}#fil .fo.gr.ko{background:#fecaca;border:4px solid #dc2626}#fil .fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 #fil .fc.stp{justify-content:flex-start;overflow-y:auto}#fil .fc.stp .fi,#fil .fc.stp .ftx{display:none}#fil .fc.stp .ft{font-size:20px;margin:0 0 6px}#fil .fw svg{max-height:250px}
 #fil .fc.geo{background:linear-gradient(160deg,#0369a1,#1e1b4b)}#fil .fc.hist{background:linear-gradient(160deg,#92400e,#1c1917)}
+#fil .fc.rep{background:linear-gradient(160deg,#047857,#022c22)}#fil .fc.speed{background:linear-gradient(160deg,#9a3412,#1e1b4b)}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
-#fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}#fil .katex svg{max-width:none!important;max-height:none!important;height:inherit!important;background:none!important;border-radius:0!important;margin:0!important;display:block}
+#fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px;overflow-x:auto;overflow-y:hidden}#fil .katex-display{overflow-x:auto;overflow-y:hidden;margin:.4em 0}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}#fil .katex svg{max-width:none!important;max-height:none!important;height:inherit!important;background:none!important;border-radius:0!important;margin:0!important;display:block}
 #fil .fo{flex-shrink:0;display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;overflow-x:auto;overflow-wrap:anywhere}
 #fil .fo.ok{background:#16a34a;border-color:#16a34a}#fil .fo.ko{background:#dc2626;border-color:#dc2626}#fil .fo:disabled{opacity:1}
 #fil .fw{flex-shrink:0;margin-top:14px;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;display:none}
@@ -174,6 +177,7 @@ function esc(t){return String(t).replace(/"/g,'&quot;');}
 function cardEl(c,idx){const d=document.createElement('section');d.className='fc '+c.kind+(c.gold?' gold':'');d.dataset.i=idx;
   if(c.kind==='pause'){const p=PP();d.innerHTML=`<div class="fi">🌿</div><div class="ft">${F.done} cartes, bien joué !</div><div class="ftx" style="text-align:center">${F.ok} bonnes réponses · meilleure série : ${F.best} 🔥<br><br>Une pause aide ta mémoire à ranger ce que tu viens de voir. Tu peux t'arrêter ici sans rien perdre.</div>
     <button class="fbig" style="background:#fff;color:#15803d;margin-top:22px" onclick="closeFil()">✋ M'arrêter là</button><div class="fsw on">ou fais glisser vers le haut pour continuer ↑</div>`;return d;}
+  if(c.kind==='speed'){const p=PP();d.innerHTML=`<div class="ftag">⚡ Défi speed</div><div class="fi">⚡</div><div class="ft">60 secondes de calcul de tête</div><div class="ftx" style="text-align:center">${p.spdBest?`Ton record : <b>${p.spdBest}</b>. Tu le bats ?`:'Combien de calculs justes en une minute ?'}</div><button class="fbig" style="background:linear-gradient(90deg,#facc15,#f97316);color:#1e1b4b;margin-top:22px" onclick="openSpeed()">▶ Lancer le défi</button><div class="fsw on">ou fais glisser pour passer ↑</div>`;return d;}
   if(c.kind==='curio'){d.innerHTML=`<div class="ftag">${c.tag}</div><div class="fi">${c.icon}</div><div class="ft">${c.title}</div><div class="ftx">${c.txt}</div>
     <button class="fo" style="text-align:center;margin-top:22px" data-c="1">🤔 Pourquoi ?</button><div class="fw">${Array.isArray(c.why)?'':c.why}</div><div class="fsw">fais glisser ↑</div>`;
     const w=d.querySelector('.fw'),sw=d.querySelector('.fsw'),fin=()=>{sw.classList.add('on');F.done++;add(1,false);bar();};
@@ -195,9 +199,10 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
     if(F.combo===5||F.combo===10||F.combo%20===0)toast(`🔥 Série de ${F.combo} !`);else if(c.gold)toast('🌟 ×3 !');else if(fast&&c.kind==='calc')toast('⚡ Rapide !');}
   else{F.combo=0;}
   const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?c.errs[v]+'<br><br>':'')+(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
-  if(window.math)math(w);bar();
+  if(window.math)math(w);fit(d);bar();
   if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
-function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);}}
+function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
+function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);requestAnimationFrame(()=>fit(el));}}
 let obs;
 function onShow(el){const i=+el.dataset.i,c=F.cards[i];if(!c)return;if(i>=F.cards.length-3)more(4);
   if(c.timer&&!c.t0&&!el.dataset.done){c.t0=Date.now();const bar=el.querySelector('.ftm i');if(bar){bar.style.transition=`width ${c.timer}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='0%'));}}}
