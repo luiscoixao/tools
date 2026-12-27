@@ -11,7 +11,7 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 - Seules des informations vérifiées (dates, faits historiques, chiffres).
 
 ## À faire (dans l'ordre)
-- [ ] Leçon à manipuler : la parabole (curseurs a, b, c ; on voit sommet, ouverture, racines bouger) puis 3 questions
+- [x] Leçon à manipuler : la parabole (curseurs a, b, c ; on voit sommet, ouverture, racines bouger) puis 3 questions — fait le 2026-12-27 (js/lecons.js, bouton « 🎛️ Leçons à manipuler » de l'accueil ; les leçons suivantes s'ajoutent dans le tableau LECONS du même fichier)
 - [ ] Leçon à manipuler : dérivée et tangente (point à déplacer sur la courbe, pente affichée en direct)
 - [ ] Leçon à manipuler : loi des grands nombres (lancer 10, 100, 1 000 pièces ; fréquence qui se stabilise)
 - [ ] Leçon à manipuler : aire sous la courbe (rectangles de plus en plus fins → intégrale)
@@ -34,3 +34,4 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 
 ## Journal
 - 2026-12-26 : feuille de route créée.
+- 2026-12-27 : leçon à manipuler « La parabole » (4 étapes à curseurs c, a, b puis les trois, carte À retenir, 3 questions tirées au hasard avec correction et dessin) ; contrôle qualité : titres d'étapes plus en majuscules (x restait X), bouton Continuer toujours visible dans les longues corrections, équation cartésienne sans « + 0 » ni « 1x », « 3 + i » au lieu de « 3 + 1i », matrices et coefficients binomiaux en vraie notation, produit d'exponentielles complexes lisible, DL (1 + x)^0,5 corrigé, règle du dôme reformulée.

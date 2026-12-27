@@ -214,9 +214,9 @@ function step(){
   }else if(s.kind==='rule'){
     const has=st.cards[s.id];
     if(s.recap){B.innerHTML=kicker('🩹 Petit rappel')+`<p class="muted">${s.why||'Revoyons la règle, puis on reprend.'}</p><div class="rcard" style="--k:${S.color}"><div class="rc-top">${S.icon||'⭐'} Carte n°${s.num}</div><div class="rc-t">${s.title}</div>${s.fig?`<div class="lfig">${s.fig}</div>`:''}<div class="rc-b">${s.html}</div></div>`;math(B);cta('Compris, je reprends 💪',next);return;}
-    B.innerHTML=kicker('💡 La règle')+`<div class="rcard" style="--k:${S.color}"><div class="rc-top">${S.icon||'⭐'} Carte n°${s.num}</div><div class="rc-t">${s.title}</div>${s.fig?`<div class="lfig">${s.fig}</div>`:''}<div class="rc-b">${s.html}</div></div>`;
+    B.innerHTML=kicker('💡 La règle')+`<div class="rcard" style="--k:${S.color}"><div class="rc-top">${S.icon||'⭐'} ${s.noAlbum?'À retenir':'Carte n°'+s.num}</div><div class="rc-t">${s.title}</div>${s.fig?`<div class="lfig">${s.fig}</div>`:''}<div class="rc-b">${s.html}</div></div>`;
     math(B);
-    cta(has?'Continuer':'✨ Ajouter à mon album',()=>{if(!st.cards[s.id]){st.cards[s.id]=1;save();sparkle();}next();});
+    cta(has||s.noAlbum?'Continuer':'✨ Ajouter à mon album',()=>{if(!s.noAlbum&&!st.cards[s.id]){st.cards[s.id]=1;save();sparkle();}next();});
   }else if(s.kind==='alt'){
     const x=NOT(s.id),tips=topMis(s.id).slice(0,2);
     B.innerHTML=kicker('🧑‍🏫 Je t\'explique autrement')+`${s.why?`<p class="muted">${s.why}</p>`:''}<div class="altcard"><div class="rc-t">${x.n.title}</div><div class="rc-b">${ALT[s.id]||x.n.rule}</div></div>${tips.length?`<div class="prof"><div class="prof-h">⚠️ Attention à ton erreur habituelle</div>${tips.map(t=>`<div class="prof-t">${t.msg}</div>`).join('')}</div>`:''}`;
