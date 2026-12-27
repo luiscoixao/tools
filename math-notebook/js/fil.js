@@ -153,7 +153,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.geo{background:linear-gradient(160deg,#0369a1,#1e1b4b)}#fil .fc.hist{background:linear-gradient(160deg,#92400e,#1c1917)}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
-#fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}
+#fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}#fil .katex svg{max-width:none!important;max-height:none!important;height:inherit!important;background:none!important;border-radius:0!important;margin:0!important;display:block}
 #fil .fo{flex-shrink:0;display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;overflow-x:auto;overflow-wrap:anywhere}
 #fil .fo.ok{background:#16a34a;border-color:#16a34a}#fil .fo.ko{background:#dc2626;border-color:#dc2626}#fil .fo:disabled{opacity:1}
 #fil .fw{flex-shrink:0;margin-top:14px;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;display:none}
