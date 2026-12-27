@@ -261,6 +261,7 @@ function adaptAfter(s,ok){
 function answered(s,ok,gaveUp,info){
   const it=s.it,F=$F();
   const diag=!ok&&!gaveUp&&S.mode!=='speed'?diagnose(s,info):null;if(diag)recordMis(s.nid||it.nid,diag);
+  if(s.nid&&it&&it.seqIdx!=null&&!s.eloDone&&!s.warm&&window.eloUpd){s.eloDone=1;try{eloUpd(s.nid,it.seqIdx,ok&&!it.penalty&&!gaveUp);}catch(e){}}
   if(S.onItem) S.onItem(s,ok);
   if(S.noFb){(S.res=S.res||[]).push({s,ok,v:((document.getElementById('iv')||{}).textContent||'').replace(/\u00a0/g,'').trim()});setTimeout(next,120);return;}
   S.lvlMsg='';adaptAfter(s,ok);

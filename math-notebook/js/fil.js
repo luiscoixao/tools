@@ -184,7 +184,7 @@ function cardEl(c,idx){const d=document.createElement('section');d.className='fc
     if(Array.isArray(c.why)){let k=0;const show=()=>{d.classList.add('stp');d.scrollTop=0;w.innerHTML=`<div style="opacity:.75;font-size:13px;font-weight:800">Étape ${k+1} sur ${c.why.length}</div>`+c.why[k]+(k<c.why.length-1?`<button class="fo" style="text-align:center;margin-top:12px" id="nx">Étape suivante ›</button>`:(c.quiz?`<button class="fo" style="text-align:center;margin-top:12px" id="nx">🎯 Vérifier que j’ai compris</button>`:''));w.classList.add('on');
         const nx=w.querySelector('#nx');if(nx)nx.onclick=()=>{if(k<c.why.length-1){k++;show();}else quiz();};if(k===c.why.length-1&&!c.quiz)fin();};
       const quiz=()=>{const q=c.quiz,op=shuf([q[1],...q[2]]);w.innerHTML=`<div style="font-weight:800;margin-bottom:8px">${q[0]}</div>`+op.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')+'<div class="fq2"></div>';
-        w.querySelectorAll('.fo').forEach(b=>b.onclick=()=>{if(w.dataset.q)return;w.dataset.q=1;const ok=b.dataset.v===q[1];w.querySelectorAll('.fo').forEach(x=>{if(x.dataset.v===q[1])x.classList.add('ok');});if(!ok)b.classList.add('ko');else{F.combo++;add(2,false);}
+        w.querySelectorAll('.fo').forEach(b=>b.onclick=()=>{if(w.dataset.q)return;w.dataset.q=1;const ok=b.dataset.v===q[1];try{window.eloCat&&eloCat('culture',ok);}catch(e){}w.querySelectorAll('.fo').forEach(x=>{if(x.dataset.v===q[1])x.classList.add('ok');});if(!ok)b.classList.add('ko');else{F.combo++;add(2,false);}
           w.querySelector('.fq2').innerHTML=`<div style="margin-top:10px">${ok?'✅ ':'❌ '}${q[3]}</div>`;fin();});};
       d.querySelector('.fo').onclick=e=>{e.target.style.display='none';show();};return d;}
     d.querySelector('.fo').onclick=e=>{e.target.style.display='none';w.classList.add('on');fin();};return d;}
@@ -200,7 +200,7 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   else{F.combo=0;}
   const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?c.errs[v]+'<br><br>':'')+(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
   if(window.math)math(w);fit(d);bar();
-  if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)try{eloUpd(c.nid,c.seqIdx,ok);}catch(e){}
+  try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok);else{const cat={calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok);}}catch(e){}
   if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
 function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
 function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);requestAnimationFrame(()=>fit(el));}}
