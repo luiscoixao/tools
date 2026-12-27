@@ -27,8 +27,10 @@ function eloE(id,i){return 1/(1+Math.exp(-(eloU(id)-eloD(id,i))));}
 function eloW(id,i){const E=eloE(id,i),sd=E>0.75?0.1:0.3;return Math.exp(-Math.pow((E-0.75)/sd,2))+0.05;}
 window.eloE=eloE;
 // note sur 20 : la part d'exercices que tu réussirais dans les chapitres déjà travaillés (moyenne des chances de réussite × 20)
-function eloN20(ids){const e=M().elo||{},u=e.u||{},k=(ids||Object.keys(u)).filter(x=>u[x]!=null&&NOT(x)&&NOT(x).n.seq);if(!k.length)return null;let t=0,c=0;k.forEach(id=>{const L=NOT(id).n.seq.length;for(let i=0;i<L;i++){t+=eloE(id,i);c++;}});return Math.round(t/c*20*2)/2;}
+function eloN20(ids){const P=M(),e=P.elo||{},u=e.u||{},known=x=>u[x]!=null||(P.acq&&P.acq[x])||(P.mast&&Object.keys(P.mast).some(k=>k.startsWith(x+'#'))),k=(ids||[...new Set([...Object.keys(u),...Object.keys(P.acq||{})])]).filter(x=>known(x)&&NOT(x)&&NOT(x).n.seq);if(!k.length)return null;let t=0,c=0;k.forEach(id=>{const L=NOT(id).n.seq.length;for(let i=0;i<L;i++){t+=eloE(id,i);c++;}});return Math.round(t/c*20*2)/2;}
 const f20=v=>String(v).replace('.',',');
+function eloUpd(id,i,clean){const p=M();p.elo=p.elo||{u:{},d:{}};p.elo.u=p.elo.u||{};p.elo.d=p.elo.d||{};const key=id+'#'+i,E=eloE(id,i),r=(clean?1:0)-E;p.elo.u[id]=+(eloU(id)+0.4*r).toFixed(3);p.elo.d[key]=+(eloD(id,i)-0.25*r).toFixed(3);eloSnap();}
+window.eloUpd=eloUpd;
 function eloCount(){const d=(M().elo||{}).d||{};return Object.keys(d).length;}
 function eloSnap(){const p=M(),n=eloN20();if(n==null)return;p.eloH=p.eloH||{};p.eloH[dayStr(new Date())]=n;const ks=Object.keys(p.eloH).sort();if(ks.length>60)delete p.eloH[ks[0]];}
 function eloDelta(){const p=M(),n=eloN20(),H=p.eloH||{},ks=Object.keys(H).filter(k=>H[k]<=20).sort();if(n==null||ks.length<2)return null;return Math.round((n-H[ks[Math.max(0,ks.length-8)]])*2)/2;}
@@ -149,7 +151,7 @@ function onItemL(s,ok){
   if(!s.nid)return;const p=M();PP().last[s.nid]=dayStr(new Date());(PP().lastT=PP().lastT||{})[s.nid]=Date.now();
   if(s.cnt){setTimeout(save,0);return;}s.cnt=1;
   const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');(p.seenT=p.seenT||{})[key]=Date.now();
-  if(s.it&&s.it.seqIdx!=null){p.elo=p.elo||{u:{},d:{}};const i=s.it.seqIdx,E=eloE(id,i),r=(clean?1:0)-E;p.elo.u[id]=+(eloU(id)+0.4*r).toFixed(3);p.elo.d[key]=+(eloD(id,i)-0.25*r).toFixed(3);eloSnap();}
+  if(s.it&&s.it.seqIdx!=null)eloUpd(id,s.it.seqIdx,clean);
   const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}else{r.l=0;r.d=Date.now()+DAY;addDiff();}
