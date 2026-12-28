@@ -72,29 +72,23 @@ const ENIG=[
 ];
 
 /* ---------- calcul de tête ---------- */
-function calc(){const t=R(0,9),fm=v=>String(Math.round(v*100)/100).replace('.',','),sp=v=>Number(v).toLocaleString('fr-FR');let q,a,why;
-  if(t===0){const x=R(12,29),y=R(3,9),d=Math.floor(x/10)*10,u=x%10;q=`${x} × ${y}`;a=x*y;
-    why=u?`On coupe ${x} en ${d} + ${u} : ${d} × ${y} = ${d*y}, puis ${u} × ${y} = ${u*y}. Total : ${d*y} + ${u*y} = ${a}.`:`${d/10} × ${y} = ${d/10*y}, puis on ajoute un zéro : ${a}.`;}
-  else if(t===1){const x=pk([15,25,35,45]),k=(x-5)/10;q=`${x}²`;a=x*x;
-    why=`Astuce des nombres qui finissent par 5 : on multiplie le chiffre des dizaines par son suivant, ${k} × ${k+1} = ${k*(k+1)}, puis on écrit 25 derrière : ${sp(a)}. (Car (10k + 5)² = 100 × k(k + 1) + 25.)`;}
-  else if(t===2){const p=pk([10,15,20,25,30,40,75]),b=pk([40,60,80,120,200,240]);q=`${p} % de ${b}`;a=p*b/100;const dx=b/10;
-    why=p===10?`10 %, c'est diviser par 10 : ${b} ÷ 10 = ${fm(a)}.`:p===25?`25 %, c'est le quart : ${b} ÷ 4 = ${fm(a)}.`:p===75?`75 %, ce sont les trois quarts : ${b} ÷ 4 = ${b/4}, puis × 3 = ${fm(a)}.`:p===15?`15 % = 10 % + 5 %. 10 % de ${b} = ${fm(dx)} ; 5 % en est la moitié, ${fm(dx/2)}. Total : ${fm(a)}.`:`10 % de ${b} = ${fm(dx)} (on divise par 10). ${p} %, c'est ${p/10} fois plus : ${p/10} × ${fm(dx)} = ${fm(a)}.`;}
-  else if(t===3){const y=pk([6,7,8,9,11,12,13,14,15]),k=R(6,15),x=y*k;q=`${x} ÷ ${y}`;a=k;
-    why=k>10?`On cherche combien de fois ${y} tient dans ${x}. ${y} × 10 = ${y*10}, il reste ${x-y*10}, soit ${k-10} fois ${y}. Donc 10 + ${k-10} = ${k}.`:`On cherche le nombre qui, multiplié par ${y}, donne ${x} : ${y} × ${k} = ${x}. Donc ${k}.`;}
-  else if(t===4){const x=R(101,499),y=R(101,499),xh=Math.floor(x/100)*100,yh=Math.floor(y/100)*100;q=`${x} + ${y}`;a=x+y;
-    why=`Les centaines d'abord : ${xh} + ${yh} = ${xh+yh}. Puis le reste : ${x-xh} + ${y-yh} = ${x-xh+y-yh}. Total : ${xh+yh} + ${x-xh+y-yh} = ${a}.`;}
-  else if(t===5){const x=R(301,900),y=R(102,299),yh=Math.floor(y/100)*100,y10=Math.round(y/10)*10,dy=y10-y,up=Math.ceil(y/100)*100;q=`${x} − ${y}`;a=x-y;
-    why=`${dy?`Arrondis ${y} à ${y10} : ${x} − ${y10} = ${x-y10}, puis `:`${y} est déjà rond : ${x} − ${y} = ${a}.`}${dy>0?`rajoute les ${dy} retirés en trop : ${x-y10} + ${dy}`:dy<0?`retire encore ${-dy} : ${x-y10} − ${-dy}`:''}${dy?` = ${a}.`:''} Ou bien compte ce qui manque pour aller de ${y} à ${x} : ${y} → ${up} (+${up-y}) → ${x} (+${x-up}), soit ${up-y} + ${x-up} = ${a}.`;}
-  else if(t===6){const x=R(11,19);q=`${x} × 11`;a=x*11;
-    why=`Multiplier par 11, c'est multiplier par 10 puis ajouter le nombre : ${x} × 10 + ${x} = ${x*10} + ${x} = ${a}.`;}
-  else if(t===7){const x=pk([2,3,5]),n=x===2?R(5,10):x===3?R(3,5):R(2,4);q=`${x}^${n}`;a=x**n;const L=[];for(let i=1;i<=n;i++)L.push(sp(x**i));
-    why=`${x}^${n} = ${Array(n).fill(x).join(' × ')} (${n} facteurs). De proche en proche : ${L.join(' → ')}.`;}
-  else if(t===8){const x=R(2,9),y=R(2,9);q=`${x*10} × ${y*10}`;a=x*y*100;
-    why=`On calcule ${x} × ${y} = ${x*y}, puis on ajoute les deux zéros (un pour chaque 10) : ${sp(a)}.`;}
-  else{const x=pk([0.5,0.25,0.2,0.1]),b=pk([36,48,60,84,120]);q=`${fm(x)} × ${b}`;a=x*b;
-    why=x===0.5?`× 0,5, c'est prendre la moitié : ${b} ÷ 2 = ${fm(a)}.`:x===0.25?`× 0,25, c'est prendre le quart : ${b} ÷ 2 = ${b/2}, puis ÷ 2 = ${fm(a)}.`:x===0.2?`0,2 = 2 ÷ 10 : ${b} × 2 = ${b*2}, puis ÷ 10 = ${fm(a)}.`:`× 0,1, c'est diviser par 10 : ${fm(a)}.`;}
+function calc(){const t=R(0,13),fm=v=>String(Math.round(v*100)/100).replace('.',',');let q,a,why,tm=9;const C=window.CM;
+  if(t===0){const x=R(12,79),y=pk([R(12,79),R(1,7)*10+9,R(1,7)*10+8]);q=`${x} + ${y}`;a=x+y;why=C.add(x,y);}
+  else if(t===1){const y=R(12,69),x=y+R(8,60);q=`${x} − ${y}`;a=x-y;why=C.sub(x,y);}
+  else if(t===2){const x=R(12,29),y=R(3,9);q=`${x} × ${y}`;a=x*y;why=C.mul(x,y);}
+  else if(t===3){const x=R(12,68);q=`${x} × 5`;a=x*5;why=C.mul(x,5);}
+  else if(t===4){const x=R(3,16);q=`${x} × 25`;a=x*25;why=C.mul(x,25);}
+  else if(t===5){const x=R(12,19),k=pk([9,11]);q=`${x} × ${k}`;a=x*k;why=C.mul(x,k);}
+  else if(t===6){const x=pk([15,25,35,45,R(11,24)]);q=`${x}²`;a=x*x;why=C.sq(x);}
+  else if(t===7){const p=pk([10,15,20,25,30,40,50,75,5]),b=pk([40,60,80,120,200,240,360]);q=`${p} % de ${b}`;a=p*b/100;why=C.pct(p,b);}
+  else if(t===8){const y=pk([4,5,6,7,8,9,12,15]),k=pk([R(6,15),R(11,19)]),x=y*k;q=`${x} ÷ ${y}`;a=k;why=C.div(x,y);}
+  else if(t===9){const x=R(101,499),y=pk([R(101,399),R(1,3)*100+99,R(1,3)*100+98]);q=`${x} + ${y}`;a=x+y;why=C.add(x,y);tm=14;}
+  else if(t===10){const x=R(301,900),y=R(102,299);q=`${x} − ${y}`;a=x-y;why=C.sub(x,y);tm=14;}
+  else if(t===11){const y=R(180,480),x=y+R(6,28);q=`${x} − ${y}`;a=x-y;why=C.sub(x,y);tm=12;}
+  else if(t===12){const x=pk([0.5,0.25,0.2,0.1]),b=pk([36,48,60,84,120]);q=`${fm(x)} × ${b}`;a=x*b;why=C.dec(x,b);}
+  else{const x=pk([2,3,5]),n=x===2?R(5,10):x===3?R(3,5):R(2,4);q=`${x}^${n}`;a=x**n;why=C.pow(x,n);}
   const opts=new Set([a]);const d=[1,-1,10,-10,2,a>50?a*0.1|0:3];while(opts.size<4){const v=a+pk(d)*(Math.random()<.5?1:-1);if(v>0&&v!==a)opts.add(v);}
-  return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why,timer:(t===4||t===5)?14:9};}
+  return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why,timer:tm};}
 
 /* ---------- défi tiré des chapitres ---------- */
 function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};const all=window.COURS?Object.keys(COURS):[];let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));const uni=ids.some(x=>/^u/.test(x));ids=ids.concat(all.filter(x=>(uni?/^(s2|p1|t|u)/:/^(s2|p1|t)/).test(x)&&NOT(x)&&NOT(x).n.seq));return [...new Set(ids)];}

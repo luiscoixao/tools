@@ -3,16 +3,18 @@
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
 const sv=()=>{try{save&&save();}catch(e){}};
 /* niveau selon le score en cours */
-function gen(lv){let q,a,tip;const t=R(0,lv<1?2:lv<2?4:lv<3?6:8);
-  if(t===0){const x=R(lv<1?2:11,lv<1?20:89),y=R(2,lv<1?20:89);q=`${x} + ${y}`;a=x+y;tip=`${x} + ${y} : dizaines puis unités.`;}
-  else if(t===1){const y=R(2,lv<1?9:49),x=y+R(1,lv<1?15:60);q=`${x} − ${y}`;a=x-y;tip=`${x} − ${y} : retire d'abord les dizaines, puis les unités.`;}
-  else if(t===2){const x=R(2,9),y=R(2,9);q=`${x} × ${y}`;a=x*y;tip=`Table de ${Math.max(x,y)}.`;}
-  else if(t===3){const y=R(2,9),k=R(2,9);q=`${y*k} ÷ ${y}`;a=k;tip=`${y} × ${k} = ${y*k}.`;}
-  else if(t===4){const x=R(12,25),y=R(2,9),d=Math.floor(x/10)*10;q=`${x} × ${y}`;a=x*y;tip=`${d} × ${y} + ${x-d} × ${y} = ${d*y} + ${(x-d)*y}.`;}
-  else if(t===5){const x=R(11,19);q=`${x} × 11`;a=x*11;tip=`×11 = ×10 + le nombre : ${x*10} + ${x}.`;}
-  else if(t===6){const x=R(11,20);q=`${x}²`;a=x*x;tip=`${x}² = ${x} × ${x}.`;}
-  else if(t===7){const p=pk([10,20,25,50,75]),b=pk([40,60,80,120,200,240,360]);q=`${p} % de ${b}`;a=p*b/100;tip=p===25?`le quart de ${b}`:p===50?`la moitié de ${b}`:p===75?`les trois quarts de ${b}`:`10 % de ${b} = ${b/10}`;}
-  else{const x=R(101,499),y=R(101,399);q=`${x} + ${y}`;a=x+y;tip=`Centaines, puis dizaines, puis unités.`;}
+function gen(lv){let q,a,tip;const C=window.CM,t=R(0,lv<1?2:lv<2?5:lv<3?8:10);
+  if(t===0){const x=R(lv<1?2:11,lv<1?20:89),y=R(2,lv<1?20:89);q=`${x} + ${y}`;a=x+y;tip=C.add(x,y);}
+  else if(t===1){const y=R(2,lv<1?9:49),x=y+R(1,lv<1?15:60);q=`${x} − ${y}`;a=x-y;tip=C.sub(x,y);}
+  else if(t===2){const x=R(2,9),y=R(2,9);q=`${x} × ${y}`;a=x*y;tip=C.mul(x,y);}
+  else if(t===3){const y=R(2,9),k=R(2,9);q=`${y*k} ÷ ${y}`;a=k;tip=C.div(y*k,y);}
+  else if(t===4){const x=R(12,25),y=R(3,9);q=`${x} × ${y}`;a=x*y;tip=C.mul(x,y);}
+  else if(t===5){const x=R(12,48);q=`${x} × 5`;a=x*5;tip=C.mul(x,5);}
+  else if(t===6){const x=R(11,19),k=pk([9,11]);q=`${x} × ${k}`;a=x*k;tip=C.mul(x,k);}
+  else if(t===7){const x=pk([R(11,20),15,25,35]);q=`${x}²`;a=x*x;tip=C.sq(x);}
+  else if(t===8){const p=pk([10,20,25,50,75]),b=pk([40,60,80,120,200,240,360]);q=`${p} % de ${b}`;a=p*b/100;tip=C.pct(p,b);}
+  else if(t===9){const x=R(3,12);q=`${x} × 25`;a=x*25;tip=C.mul(x,25);}
+  else{const x=R(101,499),y=pk([R(101,399),R(1,3)*100+99]);q=`${x} + ${y}`;a=x+y;tip=C.add(x,y);}
   return {q,a,tip};}
 let Z=null;
 const CSS=`#spd{position:fixed;inset:0;z-index:9500;background:linear-gradient(160deg,#0f172a,#312e81 60%,#7c2d12);color:#fff;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 18px 18px;box-sizing:border-box;font-family:inherit;user-select:none;-webkit-user-select:none}
