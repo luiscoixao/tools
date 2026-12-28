@@ -36,7 +36,7 @@ const CSS=`#spd{position:fixed;inset:0;z-index:9500;background:linear-gradient(1
 #spd .cmb{font-size:16px;font-weight:900;color:#fde68a;min-height:22px}`;
 function el(){let d=document.getElementById('spd');if(!d){if(!document.getElementById('spdcss')){const s=document.createElement('style');s.id='spdcss';s.textContent=CSS;document.head.appendChild(s);}d=document.createElement('div');d.id='spd';document.body.appendChild(d);}return d;}
 function stop(){if(Z){clearInterval(Z.t);clearTimeout(Z.c);}}
-window.closeSpeed=function(){stop();const d=document.getElementById('spd');if(d)d.remove();try{typeof home==='function'&&home();}catch(e){}};
+window.closeSpeed=function(){stop();const d=document.getElementById('spd');if(d)d.remove();if(window.filBack&&filBack())return;try{typeof home==='function'&&home();}catch(e){}};
 window.openSpeed=function(){stop();const p=PP(),d=el(),best=p.spdBest||0;
   d.innerHTML=`<button class="sx" onclick="closeSpeed()">✕</button><div style="margin:auto 0 0;text-align:center"><div style="font-size:64px">⚡</div><div style="font-size:34px;font-weight:900">Speed calcul</div>
    <div style="opacity:.85;margin-top:8px;font-size:17px">60 secondes · réponse validée automatiquement</div>
