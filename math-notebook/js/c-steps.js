@@ -2,6 +2,11 @@
    STEPS[notion][position](it, nums) → [[étape, détail], …] ; nums = nombres lus dans l'énoncé. */
 (function(){
 const one=(a,b)=>[[a,b]];
+/* cos ou sin d'un angle remarquable : la correction reprend l'angle et la valeur de l'exercice */
+function trigSt(it,f){const m=String(it.q).match(/\\(?:cos|sin)\((.+?)\)\$/),x=m?m[1]:'',v=String(it.a[0]).replace(/\$/g,''),D={'0':0,'\\dfrac{\\pi}{6}':30,'\\dfrac{\\pi}{4}':45,'\\dfrac{\\pi}{3}':60,'\\dfrac{\\pi}{2}':90,'\\pi':180};
+  return [['Le point sur le cercle',x in D?`$${x}$ correspond à ${D[x]}°.`:'On place le point sur le cercle de rayon 1.'],
+    ['Où lire',f==='cos'?'Le cosinus se lit sur l\'axe horizontal : c\'est l\'abscisse du point.':'Le sinus se lit sur l\'axe vertical : c\'est l\'ordonnée du point.'],
+    ['Conclusion',`$\\${f}(${x})=${v}$`]];}
 const S={
 an1:{0:()=>one('Angle droit','le coin d\'une feuille : 90°'),1:(it,n)=>one('Comparer à 90°',`${n[0]}° ${n[0]>90?'>':'<'} 90° → ${n[0]>90?'obtus':'aigu'}`),5:()=>one('Demi-tour de la figure','chaque angle vient sur celui d\'en face : ils sont égaux')},
 sy1:{0:()=>one('Plis possibles','2 médianes + 2 diagonales = 4'),1:()=>one('Plis possibles','2 médianes ; les diagonales ne marchent pas'),2:()=>one('Plis possibles','un par sommet : 3'),3:()=>one('Plis possibles','toute droite par le centre : une infinité'),6:(it,n)=>one('La symétrie conserve les angles',`${n[0]}° → ${n[0]}°`),7:()=>one('La symétrie conserve','longueurs, angles et aires')},
@@ -43,7 +48,7 @@ p1e:{0:()=>one('f\'(a)','pente de la tangente au point d\'abscisse a'),5:(it,n)=
 p1f:{0:(it,n)=>one('(xⁿ)\' = n xⁿ⁻¹',`${n[0]}x^${n[0]-1}`),1:(it,n)=>{const c=n[2]===undefined?1:n[2];return one('Terme à terme',`(${n[0]}x²)' = ${2*n[0]}x ; (${c===1?'':c}x)' = ${c}`);},2:()=>one('Constante','dérivée 0'),4:()=>one('(1/x)\'','= −1/x²'),5:()=>one('(eˣ)\' = eˣ','le coefficient reste'),7:()=>one('(√x)\'','= 1/(2√x)')},
 p1g:{0:()=>one('Signe de f\'','négatif → f décroissante'),2:(it,n)=>{const a=Math.abs(n[n.length-1]);return one('f\'(x) ≥ 0',`x − ${a} ≥ 0 → x ≥ ${a}`);},3:()=>one('f\' : − puis +','f descend puis monte : minimum')},
 p1h:{0:(it,n)=>one('On ajoute les exposants',`${n[0]} + ${n[1]} = ${n[0]+n[1]}`),1:(it,n)=>one('On soustrait les exposants',`${n[0]} − ${n[1]} = ${n[0]-n[1]}`),2:()=>one('a⁰ = 1','e⁰ = 1'),5:()=>one('eˣ','toujours > 0'),6:()=>one('e⁻ᵃ','= 1/eᵃ'),7:()=>one('exp croissante','eˣ < eᵃ ⟺ x < a')},
-p1i:{0:(it,n)=>one('180° = π',`${n[0]}° = ${n[0]}/180 × π`),1:()=>one('cos','abscisse du point sur le cercle'),2:()=>one('sin','ordonnée du point sur le cercle'),3:()=>one('Pythagore dans le cercle de rayon 1','cos² + sin² = 1'),4:()=>one('Symétrie / axe des abscisses','même abscisse : cos(−x) = cos x'),5:()=>one('Symétrie / axe des abscisses','ordonnée opposée : sin(−x) = −sin x'),6:()=>one('2π = un tour','on revient au même point'),7:()=>one('Deux points d\'ordonnée 1/2','π/6 et π − π/6 = 5π/6')},
+p1i:{0:(it,n)=>one('180° = π',`${n[0]}° = ${n[0]}/180 × π`),1:it=>trigSt(it,'cos'),2:it=>trigSt(it,'sin'),3:()=>one('Pythagore dans le cercle de rayon 1','cos² + sin² = 1'),4:()=>one('Symétrie / axe des abscisses','même abscisse : cos(−x) = cos x'),5:()=>one('Symétrie / axe des abscisses','ordonnée opposée : sin(−x) = −sin x'),6:()=>one('2π = un tour','on revient au même point'),7:()=>one('Deux points d\'ordonnée 1/2','π/6 et π − π/6 = 5π/6')},
 p1j:{4:()=>one('cos 90° = 0','produit scalaire nul'),5:(it,n)=>one('cos 0 = 1',`${n[0]} × ${n[1]} = ${n[0]*n[1]}`),7:()=>one('cos θ < 0','θ entre 90° et 180° : obtus')},
 p1k:{4:()=>one('P_A(B)','probabilité de B quand on sait que A est réalisé'),5:()=>one('Indépendants','P(A ∩ B) = P(A) × P(B)')},
 p1l:{3:()=>one('Équitable','gain moyen nul : E(X) = 0'),4:()=>one('E(X)','gain moyen par partie à long terme')},

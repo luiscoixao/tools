@@ -218,6 +218,119 @@ LECONS.push({id:'trig',icon:'🎡',title:'Le cercle trigonométrique',lv:'1re ·
  ]});
 window.lecItems.qTrig=qTrig;window.lecItems.qRad=qRad;window.lecItems.qSym=qSym;
 
+/* =================== DÉRIVÉE ET TANGENTE : le point qu'on fait glisser =================== */
+/* dessin : courbe f, droites [pente, x du point, y du point, couleur, pointillés], points, cercles cibles, marche « 1 pas → monte de m » */
+function tanFig(f,o={}){
+  const W=320,H=o.h||250,p=16,x0=o.x0??-3,x1=o.x1??3,y0=o.y0??-3,y1=o.y1??6;
+  const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p),ys=(y1-y0)>10.5?2:1;
+  let s='';const H0='paint-order="stroke" stroke="#fff" stroke-width="3"';
+  for(let x=Math.ceil(x0);x<=x1;x++)s+=`<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="#eeecf5"/>`;
+  for(let y=Math.ceil(y0);y<=y1;y++)s+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#eeecf5"/>`;
+  let lab='';
+  if(y0<=0&&y1>=0){s+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="${INK}" stroke-width="2"/>`;
+    for(let x=Math.ceil(x0)+1;x<x1;x++)if(x)lab+=`<text x="${X(x)}" y="${Y(0)+13}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="middle" ${H0}>${TXT(x)}</text>`;}
+  if(x0<=0&&x1>=0){s+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="${INK}" stroke-width="2"/>`;
+    for(let y=Math.ceil(y0/ys)*ys;y<y1;y+=ys)if(y&&y>y0)lab+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="end" ${H0}>${TXT(y)}</text>`;}
+  let d='',pen=false;for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=f(x);if(y<y0-.3||y>y1+.3){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+  s+=`<path d="${d}" fill="none" stroke="${o.col||'#0891b2'}" stroke-width="4.5" stroke-linecap="round"/>`;
+  (o.lines||[]).forEach(([m,px,py,col,dash])=>{let xl=x0,xr=x1;if(m){const xa=px+(y0-py)/m,xb=px+(y1-py)/m;xl=Math.max(xl,Math.min(xa,xb));xr=Math.min(xr,Math.max(xa,xb));}
+    if(xl<xr)s+=`<line x1="${X(xl)}" y1="${Y(py+m*(xl-px))}" x2="${X(xr)}" y2="${Y(py+m*(xr-px))}" stroke="${col}" stroke-width="${dash?4:3.5}" stroke-linecap="round" ${dash?'stroke-dasharray="7 6"':''}/>`;});
+  if(o.step){const [px,py,m]=o.step,c='#e11d48';
+    s+=`<line x1="${X(px)}" y1="${Y(py)}" x2="${X(px+1)}" y2="${Y(py)}" stroke="${c}" stroke-width="3"/><line x1="${X(px+1)}" y1="${Y(py)}" x2="${X(px+1)}" y2="${Y(py+m)}" stroke="${c}" stroke-width="3"/>`;
+    lab+=`<text x="${X(px+.5)}" y="${Y(py)+(m>0?15:-7)}" font-size="12" font-weight="900" fill="${c}" text-anchor="middle" ${H0}>1</text>`;
+    if(m)lab+=`<text x="${X(px+1)+6}" y="${Y(py+m/2)+4}" font-size="12" font-weight="900" fill="${c}" ${H0}>${m>0?'+':''}${TXT(m)}</text>`;}
+  s+=lab;
+  (o.targets||[]).forEach(([x,y])=>s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="9" fill="none" stroke="#e11d48" stroke-width="3"/>`);
+  (o.pts||[]).forEach(([x,y,col,l,dx=-12,dy=-10])=>{if(x<x0||x>x1||y<y0||y>y1)return;s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="${col}" stroke="#fff" stroke-width="2.5"/>`;
+    if(l)s+=`<text x="${Math.max(12,Math.min(W-12,X(x)+dx))}" y="${Math.max(12,Math.min(H-4,Y(y)+dy))}" font-size="13" font-weight="900" fill="${col}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">${l}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+window.tanFig=tanFig;
+const sq=x=>x*x,cub=x=>x*x*x-3*x;
+/* mx + p en LaTeX (dérivée d'un polynôme du second degré) */
+function lin(m,q){let s=m===0?'':m===1?'x':m===-1?'-x':TEX(m)+'x';if(q)s+=(s?(q>0?'+':'-')+TEX(Math.abs(q)):TEX(q));return s||'0';}
+const sens=m=>m>0?'monte':m<0?'descend':'est à plat';
+
+/* Q1 : lire la pente de la tangente sur le dessin */
+function qLire(){
+  const a=pk([-2,-1,1,2]),c=a*a===4?pk([-2,-1,0]):pk([-1,0,1,2]),fa=a*a+c,m=2*a,f=x=>x*x+c;
+  const fig=st=>tanFig(f,{lines:[[m,a,fa,'#e11d48']],pts:[[a,fa,'#7c3aed','A']],step:st?[a,fa,m]:null,x0:-4,x1:4,y0:-4,y1:7,h:230});
+  return item(`Voici la courbe de $f(x)=${poly(1,0,c)}$ et sa tangente au point A, en rouge. Combien vaut $f'(${a})$, la pente de cette tangente ?`,String(m),[String(-m),String(fa),String(a)],
+    [['On part de A',`A est le point d'abscisse ${TXT(a)}, à la hauteur ${TXT(fa)}.`],
+     ['Un pas vers la droite',`En x = ${TXT(a+1)}, la droite rouge est à la hauteur ${TXT(fa+m)} : pour 1 pas vers la droite, elle ${m>0?'monte':'descend'} de ${Math.abs(m)}.`],
+     ['Conclusion',`La pente de la tangente est ${TXT(m)}, donc $f'(${a})=${m}$.`],
+     ['Vérification par le calcul',`$f'(x)=2x$, donc $f'(${a})=2\\times${a<0?'('+a+')':a}=${m}$ ✅`],
+     ['Sur le dessin',fig(true)]],
+    ['Pars de A et avance d\'un carreau vers la droite.','De combien la droite rouge monte-t-elle (ou descend-elle) pendant ce pas ?'],fig(false),{ans:m},
+    'f\'(a) est la pente de la tangente en a : pour 1 pas vers la droite, la tangente monte de f\'(a) (ou descend si f\'(a) < 0).');
+}
+/* Q2 : calculer f'(x0) pour un polynôme du second degré */
+function qCalc(){
+  const a=pk([1,2,3,-1]),b=pk([-5,-4,-3,-2,2,3,4,5]),c=rnd(-5,5),x0=pk([-2,-1,1,2,3]),m=2*a*x0+b,fx=a*x0*x0+b*x0+c;
+  const t1=a===1?'(x^2)\'=2x':a===-1?'(-x^2)\'=-2x':`(${TEX(a)}x^2)'=${TEX(2*a)}x`,t2=`(${TEX(b)}x)'=${TEX(b)}`;
+  return item(`Soit $f(x)=${poly(a,b,c)}$. Combien vaut $f'(${x0})$ ?`,String(m),[String(fx),String(2*a*x0),String(a*x0+b)],
+    [['On dérive terme à terme',`$${t1}$, $\\;${t2}$${c?`, et la constante ${TXT(c)} disparaît`:''}.`],
+     ['La dérivée',`$f'(x)=${lin(2*a,b)}$`],
+     ['On remplace x par '+TXT(x0),`${TXT(2*a)} × ${par(x0)} ${b>0?'+':'−'} ${Math.abs(b)} = ${TXT(2*a*x0)} ${b>0?'+':'−'} ${Math.abs(b)} = ${TXT(m)}`],
+     ['Ce que ça veut dire',`En x = ${TXT(x0)}, la tangente a une pente de ${TXT(m)} : la courbe ${sens(m)}.`+tanFig(x=>a*x*x+b*x+c,{lines:[[m,x0,fx,'#e11d48']],pts:[[x0,fx,'#7c3aed','']],x0:x0-3,x1:x0+3,y0:fx-6,y1:fx+6,h:200})]],
+    ['Dérive chaque morceau : (ax²)\' = 2ax, (bx)\' = b, et une constante donne 0.','Ensuite, remplace x par '+TXT(x0)+'.'],null,{ans:m},
+    '(ax² + bx + c)\' = 2ax + b. On dérive d\'abord, puis on remplace x par la valeur demandée.');
+}
+/* Q3 : le signe de f'(x0) dit si la courbe monte ou descend */
+function qSens(){
+  const kind=pk(['+','-','0']);let b,x0;
+  do{b=rnd(-4,4);x0=rnd(-2,2);}while(kind==='+'?2*x0+b<=0:kind==='-'?2*x0+b>=0:2*x0+b!==0);
+  const c=rnd(-2,2),m=2*x0+b,fx=x0*x0+b*x0+c,L={'+':'<span>Elle <b>monte</b></span>','-':'<span>Elle <b>descend</b></span>','0':'<span>Sa tangente est <b>horizontale</b></span>'};
+  const it=item(`Soit $f(x)=${poly(1,b,c)}$. Au point d'abscisse ${TXT(x0)}, que fait la courbe ?`,L[kind],['+','-','0'].filter(k=>k!==kind).map(k=>L[k]),
+    [['La dérivée',`$f'(x)=${lin(2,b)}$`],
+     ['On remplace x par '+TXT(x0),`$f'(${x0})=2\\times${x0<0?'('+x0+')':x0}${b?(b>0?'+':'-')+Math.abs(b):''}=${m}$`],
+     ['Le signe',m>0?`${TXT(m)} > 0 : la tangente monte, donc la courbe monte.`:m<0?`${TXT(m)} < 0 : la tangente descend, donc la courbe descend.`:`f'(${TXT(x0)}) = 0 : la tangente est horizontale. Ici, c'est le creux de la parabole.`],
+     ['Sur le dessin',tanFig(x=>x*x+b*x+c,{lines:[[m,x0,fx,'#e11d48']],pts:[[x0,fx,'#7c3aed','']],x0:x0-3,x1:x0+3,y0:fx-3,y1:fx+7,h:200})]],
+    ['Calcule f\'(x), puis remplace x par '+TXT(x0)+'.','f\' > 0 : ça monte ; f\' < 0 : ça descend ; f\' = 0 : tangente horizontale.'],null,null,
+    'f\'(a) > 0 : la courbe monte en a ; f\'(a) < 0 : elle descend ; f\'(a) = 0 : tangente horizontale (souvent un sommet ou un creux).');
+  it.order=['+','-','0'].map(k=>it.a.indexOf(L[k]));return it;
+}
+
+LECONS.push({id:'deriv',icon:'⛰️',title:'Dérivée et tangente',lv:'1re · dérivation',color:'#0891b2',
+ sum:'Fais glisser un point sur la courbe : la pente de la tangente s\'affiche en direct.',
+ build:()=>[
+  {kind:'hook',fig:tanFig(cub,{lines:[[0,-1,2,'#e11d48'],[-3,0,0,'#e11d48']],pts:[[-1,2,'#7c3aed',''],[0,0,'#7c3aed','']],x0:-2.5,x1:2.5,y0:-3,y1:3.5,h:200}),
+   html:`<p>Sur une route de montagne, la pente change sans arrêt : ça grimpe, puis ça redescend, avec un instant tout à plat au sommet.</p><p>En maths, la pente d'une courbe <b>en un point précis</b> s'appelle le <b>nombre dérivé</b>. On le lit sur la <b style="color:#e11d48">tangente</b> : la droite qui frôle la courbe en ce point. Allons la trouver. ⛰️</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · la pente d\'une droite. La droite part du point (0 ; −1).',mount:mSlider({
+    sliders:[{id:'m',label:'pente',min:-2,max:4,step:.5,val:.5,col:'#e11d48'}],
+    draw:v=>tanFig(()=>NaN,{lines:[[v.m,0,-1,'#e11d48']],pts:[[0,-1,'#7c3aed','']],step:[0,-1,v.m],targets:[[2,3]],x0:-3,x1:4,y0:-3,y1:5}),
+    read:v=>`pente $${TEX(v.m)}$ : pour 1 pas vers la droite, la droite <b>${v.m>0?'monte de '+TXT(v.m):v.m<0?'descend de '+TXT(-v.m):'reste à plat'}</b>`,
+    task:'🎯 Fais passer la droite par le cercle rouge, en (2 ; 3).',goal:v=>v.m===2,got:'En plein dans le cercle !',
+    help:'Du point violet au cercle : 2 pas vers la droite pour monter de 4. Combien par pas ?',helpAt:8,
+    win:`La <b>pente</b> d'une droite, c'est de combien elle monte quand on avance d'un pas. De (0 ; −1) à (2 ; 3) : elle monte de 4 en 2 pas, donc pente $=\\dfrac{4}{2}=2$.`})},
+  {kind:'play',text:'Étape 2 sur 4 · de la sécante à la tangente. Ici $f(x)=x^2$. A est le point d\'abscisse 1, B le point d\'abscisse $1+h$.',mount:mSlider({
+    sliders:[{id:'h',label:'h',min:.1,max:2,step:.1,val:2,col:'#f97316'}],
+    draw:v=>{const xb=1+v.h;return tanFig(sq,{lines:[[2,1,1,'#a8a3c2',true],[2+v.h,1,1,'#f97316']],pts:[[1,1,'#7c3aed','A'],[xb,xb*xb,'#f97316','B',14,20]],x0:-1.5,x1:3.5,y0:-1.5,y1:9.5,h:240});},
+    read:v=>`pente de la droite (AB) : <b style="color:#ea580c">${TXT(2+v.h)}</b>`,
+    task:'🎯 Rapproche B de A au maximum : la droite orange vient se coucher sur la tangente en pointillés.',goal:v=>v.h<.15,got:'B est collé à A !',
+    win:`La pente de (AB) vaut $\\dfrac{(1+h)^2-1}{h}$, c'est-à-dire $2+h$. Quand $h$ devient minuscule, elle se rapproche de <b>2</b> : c'est la pente de la <b>tangente</b> en A. On l'écrit $f'(1)=2$, le <b>nombre dérivé</b> en 1.`})},
+  {kind:'play',text:'Étape 3 sur 4 · le point glisse. Toujours $f(x)=x^2$ : déplace le point A sur la courbe.',mount:mSlider({
+    sliders:[{id:'a',label:'a',min:-2,max:2,step:.5,val:-1.5,col:'#7c3aed'}],
+    draw:v=>tanFig(sq,{lines:[[2*v.a,v.a,v.a*v.a,'#e11d48']],pts:[[v.a,v.a*v.a,'#7c3aed','A']],step:[v.a,v.a*v.a,2*v.a],x0:-3,x1:3,y0:-3,y1:8}),
+    read:v=>`$f'(${TEX(v.a)})$ = pente de la tangente = <b style="color:#e11d48">${TXT(2*v.a)}</b>`,
+    task:'🎯 Trouve le point où la tangente monte de 3 pour 1 pas vers la droite (pente 3).',goal:v=>v.a===1.5,got:'Pente 3 trouvée !',
+    help:'La pente vaut toujours le double de a. Quel a donne 3 ?',helpAt:8,
+    win:`La pente de la tangente vaut toujours <b>le double de a</b> : $f'(1{,}5)=3$, $f'(-1)=-2$, $f'(0)=0$… Cette « machine à pentes » est la <b>fonction dérivée</b> : pour $f(x)=x^2$, $f'(x)=2x$.`})},
+  {kind:'play',text:'Étape 4 sur 4 · le signe de la dérivée. Ici $f(x)=x^3-3x$, et sa dérivée est $f\'(x)=3x^2-3$.',mount:mSlider({
+    sliders:[{id:'a',label:'a',min:-2,max:2,step:.5,val:-2,col:'#7c3aed'}],
+    draw:v=>{const m=3*v.a*v.a-3,col=m>0?'#16a34a':m<0?'#e11d48':'#7c3aed';return tanFig(cub,{lines:[[m,v.a,cub(v.a),col]],pts:[[v.a,cub(v.a),'#7c3aed','A']],x0:-2.5,x1:2.5,y0:-3.5,y1:3.5,h:220});},
+    read:v=>{const m=3*v.a*v.a-3;return `$f'(${TEX(v.a)})=${TEX(m)}$ <b style="color:${m>0?'#16a34a':m<0?'#e11d48':'#7c3aed'}">→ ${m>0?'la courbe monte':m<0?'la courbe descend':v.a<0?'à plat : le sommet de la bosse':'à plat : le fond du creux'}</b>`;},
+    task:'🎯 Place A au sommet de la bosse, là où la tangente est horizontale.',goal:v=>v.a===-1,got:'Au sommet !',
+    help:'La bosse est à gauche de l\'axe vertical.',helpAt:8,
+    win:`$f'(-1)=3-3=0$ : au sommet, la tangente est <b>horizontale</b>. Avant, $f'>0$ (tangente verte) et la courbe <b>monte</b> ; juste après, $f'<0$ (tangente rouge) et elle <b>descend</b>. Le signe de la dérivée dit tout du sens de la courbe.`})},
+  {kind:'rule',id:'lec-deriv',noAlbum:true,num:'⛰️',title:'Dérivée et tangente',fig:tanFig(sq,{lines:[[2,1,1,'#e11d48']],pts:[[1,1,'#7c3aed','A']],step:[1,1,2],x0:-3,x1:3,y0:-2,y1:6,h:200}),
+   html:`<div class="legend"><div><b>f'(a)</b> = la pente de la <b style="color:#e11d48">tangente</b> en a : pour 1 pas vers la droite, elle monte de f'(a).</div><div>C'est la limite de la pente de la sécante : $f'(a)=\\lim\\limits_{h\\to0}\\dfrac{f(a+h)-f(a)}{h}$.</div><div>Dérivées : $(x^2)'=2x$, $(x^3)'=3x^2$, $(ax^2+bx+c)'=2ax+b$, une constante donne 0.</div><div>$f'>0$ : la courbe monte ; $f'<0$ : elle descend ; $f'=0$ : tangente horizontale.</div></div><p class="muted" style="margin-top:8px">Sur le dessin : $f(x)=x^2$, en A(1 ; 1) la tangente a une pente $f'(1)=2$.</p>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qLire()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qCalc()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qSens()},
+ ]});
+window.lecItems.qLire=qLire;window.lecItems.qCalc=qCalc;window.lecItems.qSens=qSens;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}

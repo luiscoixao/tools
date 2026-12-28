@@ -304,6 +304,9 @@ function mono(a,n){
   return n===0?String(a):n===1?c+'x':c+`x^{${n}}`;
 }
 /* fabrique une question : bonne réponse en premier, distracteurs dédoublonnés */
+/* espace insécable avant « ? » et « ! » (hors formules) : le point d'interrogation ne part jamais seul à la ligne */
+function nbq(t){if(typeof t!=='string')return t;const P=t.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/).map((p,i)=>i%2?p:p.replace(/ ([?!])/g,'\u00a0$1'));
+  for(let i=1;i<P.length;i+=2){const m=(P[i+1]||'').match(/^[)\].,;:]*\u00a0?[?!]?/)[0];if(m&&!P[i].startsWith('$$')){P[i]='<span style="white-space:nowrap">'+P[i]+m+'</span>';P[i+1]=P[i+1].slice(m.length);}}return P.join('');}
 function Q(q,good,bad,why,hint,img,extra){
   const a=[good],src=[0];
   bad.forEach((b,i)=>{if(a.length<4&&!a.includes(b)){a.push(b);src.push(i+1);}});

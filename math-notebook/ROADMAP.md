@@ -12,7 +12,7 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 
 ## À faire (dans l'ordre)
 - [x] Leçon à manipuler : la parabole (curseurs a, b, c ; on voit sommet, ouverture, racines bouger) puis 3 questions — fait le 2026-12-27 (js/lecons.js, bouton « 🎛️ Leçons à manipuler » de l'accueil ; les leçons suivantes s'ajoutent dans le tableau LECONS du même fichier)
-- [ ] Leçon à manipuler : dérivée et tangente (point à déplacer sur la courbe, pente affichée en direct)
+- [x] Leçon à manipuler : dérivée et tangente (point à déplacer sur la courbe, pente affichée en direct) — fait le 2026-12-28 (js/lecons.js, id 'deriv')
 - [ ] Leçon à manipuler : loi des grands nombres (lancer 10, 100, 1 000 pièces ; fréquence qui se stabilise)
 - [ ] Leçon à manipuler : aire sous la courbe (rectangles de plus en plus fins → intégrale)
 - [x] Leçon à manipuler : cercle trigonométrique (angle à faire tourner, cos et sin qui bougent) — fait le 2026-12-27 à la demande de Luis (js/lecons.js, id 'trig')
@@ -38,3 +38,4 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 - 2026-12-27 : (session avec Luis) repères et maths du quotidien dans le fil (40 cartes), mode « Speed calcul » (décompte, 60 s, niveaux, record), racine carrée du fil réparée.
 - 2026-12-27 : (session avec Luis) leçon à manipuler « Le cercle trigonométrique » (4 étapes + règle + 3 questions : valeurs remarquables, radians → degrés, angles associés).
 - 2026-12-27 : (session avec Luis) « Le fil » renommé « Fil continu » ; +10 curiosités pas à pas, +15 énigmes, +12 histoire, +14 repères ; 4 générateurs (suite logique, probabilité express, pourcentages du quotidien, estimation éclair).
+- 2026-12-28 : leçon à manipuler « Dérivée et tangente » (pente d'une droite, sécante qui devient tangente, point qui glisse sur x², signe de la dérivée sur x³ − 3x, carte À retenir, 3 questions : lire la pente sur le dessin, calculer f'(a), monte ou descend) ; contrôle qualité : corrections de cos/sin des angles remarquables (1re et Tle) qui donnent maintenant l'angle et la valeur, « 1√2 » supprimé (s2n4), argument de 1, i, −1, −i avec une vraie conclusion (L1), le « ? » ou la parenthèse ne partent plus seuls à la ligne après une formule (exercices et fil).

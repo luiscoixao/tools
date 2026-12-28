@@ -53,7 +53,7 @@ function seqItem(id,i){
   /* raisonnement concret quand l'exercice n'en avait pas */
   if((!d.s||!d.s.length)&&window.STEPS&&STEPS[id]&&STEPS[id][i]){try{const st=STEPS[id][i]({q:d.q,a:[d.a]},numsOf(d.q));if(st&&st.length)d=Object.assign({},d,{s:st});}catch(e){}}
   if(window.FIGS&&FIGS[id]&&FIGS[id][i]&&!/<svg/.test(d.q)){try{const f=FIGS[id][i](d.q);if(f)d=Object.assign({},d,{q:d.q+f});}catch(e){}}
-  if(typeof d.q==='string')d=Object.assign({},d,{q:clearQ(d.q)});
+  if(typeof d.q==='string')d=Object.assign({},d,{q:nbq(clearQ(d.q))});
   const it=Q(d.q,d.a,(d.d||[]).map(x=>x[0]),d.w||'',d.h||null);
   it.errs=(d.d||[]).map(x=>x[1]);it.steps=d.s||null;if(d.tr)it.tr=d.tr;it.hints=d.h?[d.h]:undefined;
   if(d.t==='input'){it.type='input';it.ans=numVal(d.a);}else it.type='qcm';
