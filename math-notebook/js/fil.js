@@ -83,8 +83,8 @@ function calc(){const t=R(0,9),fm=v=>String(Math.round(v*100)/100).replace('.','
     why=k>10?`On cherche combien de fois ${y} tient dans ${x}. ${y} × 10 = ${y*10}, il reste ${x-y*10}, soit ${k-10} fois ${y}. Donc 10 + ${k-10} = ${k}.`:`On cherche le nombre qui, multiplié par ${y}, donne ${x} : ${y} × ${k} = ${x}. Donc ${k}.`;}
   else if(t===4){const x=R(101,499),y=R(101,499),xh=Math.floor(x/100)*100,yh=Math.floor(y/100)*100;q=`${x} + ${y}`;a=x+y;
     why=`Les centaines d'abord : ${xh} + ${yh} = ${xh+yh}. Puis le reste : ${x-xh} + ${y-yh} = ${x-xh+y-yh}. Total : ${xh+yh} + ${x-xh+y-yh} = ${a}.`;}
-  else if(t===5){const x=R(301,900),y=R(102,299),yh=Math.floor(y/100)*100;q=`${x} − ${y}`;a=x-y;
-    why=`On retire en deux fois : ${x} − ${yh} = ${x-yh}, puis ${x-yh} − ${y-yh} = ${a}.`;}
+  else if(t===5){const x=R(301,900),y=R(102,299),yh=Math.floor(y/100)*100,y10=Math.round(y/10)*10,dy=y10-y,up=Math.ceil(y/100)*100;q=`${x} − ${y}`;a=x-y;
+    why=`${dy?`Arrondis ${y} à ${y10} : ${x} − ${y10} = ${x-y10}, puis `:`${y} est déjà rond : ${x} − ${y} = ${a}.`}${dy>0?`rajoute les ${dy} retirés en trop : ${x-y10} + ${dy}`:dy<0?`retire encore ${-dy} : ${x-y10} − ${-dy}`:''}${dy?` = ${a}.`:''} Ou bien compte ce qui manque pour aller de ${y} à ${x} : ${y} → ${up} (+${up-y}) → ${x} (+${x-up}), soit ${up-y} + ${x-up} = ${a}.`;}
   else if(t===6){const x=R(11,19);q=`${x} × 11`;a=x*11;
     why=`Multiplier par 11, c'est multiplier par 10 puis ajouter le nombre : ${x} × 10 + ${x} = ${x*10} + ${x} = ${a}.`;}
   else if(t===7){const x=pk([2,3,5]),n=x===2?R(5,10):x===3?R(3,5):R(2,4);q=`${x}^${n}`;a=x**n;const L=[];for(let i=1;i<=n;i++)L.push(sp(x**i));
@@ -94,7 +94,7 @@ function calc(){const t=R(0,9),fm=v=>String(Math.round(v*100)/100).replace('.','
   else{const x=pk([0.5,0.25,0.2,0.1]),b=pk([36,48,60,84,120]);q=`${fm(x)} × ${b}`;a=x*b;
     why=x===0.5?`× 0,5, c'est prendre la moitié : ${b} ÷ 2 = ${fm(a)}.`:x===0.25?`× 0,25, c'est prendre le quart : ${b} ÷ 2 = ${b/2}, puis ÷ 2 = ${fm(a)}.`:x===0.2?`0,2 = 2 ÷ 10 : ${b} × 2 = ${b*2}, puis ÷ 10 = ${fm(a)}.`:`× 0,1, c'est diviser par 10 : ${fm(a)}.`;}
   const opts=new Set([a]);const d=[1,-1,10,-10,2,a>50?a*0.1|0:3];while(opts.size<4){const v=a+pk(d)*(Math.random()<.5?1:-1);if(v>0&&v!==a)opts.add(v);}
-  return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why,timer:8};}
+  return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why,timer:(t===4||t===5)?14:9};}
 
 /* ---------- défi tiré des chapitres ---------- */
 function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};const all=window.COURS?Object.keys(COURS):[];let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));const uni=ids.some(x=>/^u/.test(x));ids=ids.concat(all.filter(x=>(uni?/^(s2|p1|t|u)/:/^(s2|p1|t)/).test(x)&&NOT(x)&&NOT(x).n.seq));return [...new Set(ids)];}
