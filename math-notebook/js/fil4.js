@@ -58,8 +58,9 @@ const G=[
  return {q:`Quel est le volume de ce pavé droit de ${a} cm × ${b} cm × ${c} cm ?`+SV(P([[60,90],[200,90],[200,180],[60,180]])+P([[60,90],[110,45],[250,45],[200,90]],'#ddd6fe')+P([[200,90],[250,45],[250,135],[200,180]],'#c4b5fd')+T(130,198,a+' cm')+T(240,168,b+' cm')+T(275,95,c+' cm'),205),
   good:a*b*c+' cm³',bad:[(a+b+c)+' cm³',2*(a*b+b*c+a*c)+' cm³',(a*b*c+a)+' cm³'].filter(v=>v!==a*b*c+' cm³'),why:`Volume = longueur × largeur × hauteur = ${a} × ${b} × ${c} = ${a*b*c} cm³.`};}
 ];
+const GH=['La somme des trois angles d\'un triangle vaut toujours 180°.','Pythagore : hypoténuse² = (côté 1)² + (côté 2)².','Pythagore : hypoténuse² = (côté 1)² + (côté 2)². On retrouve un côté par soustraction.','Aire d\'un triangle = base × hauteur ÷ 2.','Un angle inscrit vaut la moitié de l\'angle au centre qui intercepte le même arc.','Thalès : le petit triangle et le grand ont des côtés proportionnels (AM/AB = AN/AC).','Aire du disque = π × r².','Périmètre du cercle = 2 × π × r.','Somme des angles d\'un polygone à n côtés = (n − 2) × 180°.','Entre deux parallèles, les angles alternes-internes sont égaux ; ceux du même côté de la sécante font 180° à eux deux.','La diagonale coupe le rectangle en deux triangles rectangles : pense à Pythagore.','Volume d\'un pavé = longueur × largeur × hauteur.'];
 let lastG=[];window.FILGEO=()=>{let gi;do{gi=R(0,G.length-1);}while(lastG.includes(gi));lastG.push(gi);if(lastG.length>5)lastG.shift();const g=G[gi]();const opts=[g.good,...g.bad.filter((v,i,a)=>v!==g.good&&a.indexOf(v)===i)].slice(0,4);
-  return {kind:'geo',tag:'📐 Figure',q:g.q,good:g.good,opts:opts.sort(()=>Math.random()-.5),why:g.why};};
+  return {kind:'geo',hint:GH[gi],tag:'📐 Figure',q:g.q,good:g.good,opts:opts.sort(()=>Math.random()-.5),why:g.why};};
 
 window.FILHIST=[
 ['Qui a écrit les « Éléments », le livre de géométrie de référence pendant plus de 2 000 ans ?','Euclide',['Pythagore','Archimède','Thalès'],'Euclide, vers 300 av. J.-C., à Alexandrie. Ses 13 livres partent de quelques axiomes et démontrent tout le reste pas à pas.'],
