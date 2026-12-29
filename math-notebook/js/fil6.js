@@ -115,7 +115,7 @@ const X=window.FILX=window.FILX||{};
 /* ---------- nouveaux générateurs ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)],sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const fm=v=>String(Math.round(v*100)/100).replace('.',','),uniq=(g,b)=>[String(g),...[...new Set(b.map(String))].filter(x=>x!==String(g))].slice(0,4);
-const HINT={suite:'Calcule l\'écart entre deux nombres voisins. S\'il change, regarde le rapport (×2, ×3…) ou si chaque nombre est la somme des deux précédents.',proba:'Probabilité = nombre de cas favorables ÷ nombre de cas possibles. Pour des épreuves indépendantes, on multiplie les probabilités.'};
+const HINT={suite:'Suite arithmétique : on ajoute toujours le même nombre. Suite géométrique : on multiplie toujours par le même nombre. Suite de Fibonacci : chaque terme est la somme des deux précédents.',proba:'Probabilité = nombre de cas favorables ÷ nombre de cas possibles. Pour des épreuves indépendantes, on multiplie les probabilités.'};
 const card=(kind,tag,q,good,bad,why,hint)=>({kind,tag,q,good:String(good),opts:sh(uniq(good,bad)),why,hint:hint||HINT[kind]});
 /* suite logique */
 window.FILSUITE=()=>{const t=R(0,6);let L,n,why;

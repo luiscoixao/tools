@@ -98,12 +98,18 @@ function twinH(id,i,it){const q0=sstrip(it.q),a0=String(it.a[0]);for(let k=0;k<1
     if(sstrip(t.q)!==q0&&String(t.a[0])!==a0){const st=t.steps.map((x,j)=>Array.isArray(x)?`<div style="margin-top:6px"><b>${j+1}. ${x[0]}</b> : ${x[1]}</div>`:`<div style="margin-top:6px"><b>${j+1}.</b> ${x}</div>`).join('');
       return `<b>Même question avec d'autres nombres :</b><div style="margin-top:6px;font-style:italic">${t.q}</div>${st}<div style="margin-top:6px"><b>Réponse :</b> ${t.a[0]}</div><div style="margin-top:8px;opacity:.8">À toi, avec tes nombres.</div>`;}}return '';}
 function essH(n){const m=String(n.rule||'').match(/<div class="cr-res">([\s\S]*?)<\/div>/);return m?m[1].replace(/🎯\s*<b>L'essentiel<\/b><br>/,'<b>Rappel de cours :</b> '):'';}
+function prog(){const L=window.FILPROG||[];if(!L.length)return calc();const g=L[nohist('filPg',L.length)];let r;try{r=g.g();}catch(e){return calc();}
+  const cl=t=>String(t).replace(/(^|[^\d,])1(?=x)/g,'$1');let [q,good,bads,why]=r;q=cl(q);good=cl(good);why=cl(why);
+  let b=[...new Set(bads.map(cl))].filter(x=>x&&x!==good);const m=good.match(/^(−?)(\d+)$/);
+  if(m){const v=(m[1]?-1:1)*+m[2];for(const d of [1,-1,2,-2,10,-10]){if(b.length>=3)break;const s=(v+d<0?'−':'')+Math.abs(v+d);if(s!==good&&!b.includes(s))b.push(s);}}
+  b=b.slice(0,3);const opts=shuf([good,...b]);
+  return {kind:'prog',cat:g.cat,hint:g.h,tag:`📘 ${g.lv} · ${g.th}`,q,good,opts,why,row:opts.length<=3&&opts.every(o=>o.length<12)?1:0};}
 function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);if(seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
     if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
     const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;
     const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
-    seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();return {kind:'defi',hint:it.hint||(it.hints&&it.hints[0])||twinH(id,i,it)||(it.steps&&it.steps.length>1?(Array.isArray(it.steps[0])?`<b>${it.steps[0][0]}</b> : ${it.steps[0][1]}`:it.steps[0]):'')||essH(n),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+    seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();return {kind:'defi',hint:essH(n),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',hint:(window.FILHINT||[])[i],tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
@@ -113,12 +119,12 @@ function curio(){const p=PP(),H=p.filC=p.filC||[];let i,k=0;do{i=R(0,CURIO.lengt
 
 const X=window.FILX||{};if(X.curio)CURIO.push(...X.curio);if(X.enig)ENIG.push(...X.enig);
 function nohist(key,L){const p=PP(),H=p[key]=p[key]||[];let i,k=0;do{i=R(0,L-1);}while(H.includes(i)&&k++<60);H.push(i);while(H.length>Math.max(1,L-4))H.shift();return i;}
-function vf(){const L=X.vf||[];if(!L.length)return calc();const e=L[nohist('filV',L.length)];return {kind:'vf',hint:'Teste la phrase sur un exemple simple (avec 1, 2, 3 ou −1). Un seul contre-exemple suffit pour qu\'elle soit fausse.',tag:'✔️ Vrai ou faux ?',q:e[0],good:e[1]?'Vrai':'Faux',opts:['Vrai','Faux'],why:e[2],row:1};}
-function ordre(){const L=X.ordre||[];if(!L.length)return calc();const e=L[nohist('filO',L.length)];return {kind:'ordre',hint:'Calcule avec des nombres ronds : 1 jour ≈ 100 000 s, 1 an ≈ 30 millions de s, la Terre fait 40 000 km de tour.',tag:'📏 Ordre de grandeur',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
-function erreur(){const L=X.erreur||[];if(!L.length)return calc();const e=L[nohist('filR',L.length)];
+function vf(){const L=X.vf||[];if(!L.length)return calc();const vi=nohist('filV',L.length),e=L[vi];return {kind:'vf',hint:(window.FILHVF||[])[vi]||'',tag:'✔️ Vrai ou faux ?',q:e[0],good:e[1]?'Vrai':'Faux',opts:['Vrai','Faux'],why:e[2],row:1};}
+function ordre(){const L=X.ordre||[];if(!L.length)return calc();const e=L[nohist('filO',L.length)];return {kind:'ordre',hint:'Repères : 1 jour = 86 400 s ≈ 10⁵ s ; 1 an ≈ 3 × 10⁷ s ; tour de la Terre ≈ 40 000 km ; 1 km² = 100 ha = 1 000 000 m².',tag:'📏 Ordre de grandeur',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function erreur(){const L=X.erreur||[];if(!L.length)return calc();const ei=nohist('filR',L.length),e=L[ei];
   const line=e[0].replace(/\[\[(.+?)\]\]/,'<span style="color:#fecaca;text-decoration:underline wavy #f87171;text-underline-offset:5px">$1</span>');
   const fixed=e[0].replace(/\[\[(.+?)\]\]/,`<span style="color:#bbf7d0;text-decoration:underline #4ade80;text-underline-offset:5px">${e[1]}</span>`);
-  return {kind:'erreur',hint:'Remplace la lettre par un petit nombre (par exemple x = 1 ou 2) et calcule les deux côtés : ils doivent être égaux.',tag:'🕵️ Erreur cachée',q:`La partie soulignée en rouge est fausse :<div style="margin:12px 0;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.15em">${line}</div>Par quoi faut-il la remplacer ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:`<div style="margin-bottom:8px;font-weight:800">${fixed}</div>${e[3]}`};}
+  return {kind:'erreur',hint:(window.FILHERR||[])[ei]||'',tag:'🕵️ Erreur cachée',q:`La partie soulignée en rouge est fausse :<div style="margin:12px 0;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.15em">${line}</div>Par quoi faut-il la remplacer ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:`<div style="margin-bottom:8px;font-weight:800">${fixed}</div>${e[3]}`};}
 function cmp(){const L=X.cmp||[];if(!L.length)return calc();const e=L[nohist('filP',L.length)];const [a,va,b,vb]=Math.random()<.5?e:[e[2],e[3],e[0],e[1]];
   const f=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('fr-FR'):String(Math.round(v*1000)/1000).replace('.',',');
   return {kind:'cmp',hint:'Donne une valeur approchée de chacun. Repères : π ≈ 3,14 ; e ≈ 2,72 ; √2 ≈ 1,41 ; √3 ≈ 1,73 ; 2¹⁰ ≈ 1 000.',tag:'⚖️ Le plus grand ?',q:'Lequel est le plus grand ?',good:va>vb?a:b,opts:[a,b],row:1,big:1,why:`${a} ≈ ${f(va)} et ${b} ≈ ${f(vb)}.`};}
@@ -139,9 +145,9 @@ function today(){return new Date().toISOString().slice(0,10);}
 function next(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5],['suite',1.2],['proba',1.2],['pct',1.2],['estim',1]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5],['suite',1.2],['proba',1.2],['pct',1.2],['estim',1],['prog',8]].filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
-  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc,suite,proba,pct,estim})[kind]();F.last=c.kind;
+  c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc,suite,proba,pct,estim,prog})[kind]();F.last=c.kind;
   if(gold&&c.kind!=='curio'&&c.kind!=='speed')c.gold=true;return c;}
 
 /* ---------- rendu ---------- */
@@ -156,7 +162,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.rep{background:linear-gradient(160deg,#047857,#022c22)}#fil .fc.speed{background:linear-gradient(160deg,#9a3412,#1e1b4b)}
 #fil .fc.suite{background:linear-gradient(160deg,#4f46e5,#1e1b4b)}#fil .fc.proba{background:linear-gradient(160deg,#be123c,#4c0519)}#fil .fc.pct{background:linear-gradient(160deg,#0d9488,#134e4a)}#fil .fc.estim{background:linear-gradient(160deg,#a16207,#422006)}
 #fil .fhb{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 52px);right:14px;width:40px;height:40px;padding:0;border:0;border-radius:50%;font-size:20px;line-height:40px;text-align:center;background:rgba(255,255,255,.18);z-index:2}#fil .fhi{display:none;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(253,230,138,.16);font-size:15px;line-height:1.45;max-height:260px;overflow-y:auto;text-align:left}.fhi .rc-b,.fhi .rc-b *{color:inherit!important;background:none!important;box-shadow:none!important;border:0!important}.fhi .rc-b{padding:6px 0 0!important;margin:0!important;font-size:14px}#fil .fhi.on{display:block;animation:fup .3s}
-#fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
+#fil .fc.prog{background:linear-gradient(160deg,#1e40af,#0f172a)}#fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{padding-right:62px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fc>*{flex-shrink:0}#fil .fq svg{max-height:250px}#fil .katex-display{overflow-x:auto;overflow-y:hidden;margin:.4em 0}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}#fil .katex svg{max-width:none!important;max-height:none!important;height:inherit!important;background:none!important;border-radius:0!important;margin:0!important;display:block}
 #fil .fo{flex-shrink:0;display:block;width:100%;margin:8px 0;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:18px;font-weight:800;text-align:left;overflow-wrap:anywhere}
@@ -190,9 +196,9 @@ function cardEl0(c,idx){const d=document.createElement('section');d.className='f
           w.querySelector('.fq2').innerHTML=`<div style="margin-top:10px">${ok?'✅ ':'❌ '}${q[3]}</div>`;fin();});};
       d.querySelector('.fo').onclick=e=>{e.target.style.display='none';show();};return d;}
     d.querySelector('.fo').onclick=e=>{e.target.style.display='none';w.classList.add('on');if(window.math)try{math(w);}catch(e){}fin();};return d;}
-  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${nbq(c.q)}</div>${c.hint||(c.opts&&c.opts.length>2)?`<button class="fhb" aria-label="Coup de pouce">💡</button><div class="fhi"></div>`:''}
+  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${nbq(c.q)}</div>${c.hint?`<button class="fhb" aria-label="Coup de pouce">💡</button><div class="fhi"></div>`:''}
     ${c.optH?`<div class="fgrid">${c.opts.map(o=>`<button class="fo gr" data-v="${esc(o)}">${c.optH[o]}</button>`).join('')}</div>`:c.row?`<div class="frow">${c.opts.map(o=>`<button class="fo" style="${c.big?'font-size:24px;padding:22px 8px':''}" data-v="${esc(o)}">${o}</button>`).join('')}</div>`:c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}<div class="fw"></div><div class="fsw">↑</div>`;
-  d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));const hb=d.querySelector('.fhb');if(hb)hb.onclick=()=>{if(d.dataset.done)return;c.hinted=true;hb.remove();const h=d.querySelector('.fhi');if(c.hint){h.innerHTML='💡 '+c.hint;h.classList.add('on');if(window.math)try{math(h);}catch(e){}}else{const w=[...d.querySelectorAll('.fo')].filter(x=>x.dataset.v!==String(c.good));w.sort(()=>Math.random()-.5).slice(0,2).forEach(x=>{x.disabled=true;x.style.opacity='.3';});h.innerHTML='💡 Deux mauvaises réponses ont été retirées.';h.classList.add('on');}fitV(d);};return d;}
+  d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));const hb=d.querySelector('.fhb');if(hb)hb.onclick=()=>{if(d.dataset.done)return;c.hinted=true;hb.remove();const h=d.querySelector('.fhi');h.innerHTML='💡 '+c.hint;h.classList.add('on');if(window.math)try{math(h);}catch(e){}fitV(d);};return d;}
 function add(n,gold){const p=PP();p.filStars=(p.filStars||0)+(gold?n*3:n);const t=today();if(p.filDay!==t){p.filDay=t;p.filN=0;}p.filN=(p.filN||0)+1;sv();}
 function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.dataset.v,ok=v===String(c.good);
   d.querySelectorAll('.fo').forEach(x=>{x.disabled=true;if(x.dataset.v===String(c.good))x.classList.add('ok');});if(!ok)b.classList.add('ko');
@@ -204,7 +210,7 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   const hi=d.querySelector('.fhi');if(hi)hi.style.display='none';const hb2=d.querySelector('.fhb');if(hb2)hb2.remove();
   d.querySelectorAll('.fin>.fo').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('ko'))x.style.display='none';});
   if(window.math)math(w);fit(d);fitV(d);bar();
-  try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok&&!c.hinted);else{const cat={calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture',suite:'logique',proba:'logique',pct:'calc',estim:'calc'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok&&!c.hinted);}}catch(e){}
+  try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok&&!c.hinted);else{const cat=c.cat||{calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture',suite:'logique',proba:'logique',pct:'calc',estim:'calc'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok&&!c.hinted);}}catch(e){}
   if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
 function fitV(d){const f=d.querySelector('.fin');if(!f)return;d.classList.remove('ovf');let z=1;f.style.zoom=1;d.scrollTop=0;while(d.scrollHeight>d.clientHeight+1&&z>0.6){z=Math.round((z-0.05)*100)/100;f.style.zoom=z;}if(d.scrollHeight>d.clientHeight+1)d.classList.add('ovf');}
 function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
