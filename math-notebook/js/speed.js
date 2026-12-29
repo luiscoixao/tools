@@ -55,9 +55,9 @@ function draw(fx){const d=el(),left=Math.max(0,(Z.end-Date.now())/1000),lvN=['É
    <div class="kp">${['7','8','9','4','5','6','1','2','3','⌫','0','↻'].map(k=>`<button onclick="spdKey('${k}')">${k}</button>`).join('')}</div>`;}
 window.spdKey=function(k){if(!Z||!Z.e||Date.now()>=Z.end)return;const A=String(Z.e.a);
   if(k==='⌫'){Z.v=Z.v.slice(0,-1);draw();return;}
-  if(k==='↻'){try{window.eloCat&&eloCat('calc',false,0.08);}catch(e){}Z.miss.push(Z.e);Z.n++;Z.combo=0;Z.last=`↻ ${Z.e.q} = ${Z.e.a}`;next();draw('ko');return;}  // passer
+  if(k==='↻'){try{window.eloCat&&eloCat('calc',false,0.08);window.noteHit&&noteHit(false);}catch(e){}Z.miss.push(Z.e);Z.n++;Z.combo=0;Z.last=`↻ ${Z.e.q} = ${Z.e.a}`;next();draw('ko');return;}  // passer
   Z.v+=k;if(Z.v.length<A.length){draw();return;}
-  Z.n++;try{window.eloCat&&eloCat('calc',Z.v===A,0.08);}catch(e){}if(Z.v===A){Z.last='';Z.s++;Z.combo++;Z.best=Math.max(Z.best,Z.combo);Z.times.push(Date.now()-Z.t0);next();draw('ok');}
+  Z.n++;try{window.eloCat&&eloCat('calc',Z.v===A,0.08);window.noteHit&&noteHit(Z.v===A);}catch(e){}if(Z.v===A){Z.last='';Z.s++;Z.combo++;Z.best=Math.max(Z.best,Z.combo);Z.times.push(Date.now()-Z.t0);next();draw('ok');}
   else{Z.combo=0;Z.miss.push({...Z.e,v:Z.v});Z.last=`✗ ${Z.e.q} = ${Z.e.a}`;next();draw('ko');}};
 function end(){const p=PP(),rec=Z.s>(p.spdBest||0);p.spdBest=Math.max(p.spdBest||0,Z.s);p.spdN=(p.spdN||0)+1;(p.spdH=p.spdH||[]).push({d:Date.now(),s:Z.s});if(p.spdH.length>60)p.spdH.shift();sv();
   const avg=Z.times.length?(Z.times.reduce((a,b)=>a+b,0)/Z.times.length/1000).toFixed(1).replace('.',','):'–',acc=Z.n?Math.round(Z.s/Z.n*100):0;

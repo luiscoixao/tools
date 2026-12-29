@@ -192,7 +192,7 @@ function cardEl0(c,idx){const d=document.createElement('section');d.className='f
     if(Array.isArray(c.why)){let k=0;const show=()=>{d.classList.add('stp');d.scrollTop=0;w.innerHTML=`<div style="opacity:.75;font-size:13px;font-weight:800">Étape ${k+1} sur ${c.why.length}</div>`+c.why[k]+(k<c.why.length-1?`<button class="fo" style="text-align:center;margin-top:12px" id="nx">Étape suivante ›</button>`:(c.quiz?`<button class="fo" style="text-align:center;margin-top:12px" id="nx">🎯 Vérifier que j’ai compris</button>`:''));w.classList.add('on');if(window.math)try{math(w);}catch(e){}fitV(d);
         const nx=w.querySelector('#nx');if(nx)nx.onclick=()=>{if(k<c.why.length-1){k++;show();}else quiz();};if(k===c.why.length-1&&!c.quiz)fin();};
       const quiz=()=>{const q=c.quiz,op=shuf([q[1],...q[2]]);w.innerHTML=`<div style="font-weight:800;margin-bottom:8px">${q[0]}</div>`+op.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')+'<div class="fq2"></div>';fitV(d);
-        w.querySelectorAll('.fo').forEach(b=>b.onclick=()=>{if(w.dataset.q)return;w.dataset.q=1;const ok=b.dataset.v===q[1];try{window.eloCat&&eloCat('culture',ok);}catch(e){}w.querySelectorAll('.fo').forEach(x=>{if(x.dataset.v===q[1])x.classList.add('ok');});if(!ok)b.classList.add('ko');else{F.combo++;add(2,false);}
+        w.querySelectorAll('.fo').forEach(b=>b.onclick=()=>{if(w.dataset.q)return;w.dataset.q=1;const ok=b.dataset.v===q[1];try{window.eloCat&&eloCat('culture',ok);window.noteHit&&noteHit(ok);}catch(e){}w.querySelectorAll('.fo').forEach(x=>{if(x.dataset.v===q[1])x.classList.add('ok');});if(!ok)b.classList.add('ko');else{F.combo++;add(2,false);}
           w.querySelector('.fq2').innerHTML=`<div style="margin-top:10px">${ok?'✅ ':'❌ '}${q[3]}</div>`;fin();});};
       d.querySelector('.fo').onclick=e=>{e.target.style.display='none';show();};return d;}
     d.querySelector('.fo').onclick=e=>{e.target.style.display='none';w.classList.add('on');if(window.math)try{math(w);}catch(e){}fin();};return d;}
@@ -210,6 +210,7 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   const hi=d.querySelector('.fhi');if(hi)hi.style.display='none';const hb2=d.querySelector('.fhb');if(hb2)hb2.remove();
   d.querySelectorAll('.fin>.fo').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('ko'))x.style.display='none';});
   if(window.math)math(w);fit(d);fitV(d);bar();
+  try{window.noteHit&&noteHit(ok&&!c.hinted);}catch(e){}
   try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok&&!c.hinted);else{const cat=c.cat||{calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture',suite:'logique',proba:'logique',pct:'calc',estim:'calc'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok&&!c.hinted);}}catch(e){}
   if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
 function fitV(d){const f=d.querySelector('.fin');if(!f)return;d.classList.remove('ovf');let z=1;f.style.zoom=1;d.scrollTop=0;while(d.scrollHeight>d.clientHeight+1&&z>0.6){z=Math.round((z-0.05)*100)/100;f.style.zoom=z;}if(d.scrollHeight>d.clientHeight+1)d.classList.add('ovf');}

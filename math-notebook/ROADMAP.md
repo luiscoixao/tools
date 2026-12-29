@@ -44,3 +44,4 @@ La tâche quotidienne prend le premier point non coché, le réalise entièremen
 - 29/12 : bouton « 💡 Coup de pouce » sur toutes les cartes du Fil (énigmes : méthode propre à chacune ; défis : même question résolue avec d'autres nombres ; sinon 50/50).
 - 29/12 : coup de pouce en icône 💡 en haut à droite ; chaque carte du Fil tient dans l'écran (réduction automatique, réponses non choisies masquées après réponse) ; plus de défilement imbriqué.
 - 30/12 : Fil — 72 générateurs d'exercices du programme 6e → Terminale (js/fil8.js, carte « 📘 niveau · thème ») ; coups de pouce = rappels de cours condensés uniquement (défis : L'essentiel du chapitre ; énigmes, vrai/faux, erreurs : règle propre à chaque carte ; plus de 50/50, pas de bouton sur histoire/repères).
+- 30/12 : note /20 = ½ niveau (Elo chapitres + compétences) + ½ taux de réussite récent sur TOUS les exercices (séances, entraînement, difficultés, test, Fil, Speed) − 0,25 par difficulté en attente (max 4).
