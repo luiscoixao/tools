@@ -94,27 +94,31 @@ function calc(){const t=R(0,13),fm=v=>String(Math.round(v*100)/100).replace('.',
 /* ---------- défi tiré des chapitres ---------- */
 function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};const all=window.COURS?Object.keys(COURS):[];let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));const uni=ids.some(x=>/^u/.test(x));ids=ids.concat(all.filter(x=>(uni?/^(s2|p1|t|u)/:/^(s2|p1|t)/).test(x)&&NOT(x)&&NOT(x).n.seq));return [...new Set(ids)];}
 const sstrip=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\$/g,'');
+function twinH(id,i,it){const q0=sstrip(it.q),a0=String(it.a[0]);for(let k=0;k<12;k++){let t;try{t=seqItem(id,i);}catch(e){return '';}if(!t||!t.steps||!t.steps.length)return '';
+    if(sstrip(t.q)!==q0&&String(t.a[0])!==a0){const st=t.steps.map((x,j)=>Array.isArray(x)?`<div style="margin-top:6px"><b>${j+1}. ${x[0]}</b> : ${x[1]}</div>`:`<div style="margin-top:6px"><b>${j+1}.</b> ${x}</div>`).join('');
+      return `<b>Même question avec d'autres nombres :</b><div style="margin-top:6px;font-style:italic">${t.q}</div>${st}<div style="margin-top:6px"><b>Réponse :</b> ${t.a[0]}</div><div style="margin-top:8px;opacity:.8">À toi, avec tes nombres.</div>`;}}return '';}
+function essH(n){const m=String(n.rule||'').match(/<div class="cr-res">([\s\S]*?)<\/div>/);return m?m[1].replace(/🎯\s*<b>L'essentiel<\/b><br>/,'<b>Rappel de cours :</b> '):'';}
 function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);if(seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
     if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
     const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;
     const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
-    seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();return {kind:'defi',tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+    seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();return {kind:'defi',hint:it.hint||(it.hints&&it.hints[0])||twinH(id,i,it)||(it.steps&&it.steps.length>1?(Array.isArray(it.steps[0])?`<b>${it.steps[0][0]}</b> : ${it.steps[0][1]}`:it.steps[0]):'')||essH(n),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
-  const e=ENIG[i];return {kind:'enig',tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+  const e=ENIG[i];return {kind:'enig',hint:(window.FILHINT||[])[i],tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 function curioCard(c){const st=(window.FILSTEPS||{})[c[1]];return {kind:'curio',tag:'🤯 Le saviez-vous ?',icon:c[0],title:c[1],txt:c[2],why:st?st[0]:c[3],quiz:st?st[1]:c[4]};}
 function curio(){const p=PP(),H=p.filC=p.filC||[];let i,k=0;do{i=R(0,CURIO.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>CURIO.length-4)H.shift();
   return curioCard(CURIO[i]);}
 
 const X=window.FILX||{};if(X.curio)CURIO.push(...X.curio);if(X.enig)ENIG.push(...X.enig);
 function nohist(key,L){const p=PP(),H=p[key]=p[key]||[];let i,k=0;do{i=R(0,L-1);}while(H.includes(i)&&k++<60);H.push(i);while(H.length>Math.max(1,L-4))H.shift();return i;}
-function vf(){const L=X.vf||[];if(!L.length)return calc();const e=L[nohist('filV',L.length)];return {kind:'vf',tag:'✔️ Vrai ou faux ?',q:e[0],good:e[1]?'Vrai':'Faux',opts:['Vrai','Faux'],why:e[2],row:1};}
-function ordre(){const L=X.ordre||[];if(!L.length)return calc();const e=L[nohist('filO',L.length)];return {kind:'ordre',tag:'📏 Ordre de grandeur',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
+function vf(){const L=X.vf||[];if(!L.length)return calc();const e=L[nohist('filV',L.length)];return {kind:'vf',hint:'Teste la phrase sur un exemple simple (avec 1, 2, 3 ou −1). Un seul contre-exemple suffit pour qu\'elle soit fausse.',tag:'✔️ Vrai ou faux ?',q:e[0],good:e[1]?'Vrai':'Faux',opts:['Vrai','Faux'],why:e[2],row:1};}
+function ordre(){const L=X.ordre||[];if(!L.length)return calc();const e=L[nohist('filO',L.length)];return {kind:'ordre',hint:'Calcule avec des nombres ronds : 1 jour ≈ 100 000 s, 1 an ≈ 30 millions de s, la Terre fait 40 000 km de tour.',tag:'📏 Ordre de grandeur',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 function erreur(){const L=X.erreur||[];if(!L.length)return calc();const e=L[nohist('filR',L.length)];
   const line=e[0].replace(/\[\[(.+?)\]\]/,'<span style="color:#fecaca;text-decoration:underline wavy #f87171;text-underline-offset:5px">$1</span>');
   const fixed=e[0].replace(/\[\[(.+?)\]\]/,`<span style="color:#bbf7d0;text-decoration:underline #4ade80;text-underline-offset:5px">${e[1]}</span>`);
-  return {kind:'erreur',tag:'🕵️ Erreur cachée',q:`La partie soulignée en rouge est fausse :<div style="margin:12px 0;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.15em">${line}</div>Par quoi faut-il la remplacer ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:`<div style="margin-bottom:8px;font-weight:800">${fixed}</div>${e[3]}`};}
+  return {kind:'erreur',hint:'Remplace la lettre par un petit nombre (par exemple x = 1 ou 2) et calcule les deux côtés : ils doivent être égaux.',tag:'🕵️ Erreur cachée',q:`La partie soulignée en rouge est fausse :<div style="margin:12px 0;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:1.15em">${line}</div>Par quoi faut-il la remplacer ?`,good:e[1],opts:shuf([e[1],...e[2]]),why:`<div style="margin-bottom:8px;font-weight:800">${fixed}</div>${e[3]}`};}
 function cmp(){const L=X.cmp||[];if(!L.length)return calc();const e=L[nohist('filP',L.length)];const [a,va,b,vb]=Math.random()<.5?e:[e[2],e[3],e[0],e[1]];
   const f=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('fr-FR'):String(Math.round(v*1000)/1000).replace('.',',');
   return {kind:'cmp',hint:'Donne une valeur approchée de chacun. Repères : π ≈ 3,14 ; e ≈ 2,72 ; √2 ≈ 1,41 ; √3 ≈ 1,73 ; 2¹⁰ ≈ 1 000.',tag:'⚖️ Le plus grand ?',q:'Lequel est le plus grand ?',good:va>vb?a:b,opts:[a,b],row:1,big:1,why:`${a} ≈ ${f(va)} et ${b} ≈ ${f(vb)}.`};}
@@ -151,7 +155,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fc.geo{background:linear-gradient(160deg,#0369a1,#1e1b4b)}#fil .fc.hist{background:linear-gradient(160deg,#92400e,#1c1917)}
 #fil .fc.rep{background:linear-gradient(160deg,#047857,#022c22)}#fil .fc.speed{background:linear-gradient(160deg,#9a3412,#1e1b4b)}
 #fil .fc.suite{background:linear-gradient(160deg,#4f46e5,#1e1b4b)}#fil .fc.proba{background:linear-gradient(160deg,#be123c,#4c0519)}#fil .fc.pct{background:linear-gradient(160deg,#0d9488,#134e4a)}#fil .fc.estim{background:linear-gradient(160deg,#a16207,#422006)}
-#fil .fhb{align-self:flex-start;border:0;border-radius:999px;padding:7px 14px;margin:-10px 0 14px;font:inherit;font-size:14px;font-weight:800;background:rgba(255,255,255,.18);color:#fde68a}#fil .fhi{display:none;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(253,230,138,.16);font-size:15px;line-height:1.45}#fil .fhi.on{display:block;animation:fup .3s}
+#fil .fhb{align-self:flex-start;border:0;border-radius:999px;padding:7px 14px;margin:-10px 0 14px;font:inherit;font-size:14px;font-weight:800;background:rgba(255,255,255,.18);color:#fde68a}#fil .fhi{display:none;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;background:rgba(253,230,138,.16);font-size:15px;line-height:1.45;max-height:260px;overflow-y:auto;text-align:left}.fhi .rc-b,.fhi .rc-b *{color:inherit!important;background:none!important;box-shadow:none!important;border:0!important}.fhi .rc-b{padding:6px 0 0!important;margin:0!important;font-size:14px}#fil .fhi.on{display:block;animation:fup .3s}
 #fil .fc.pause{background:linear-gradient(160deg,#15803d,#052e16)}#fil .fc.gold{background:linear-gradient(160deg,#b45309,#facc15 140%)}
 #fil .ftag{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
 #fil .fq{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:22px}#fil .fc>*{flex-shrink:0}#fil .fq svg{max-height:250px}#fil .katex-display{overflow-x:auto;overflow-y:hidden;margin:.4em 0}#fil .fq svg{max-width:100%;height:auto;background:#fff;border-radius:12px;margin-top:8px}#fil .katex svg{max-width:none!important;max-height:none!important;height:inherit!important;background:none!important;border-radius:0!important;margin:0!important;display:block}
@@ -185,9 +189,9 @@ function cardEl(c,idx){const d=document.createElement('section');d.className='fc
           w.querySelector('.fq2').innerHTML=`<div style="margin-top:10px">${ok?'✅ ':'❌ '}${q[3]}</div>`;fin();});};
       d.querySelector('.fo').onclick=e=>{e.target.style.display='none';show();};return d;}
     d.querySelector('.fo').onclick=e=>{e.target.style.display='none';w.classList.add('on');fin();};return d;}
-  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${nbq(c.q)}</div>${c.hint?`<button class="fhb">💡 Indice</button><div class="fhi"></div>`:''}
+  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${nbq(c.q)}</div>${c.hint||(c.opts&&c.opts.length>2)?`<button class="fhb">💡 Coup de pouce</button><div class="fhi"></div>`:''}
     ${c.optH?`<div class="fgrid">${c.opts.map(o=>`<button class="fo gr" data-v="${esc(o)}">${c.optH[o]}</button>`).join('')}</div>`:c.row?`<div class="frow">${c.opts.map(o=>`<button class="fo" style="${c.big?'font-size:24px;padding:22px 8px':''}" data-v="${esc(o)}">${o}</button>`).join('')}</div>`:c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}<div class="fw"></div><div class="fsw">↑</div>`;
-  d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));const hb=d.querySelector('.fhb');if(hb)hb.onclick=()=>{if(d.dataset.done)return;c.hinted=true;hb.remove();const h=d.querySelector('.fhi');h.innerHTML='💡 '+c.hint;h.classList.add('on');if(window.math)try{math(h);}catch(e){}};return d;}
+  d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));const hb=d.querySelector('.fhb');if(hb)hb.onclick=()=>{if(d.dataset.done)return;c.hinted=true;hb.remove();const h=d.querySelector('.fhi');if(c.hint){h.innerHTML='💡 '+c.hint;h.classList.add('on');if(window.math)try{math(h);}catch(e){}}else{const w=[...d.querySelectorAll('.fo')].filter(x=>x.dataset.v!==String(c.good));w.sort(()=>Math.random()-.5).slice(0,2).forEach(x=>{x.disabled=true;x.style.opacity='.3';});h.innerHTML='💡 Deux mauvaises réponses ont été retirées.';h.classList.add('on');}};return d;}
 function add(n,gold){const p=PP();p.filStars=(p.filStars||0)+(gold?n*3:n);const t=today();if(p.filDay!==t){p.filDay=t;p.filN=0;}p.filN=(p.filN||0)+1;sv();}
 function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.dataset.v,ok=v===String(c.good);
   d.querySelectorAll('.fo').forEach(x=>{x.disabled=true;if(x.dataset.v===String(c.good))x.classList.add('ok');});if(!ok)b.classList.add('ko');
