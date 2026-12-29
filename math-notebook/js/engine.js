@@ -11,7 +11,9 @@ function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilte
   const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   L.forEach(n=>{const parts=n.data.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/);let ch=false;const h=parts.map((p,i)=>{if(i%2)return esc(p);const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ',NOR='0123456789+−nxabek';const r=esc(p).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ]+/g,m=>'<sup>'+[...m].map(c=>NOR[SUP.indexOf(c)]).join('')+'</sup>').replace(/\^\(([^()]{1,24})\)/g,'<sup>$1</sup>').replace(/\^\{([^{}]{1,24})\}/g,'<sup>$1</sup>').replace(/\^([−\-]?[0-9a-zA-Zπθα-ω]+)/g,'<sup>$1</sup>');if(r!==esc(p))ch=true;return r;}).join('');
     if(!ch)return;const sp=document.createElement('span');sp.innerHTML=h;n.parentNode.replaceChild(sp,n);});}
-function math(el){supTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}}
+function math(el){supTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}if(window.renderMathInElement)nbTypo(el);}
+/* guillemets et ponctuation haute : espace insécable, pour que « ou ? ne partent jamais seuls à la ligne */
+function nbTypo(el){if(!el||!el.nodeType)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/« | [»?!:;]/.test(n.data))continue;const p=n.parentNode;if(p&&p.closest&&p.closest('.katex,script,style,textarea'))continue;n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1');}}
 function loadScript(srcs,cb){const s=document.createElement('script');s.src=srcs[0];s.onload=cb;s.onerror=()=>{if(srcs.length>1)loadScript(srcs.slice(1),cb);};document.head.appendChild(s);}
 function startKatex(){
   const J='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/',U='https://unpkg.com/katex@0.16.11/dist/';

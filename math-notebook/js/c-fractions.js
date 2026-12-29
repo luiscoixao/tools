@@ -21,7 +21,7 @@ function clearQ(q){const m=q.match(/^([\s\S]*?)(<div[\s\S]*|<svg[\s\S]*)?$/),txt
   else if((mm=txt.match(/^Factorise (\$[^$]+\$)\.?$/)))r=`Écris ${mm[1]} sous forme d'un produit (factorise).`;
   else if((mm=txt.match(/^Développe (\$[^$]+\$)\.?$/)))r=`Développe ${mm[1]} (enlève les parenthèses).`;
   else if((mm=txt.match(/^Discriminant de (\$[^$]+\$) \?$/)))r=`Calcule le discriminant Δ = b² − 4ac de ${mm[1]}.`;
-  else if((mm=txt.match(/^(\$[^$]+\$) \?$/)))r=/\\vec/.test(mm[1])?`Quelles sont les coordonnées du vecteur ${mm[1]} ?`:`Combien vaut ${mm[1]} ?`;
+  else if((mm=txt.match(/^(\$[^$]+\$) \?$/)))r=/\\vec/.test(mm[1])&&/\\cdot/.test(mm[1])?`Calcule le produit scalaire ${mm[1]}.`:/\\vec/.test(mm[1])?`Quelles sont les coordonnées du vecteur ${mm[1]} ?`:`Combien vaut ${mm[1]} ?`;
   else if((mm=txt.match(/^(\$[^$]+\$) = \?$/)))r=`Combien vaut ${mm[1]} ?`;
   else if(/…$/.test(txt))r=`Complète la phrase : ${txt}`;
   else if((mm=txt.match(/^(.*\.) (P\(([^)]*)\)) \?$/))){const ev=mm[3];const w=ev==='Ā'?'la probabilité que A ne se produise pas':/∪/.test(ev)?'la probabilité que A ou B se produise':/∩/.test(ev)?'la probabilité que A et B se produisent tous les deux':'la probabilité de '+ev;r=`On sait que ${mm[1].replace(/\.$/,'')}. Combien vaut ${mm[2]}, ${w} ?`;}

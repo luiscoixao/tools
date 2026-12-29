@@ -331,6 +331,157 @@ LECONS.push({id:'deriv',icon:'⛰️',title:'Dérivée et tangente',lv:'1re · d
  ]});
 window.lecItems.qLire=qLire;window.lecItems.qCalc=qCalc;window.lecItems.qSens=qSens;
 
+/* =================== LOI DES GRANDS NOMBRES : lancer des pièces par milliers =================== */
+/* montage « boutons à lancer » : chaque bouton fait une action sur l'état S, puis on redessine */
+function mThrow(cfg){
+  return function(box,done){
+    const S=cfg.init();let won=false,clicks=0;
+    box.innerHTML=`<div class="mfig"></div><div class="eq mread" style="font-size:20px"></div><div class="tapz">${cfg.btns.map((t,i)=>`<button class="bigbtn tap" data-i="${i}">${t.label}</button>`).join('')}</div><div class="hint mtask">${cfg.task||''}</div>`;
+    const draw=()=>{box.querySelector('.mfig').innerHTML=cfg.draw(S);const rd=box.querySelector('.mread');rd.innerHTML=cfg.read(S);math(rd);
+      if(!won&&clicks>0&&cfg.goal(S)){won=true;box.querySelector('.mtask').innerHTML='🎉 '+(cfg.got||'Bien joué !');done(typeof cfg.win==='function'?cfg.win(S):cfg.win);}};
+    box.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{clicks++;cfg.btns[+b.dataset.i].act(S);draw();});
+    draw();math(box.querySelector('.mtask'));
+  };
+}
+const F2=v=>TXT(Math.round(v*100)/100),F3=v=>TXT(Math.round(v*1000)/1000),N0=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+/* 10 pièces : P (doré) ou F (gris) */
+function coinsFig(L){
+  let s='';L.forEach((c,i)=>{const x=22+(i%5)*64,y=i<5?40:112;
+    s+=`<circle cx="${x+16}" cy="${y}" r="26" fill="${c?'#facc15':'#cbd5e1'}" stroke="${c?'#ca8a04':'#64748b'}" stroke-width="4"/><text x="${x+16}" y="${y+9}" font-size="26" font-weight="900" text-anchor="middle" fill="${c?'#854d0e':'#334155'}">${c?'P':'F'}</text>`;});
+  if(!L.length)s+=`<text x="160" y="85" font-size="18" font-weight="800" text-anchor="middle" fill="#8b86a3">Touche le bouton pour lancer</text>`;
+  return `<svg viewBox="0 0 320 ${L.length&&L.length<=5?76:150}" class="fig">${s}</svg>`;
+}
+/* barres : fréquence de Pile de chaque série de 10 */
+function seriesFig(F){
+  const W=320,H=150,p=26,Y=v=>H-18-v*(H-40);let s='';
+  [0,.5,1].forEach(v=>s+=`<line x1="${p}" y1="${Y(v)}" x2="${W-6}" y2="${Y(v)}" stroke="${v===.5?'#16a34a':'#eeecf5'}" stroke-width="${v===.5?2.5:1}" ${v===.5?'stroke-dasharray="7 6"':''}/><text x="${p-4}" y="${Y(v)+4}" font-size="11" font-weight="800" fill="${v===.5?'#16a34a':'#8b86a3'}" text-anchor="end">${TXT(v)}</text>`);
+  const L=F.slice(-8),w=(W-p-10)/8;
+  L.forEach((f,i)=>{const x=p+4+i*w;s+=`<rect x="${x}" y="${Y(f)}" width="${w-8}" height="${Y(0)-Y(f)}" rx="4" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="${x+(w-8)/2}" y="${Y(0)+13}" font-size="11" font-weight="800" fill="#8b86a3" text-anchor="middle">${F.length-L.length+i+1}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+/* courbe de la fréquence en fonction du nombre de lancers (échelle 1, 10, 100, 1 000…) */
+function lgnFig(P,o={}){
+  const W=320,H=o.h||220,pl=34,pr=10,pt=12,pb=30,nmax=Math.max(1000,P.length?P[P.length-1][0]:1),lm=Math.log10(nmax);
+  const X=n=>pl+Math.log10(n)/lm*(W-pl-pr),Y=v=>pt+(1-v)*(H-pt-pb);let s='';
+  [0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${pl}" y1="${Y(v)}" x2="${W-pr}" y2="${Y(v)}" stroke="#eeecf5"/><text x="${pl-5}" y="${Y(v)+4}" font-size="11" font-weight="800" fill="#8b86a3" text-anchor="end">${TXT(v)}</text>`);
+  for(let k=0;k<=lm+1e-9;k++){const n=Math.pow(10,k);s+=`<line x1="${X(n)}" y1="${Y(1)}" x2="${X(n)}" y2="${Y(0)}" stroke="#eeecf5"/><text x="${X(n)}" y="${H-14}" font-size="11" font-weight="800" fill="#8b86a3" text-anchor="${X(n)>W-30?'end':'middle'}">${N0(n)}</text>`;}
+  s+=`<text x="${(pl+W)/2}" y="${H-1}" font-size="11" font-weight="800" fill="#8b86a3" text-anchor="middle">nombre de lancers</text>`;
+  s+=`<line x1="${pl}" y1="${Y(o.p)}" x2="${W-pr}" y2="${Y(o.p)}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+  if(P.length){s+=`<path d="${P.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>`;
+    const q=P[P.length-1];s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="6" fill="#d97706" stroke="#fff" stroke-width="2"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+/* histogramme des 6 faces d'un dé */
+function diceFig(C,n){
+  const W=320,H=190,pl=34,Y=v=>14+(1-v/.4)*(H-46);let s='';
+  [0,.1,.2,.3,.4].forEach(v=>s+=`<line x1="${pl}" y1="${Y(v)}" x2="${W-8}" y2="${Y(v)}" stroke="#eeecf5"/><text x="${pl-5}" y="${Y(v)+4}" font-size="11" font-weight="800" fill="#8b86a3" text-anchor="end">${TXT(v)}</text>`);
+  const w=(W-pl-12)/6;C.forEach((c,i)=>{const f=n?Math.min(.4,c/n):0,x=pl+6+i*w;s+=`<rect x="${x}" y="${Y(f)}" width="${w-10}" height="${Y(0)-Y(f)}" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/><text x="${x+(w-10)/2}" y="${H-14}" font-size="15" font-weight="900" fill="#1e3a8a" text-anchor="middle">${i+1}</text>`;});
+  s+=`<line x1="${pl}" y1="${Y(1/6)}" x2="${W-8}" y2="${Y(1/6)}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 6"/><text x="${W-10}" y="${Y(1/6)-5}" font-size="11" font-weight="900" fill="#16a34a" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="4">1/6 ≈ 0,17</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+/* 20 échantillons de taille n : un point par échantillon, bande p ± 1/√n */
+const SIZES=[10,25,100,400,1600];
+function sampleFig(n,o={}){
+  const W=320,H=o.h||200,pl=40,pt=10,pb=14,e=1/Math.sqrt(n),lo=o.zoom?.5-2.5*e:0,hi=o.zoom?.5+2.5*e:1,Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);let s='';
+  s+=`<rect x="${pl}" y="${Y(Math.min(1,.5+e))}" width="${W-pl-8}" height="${Y(Math.max(0,.5-e))-Y(Math.min(1,.5+e))}" fill="#fed7aa" opacity=".75"/>`;
+  (o.zoom?[.5-2*e,.5-e,.5,.5+e,.5+2*e]:[0,.25,.5,.75,1]).forEach(v=>s+=`<line x1="${pl}" y1="${Y(v)}" x2="${W-8}" y2="${Y(v)}" stroke="#e7e5ef"/><text x="${pl-5}" y="${Y(v)+4}" font-size="11" font-weight="800" fill="#8b86a3" text-anchor="end">${F3(v)}</text>`);
+  if(o.target)[.45,.55].forEach(v=>s+=`<line x1="${pl}" y1="${Y(v)}" x2="${W-8}" y2="${Y(v)}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 6"/>`);
+  const pts=o.pts||Array.from({length:20},()=>{let k=0;for(let j=0;j<n;j++)k+=Math.random()<.5;return k/n;});
+  pts.forEach((f,i)=>{const out=Math.abs(f-.5)>e+1e-9;s+=`<circle cx="${pl+12+i*(W-pl-28)/19}" cy="${Y(Math.max(lo,Math.min(hi,f)))}" r="6" fill="${out?'#e11d48':'#d97706'}" stroke="#fff" stroke-width="2"/>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+const throwCoins=(S,k)=>{for(let j=0;j<k;j++){S.n++;S.k+=Math.random()<.5;if(S.n<=100||S.n%10===0)S.P.push([S.n,S.k/S.n]);}};
+
+/* Q1 : calculer une fréquence */
+function qFreq(){
+  const C=pk([
+    [n=>`Léa s'entraîne aux lancers francs. Sur ${n} tirs, elle en réussit `,'tirs réussis','tirs'],
+    [n=>`On lance une pièce ${n} fois. Elle tombe sur Pile `,'Pile','lancers'],
+    [n=>`Une usine contrôle ${n} ampoules. Parmi elles, le nombre d'ampoules défectueuses est `,'ampoules défectueuses','ampoules']]);
+  const n=pk([20,25,40,50,200,250,500]);let k;do{k=rnd(1,n-1);}while(Math.round(k/n*100)!==k/n*100||k/n===.5);
+  const f=k/n,txt=C[0](n)+(C[1]==='Pile'?k+' fois.':k+'.');
+  const bar=`<svg viewBox="0 0 320 60" class="fig"><rect x="10" y="14" width="300" height="26" rx="8" fill="#eeecf5"/><rect x="10" y="14" width="${300*f}" height="26" rx="8" fill="#d97706"/><text x="${10+Math.max(18,Math.min(282,300*f/2))}" y="33" font-size="14" font-weight="900" fill="#fff" text-anchor="middle" paint-order="stroke" stroke="#92400e" stroke-width="3">${k}</text><text x="310" y="56" font-size="12" font-weight="800" fill="#8b86a3" text-anchor="end">${n} en tout</text></svg>`;
+  return item(`${txt} Quelle est la fréquence des ${C[1]} ?`,F2(f),[F2(1-f),TXT(k/100),F2(n/k>9?k/n*10:n/k)].filter(x=>x!==F2(f)),
+    [['La règle','fréquence = nombre de fois où ça arrive ÷ nombre total d\'essais'],
+     ['On remplace',`${k} ÷ ${n} = ${F2(f)}`],
+     ['En pourcentage',`${F2(f)} = ${TXT(Math.round(f*100))} % : ${C[1]==='Pile'?'Pile est sortie':'cela arrive'} environ ${TXT(Math.round(f*100))} fois sur 100.`],
+     ['Sur le dessin',`La barre orange occupe ${TXT(Math.round(f*100))} % de la barre entière.`+bar]],
+    ['Une fréquence est une part du total : un nombre entre 0 et 1.','Divise le nombre de fois où ça arrive par le nombre total.'],null,null,
+    'Fréquence = nombre de fois où l\'événement arrive ÷ nombre d\'essais. C\'est toujours un nombre entre 0 et 1.');
+}
+/* Q2 : prévoir à peu près le nombre de succès sur beaucoup d'essais */
+function qPrev(){
+  const E=pk([['un 6',[6]],['un nombre pair',[2,4,6]],['un 5 ou un 6',[5,6]],['un nombre plus petit que 5',[1,2,3,4]]]),N=pk([600,1200,3000,6000]),k=E[1].length,g=N*k/6;
+  const fig=`<svg viewBox="0 0 320 64" class="fig">${[1,2,3,4,5,6].map(d=>{const on=E[1].includes(d),x=12+(d-1)*51;return `<rect x="${x}" y="8" width="44" height="44" rx="10" fill="${on?'#16a34a':'#f1f5f9'}" stroke="${on?'#15803d':'#94a3b8'}" stroke-width="3"/><text x="${x+22}" y="39" font-size="22" font-weight="900" fill="${on?'#fff':'#475569'}" text-anchor="middle">${d}</text>`;}).join('')}</svg>`;
+  const it=item(`On lance un dé équilibré ${N0(N)} fois. Environ combien de fois obtiendra-t-on ${E[0]} ?`,'<span>environ '+N0(g)+'</span>',[N/6,N/2,N*k/10,N/3,N*2/3].filter(x=>x!==g&&Number.isInteger(x)).slice(0,3).map(x=>'<span>environ '+N0(x)+'</span>'),
+    [['Les faces qui conviennent',`${E[1].join(', ')} : ${k} face${k>1?'s':''} sur 6.`+fig],
+     ['La probabilité',`p = ${k} ÷ 6${k>1?' = '+(k===3?'1/2':k===2?'1/3':'2/3'):''}`],
+     ['Sur beaucoup de lancers',`La fréquence se rapproche de la probabilité. Donc on attend environ ${N0(N)} × ${k}/6.`],
+     ['On calcule',`${N0(N)} ÷ 6 = ${N0(N/6)}${k>1?`, puis × ${k} = ${N0(g)}`:''}. Environ ${N0(g)} fois, mais presque jamais exactement.`]],
+    ['Combien de faces sur 6 conviennent ?','Sur beaucoup de lancers, la fréquence est proche de la probabilité : nombre de lancers × probabilité.'],null,null,
+    'Sur un grand nombre d\'essais, on obtient environ « nombre d\'essais × probabilité » succès : 600 lancers de dé donnent environ 100 fois le 6.');
+  it.bubbles=false;return it;
+}
+/* Q3 : la fourchette de fluctuation, ou la pièce « sans mémoire » */
+function qFluct(){
+  if(Math.random()<.4){const m=rnd(4,7),sd=pk(['Pile','Face']),o=sd==='Pile'?'Face':'Pile';
+    const L={g:`<span>Toujours <b>1 chance sur 2</b></span>`,a:`<span>Plus de chances d'avoir <b>${o}</b></span>`,b:`<span>Plus de chances d'avoir <b>${sd}</b></span>`};
+    const it=item(`Une pièce équilibrée vient de tomber ${m} fois de suite sur ${sd}. Au lancer suivant, quelles sont les chances d'obtenir ${o} ?`,L.g,[L.a,L.b],
+      [['La pièce n\'a pas de mémoire','Chaque lancer est indépendant des précédents : la pièce ne « sait » pas ce qui est sorti avant.'],
+       ['Donc','Au lancer suivant, Pile et Face ont toujours chacun 1 chance sur 2.'],
+       ['Et la loi des grands nombres ?',`Elle ne « corrige » pas une série. ${m} ${sd} de suite pèsent de moins en moins dans la fréquence, simplement parce qu'ils sont noyés dans des milliers de lancers.`]],
+      ['La pièce se souvient-elle des lancers d\'avant ?','Chaque lancer recommence à zéro.'],coinsFig(Array(m).fill(sd==='Pile'?1:0)),null,
+      'Les lancers sont indépendants : après une série, les chances restent les mêmes (erreur classique : croire que « ça doit compenser »).');
+    it.bubbles=false;return it;}
+  const n=pk([25,100,400,2500,10000]),r=Math.sqrt(n),e=1/r,I=(a,b)=>`<span>entre ${F2(a)} et ${F2(b)}</span>`;
+  const bad=[...new Set([1/n,2*e,e/2,.1,.05,.2,.02].filter(d=>d>=.0099&&d<=.4&&Math.abs(d-e)>1e-9&&Math.round(d*100)===d*100||d===2*e&&d<=.4).map(d=>I(.5-d,.5+d)))].filter(x=>x!==I(.5-e,.5+e)).slice(0,3);
+  const it=item(`On lance une pièce équilibrée ${N0(n)} fois et on calcule la fréquence de Pile. Dans au moins 95 % des cas environ, entre quelles valeurs tombe-t-elle ?`,I(.5-e,.5+e),bad,
+    [['La règle',`Pour un échantillon de taille $n$, la fréquence est presque toujours (≈ 95 % des cas ou plus) entre $p-\\tfrac{1}{\\sqrt n}$ et $p+\\tfrac{1}{\\sqrt n}$.`],
+     ['On remplace',`$p=0{,}5$ et $n=${n}$, donc $\\sqrt{${n}}=${r}$ et $\\tfrac{1}{\\sqrt n}=1\\div${r}=${TEX(e)}$.`],
+     ['La fourchette',`0,5 − ${F2(e)} = ${F2(.5-e)} et 0,5 + ${F2(e)} = ${F2(.5+e)}.`],
+     ['Sur le dessin',`Chaque point est un échantillon de ${N0(n)} lancers. On a zoomé autour de 0,5 : presque tous les points tombent dans la bande orange, de ${F2(.5-e)} à ${F2(.5+e)}.`+sampleFig(n,{h:170,zoom:true})]],
+    ['Calcule d\'abord √n, puis 1 ÷ √n.','La fourchette est 0,5 − 1/√n … 0,5 + 1/√n.'],null,null,
+    'Fourchette de fluctuation : pour n lancers, la fréquence est presque toujours entre p − 1/√n et p + 1/√n. Plus n est grand, plus elle est étroite.');
+  it.bubbles=false;return it;
+}
+
+LECONS.push({id:'lgn',icon:'🪙',title:'La loi des grands nombres',lv:'2de · probabilités',color:'#d97706',
+ sum:'Lance 10, 100, puis 1 000 pièces : la fréquence de Pile finit par se stabiliser.',
+ build:()=>[
+  {kind:'hook',fig:coinsFig([1,0,0,1,1,1,0,1,1,0]),html:`<p>Une pièce équilibrée tombe sur Pile une fois sur deux : sa <b>probabilité</b> vaut 0,5.</p><p>Alors, sur 10 lancers, a-t-on toujours 5 Pile ? Et sur 1 000 lancers ? Lance les pièces toi-même pour le découvrir. 🪙</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · des séries de 10 lancers.',mount:mThrow({
+    init:()=>({L:[],F:[]}),btns:[{label:'🪙 Lancer 10 pièces',act:S=>{S.L=Array.from({length:10},()=>Math.random()<.5?1:0);S.F.push(S.L.reduce((a,b)=>a+b,0)/10);}}],
+    draw:S=>coinsFig(S.L)+(S.F.length?seriesFig(S.F):''),
+    read:S=>S.F.length?`Série ${S.F.length} : <b style="color:#ca8a04">${S.L.reduce((a,b)=>a+b,0)} Pile</b> sur 10, fréquence <b style="color:#ca8a04">${TXT(S.F[S.F.length-1])}</b>`:'Pas encore de lancer',
+    task:'🎯 Lance 5 séries de 10 pièces et compare les fréquences de Pile.',goal:S=>S.F.length>=5,got:'5 séries lancées !',
+    win:S=>`Tes fréquences : ${S.F.map(TXT).join(' ; ')}. Sur seulement 10 lancers, la fréquence <b>saute</b> d'une série à l'autre : elle ne tombe pile sur 0,5 qu'environ une fois sur quatre. C'est la <b>fluctuation</b>. Rien d'anormal, la pièce n'est pas truquée.`})},
+  {kind:'play',text:'Étape 2 sur 4 · beaucoup de lancers. La courbe montre la fréquence de Pile depuis le début.',mount:mThrow({
+    init:()=>({n:0,k:0,P:[]}),btns:[{label:'+10',act:S=>throwCoins(S,10)},{label:'+100',act:S=>throwCoins(S,100)},{label:'+1 000',act:S=>throwCoins(S,1000)}],
+    draw:S=>lgnFig(S.P,{p:.5}),
+    read:S=>S.n?`${N0(S.n)} lancers · ${N0(S.k)} Pile · fréquence <b style="color:#d97706">${F3(S.k/S.n)}</b>`:'0 lancer',
+    task:'🎯 Dépasse 2 000 lancers et regarde où se pose la courbe orange.',goal:S=>S.n>=2000,got:'Plus de 2 000 lancers !',
+    win:S=>`Après ${N0(S.n)} lancers, la fréquence vaut ${F3(S.k/S.n)} : tout près de 0,5 (la ligne verte). Au début, la courbe zigzague ; plus on lance, plus elle se <b>stabilise</b> autour de la probabilité. C'est la <b>loi des grands nombres</b>.`})},
+  {kind:'play',text:'Étape 3 sur 4 · avec un dé. Chaque face a une probabilité de $\\dfrac16\\approx0{,}17$.',mount:mThrow({
+    init:()=>({n:0,C:[0,0,0,0,0,0]}),btns:[{label:'🎲 +10',act:S=>{for(let j=0;j<10;j++){S.C[Math.floor(Math.random()*6)]++;S.n++;}}},{label:'🎲 +100',act:S=>{for(let j=0;j<100;j++){S.C[Math.floor(Math.random()*6)]++;S.n++;}}},{label:'🎲 +1 000',act:S=>{for(let j=0;j<1000;j++){S.C[Math.floor(Math.random()*6)]++;S.n++;}}}],
+    draw:S=>diceFig(S.C,S.n),
+    read:S=>S.n?`${N0(S.n)} lancers · le 6 est sorti ${N0(S.C[5])} fois, fréquence <b style="color:#2563eb">${F3(S.C[5]/S.n)}</b>`:'0 lancer',
+    task:'🎯 Lance assez de dés pour que les 6 barres soient presque à la même hauteur (au moins 3 000 lancers).',goal:S=>S.n>=3000,got:'Les barres se sont égalisées !',
+    win:S=>`Avec ${N0(S.n)} lancers, chaque face sort environ une fois sur six : les fréquences vont de ${F2(Math.min(...S.C)/S.n)} à ${F2(Math.max(...S.C)/S.n)}, autour de $\\dfrac16\\approx0{,}17$. Avec 10 lancers seulement, les barres étaient très inégales.`})},
+  {kind:'play',text:'Étape 4 sur 4 · la fourchette. Chaque point = un échantillon de $n$ lancers. Bande orange : de $0{,}5-\\tfrac{1}{\\sqrt n}$ à $0{,}5+\\tfrac{1}{\\sqrt n}$.',mount:mSlider({
+    sliders:[{id:'i',label:'n',min:0,max:4,val:0,col:'#d97706'}],show:(id,v)=>N0(SIZES[v]),
+    draw:v=>sampleFig(SIZES[v.i],{target:true,h:170}),
+    read:v=>{const n=SIZES[v.i],r=Math.sqrt(n),ok=Number.isInteger(r);return `$n=${n}$ · $\\tfrac{1}{\\sqrt n}${ok?'=\\tfrac{1}{'+r+'}=':'\\approx'}${TEX(1/r)}$<br>bande de <b style="color:#d97706">${F3(.5-1/r)}</b> à <b style="color:#d97706">${F3(.5+1/r)}</b>`;},
+    task:'🎯 Quel est le plus petit n pour que la bande orange tienne entre les lignes vertes (0,45 et 0,55) ?',goal:v=>v.i===3,got:'n = 400 : la bande est pile entre les lignes !',
+    help:'Il faut 1/√n = 0,05, donc √n = 20. Quel n a pour racine carrée 20 ?',helpAt:6,
+    win:`Pour $n=400$ : $\\sqrt{400}=20$ et $\\dfrac{1}{20}=0{,}05$. La fréquence tombe presque toujours entre $0{,}45$ et $0{,}55$. Pour diviser la largeur de la bande par 2, il faut <b>4 fois plus</b> de lancers.`})},
+  {kind:'rule',id:'lec-lgn',noAlbum:true,num:'🪙',title:'La loi des grands nombres',fig:lgnFig((()=>{const S={n:0,k:0,P:[]};throwCoins(S,3000);return S.P;})(),{p:.5,h:190}),
+   html:`<div class="legend"><div><b>Fréquence</b> = nombre de fois où l'événement arrive ÷ nombre d'essais.</div><div>Sur <b>peu</b> d'essais, la fréquence fluctue beaucoup. Sur <b>beaucoup</b> d'essais, elle se rapproche de la <b>probabilité</b> : c'est la loi des grands nombres.</div><div><b>Fourchette</b> : pour $n$ essais, la fréquence est presque toujours (≈ 95 % des cas ou plus) entre $p-\\dfrac{1}{\\sqrt n}$ et $p+\\dfrac{1}{\\sqrt n}$.</div><div>Les essais sont indépendants : une série de Pile ne rend pas Face « plus probable » ensuite.</div></div><p class="muted" style="margin-top:8px">Jacques Bernoulli l'a démontrée dans <i>Ars Conjectandi</i>, livre publié en 1713, après sa mort.</p>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qFreq()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qPrev()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qFluct()},
+ ]});
+window.lecItems.qFreq=qFreq;window.lecItems.qPrev=qPrev;window.lecItems.qFluct=qFluct;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}
