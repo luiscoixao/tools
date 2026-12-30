@@ -600,6 +600,107 @@ LECONS.push({id:'aire',icon:'🧱',title:'L\'aire sous la courbe',lv:'Tle · int
  ]});
 window.lecItems.qRect=qRect;window.lecItems.qPrim=qPrim;window.lecItems.qSigne=qSigne;
 
+/* =================== SUITE GÉOMÉTRIQUE : on multiplie à chaque pas =================== */
+/* dessin : une barre par terme u0…uN, courbe exponentielle en pointillés, ligne cible, étiquettes */
+const NB=v=>{const r=Math.round(v*100)/100;return Math.abs(r)>=1e4?TXT(Math.round(r)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):TXT(r);};
+function geomFig(u0,q,o={}){
+  const N=o.N??8,W=320,H=o.h||230,pl=30,pr=10,pt=14,pb=24,T=[...Array(N+1)].map((_,n)=>u0*q**n);
+  const top=o.ymax||Math.max(...T,o.target||0)*1.12||1,bw=(W-pl-pr)/(N+1);
+  const X=n=>pl+bw*n+bw/2,Y=y=>H-pb-Math.min(y,top)/top*(H-pt-pb);
+  let s='';const H0='paint-order="stroke" stroke="#fff" stroke-width="3"';
+  for(let k=1;k<=4;k++){const y=top*k/4;s+=`<line x1="${pl}" y1="${Y(y)}" x2="${W-pr}" y2="${Y(y)}" stroke="#eeecf5"/>`;}
+  T.forEach((v,n)=>{const hl=o.hl!=null&&o.hl===n,col=hl?'#f97316':(o.col||'#c026d3');
+    s+=`<rect x="${(X(n)-bw*.36).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${Math.max(0,H-pb-Y(v)).toFixed(1)}" rx="3" fill="${col}" fill-opacity="${hl?.95:.75}"/>`;
+    if(v>top)s+=`<text x="${X(n)}" y="${pt+2}" font-size="11" font-weight="900" fill="${col}" text-anchor="middle">↑</text>`;
+    if(o.vals&&(N<=8||n%2===0||hl))s+=`<text x="${X(n)}" y="${Math.max(pt+8,Y(v)-5)}" font-size="${N>10?9:10.5}" font-weight="800" fill="${hl?'#c2410c':'#701a75'}" text-anchor="middle" ${H0}>${NB(v)}</text>`;
+    if(N<=10||n%2===0)s+=`<text x="${X(n)}" y="${H-pb+15}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="middle">${o.lab?o.lab(n):'u'+String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('')}</text>`;});
+  if(o.curve){let d='';for(let i=0;i<=120;i++){const x=N*i/120,y=u0*q**x;if(y>top)break;d+=(i?'L':'M')+(pl+bw*x+bw/2).toFixed(1)+' '+Y(y).toFixed(1);}s+=`<path d="${d}" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="5 4"/>`;}
+  if(o.target!=null){s+=`<line x1="${pl}" y1="${Y(o.target)}" x2="${W-pr}" y2="${Y(o.target)}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${pl+2}" y="${Y(o.target)-5}" font-size="11" font-weight="900" fill="#16a34a" ${H0}>${o.tlab||NB(o.target)}</text>`;}
+  s+=`<line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="${INK}" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+window.geomFig=geomFig;
+const premiers=(u0,q,k)=>[...Array(k)].map((_,n)=>NB(u0*q**n)).join(' ; ');
+
+/* Q1 : calculer un terme en multipliant */
+function qTerme(){
+  const q=pk([2,2,3]),u0=pk([1,2,3,5]),n=q===2?rnd(3,5):rnd(2,3),v=u0*q**n,L=[...Array(n+1)].map((_,k)=>u0*q**k);
+  const it=item(`Une suite géométrique commence à $u_0=${u0}$, et on multiplie par ${q} à chaque étape. Combien vaut $u_${n}$ ?`,String(v),[String(u0+q*n),String(u0*q*n),String(u0*q**(n-1))],
+    [['On multiplie par '+q+' à chaque pas',L.map((x,k)=>k?`× ${q} → ${x}`:`u₀ = ${x}`).join('<br>')],
+     ['Avec la formule',`$u_n=u_0\\times q^n$, donc $u_${n}=${u0}\\times${q}^${n}=${u0}\\times${q**n}=${v}$`],
+     ['Sur le dessin',geomFig(u0,q,{N:n,vals:true,hl:n,h:190})]],
+    ['Écris les termes un par un : u₁ = u₀ × '+q+', u₂ = u₁ × '+q+'…','Formule : uₙ = u₀ × qⁿ.'],null,{ans:v},
+    'Suite géométrique : on multiplie par la raison q à chaque pas. uₙ = u₀ × qⁿ.');
+  it.errs=[`Ça, c'est une suite arithmétique : on a ajouté ${q} à chaque pas au lieu de multiplier.`,`On n'a pas multiplié par ${q}×${n}, mais ${n} fois de suite par ${q} : c'est ${q} puissance ${n}.`,`Il manque une multiplication : de u₀ à u${'₀₁₂₃₄₅₆₇₈₉'[n]}, il y a ${n} pas.`];return it;
+}
+/* Q2 : retrouver la raison à partir de deux termes qui se suivent */
+function qRaison(){
+  const [a,q]=pk([[3,2],[5,3],[4,2.5],[200,.9],[50,1.2],[80,.5],[64,.75],[1000,1.05]]),b=+(a*q).toFixed(4),n=rnd(2,6);
+  const it=item(`Dans une suite géométrique, $u_${n}=${TEX(a)}$ et $u_${n+1}=${TEX(b)}$. Quelle est sa raison $q$ ?`,TXT(q),[TXT(+(b-a).toFixed(4)),TXT(+(a/b).toFixed(4)),TXT(+(q+1).toFixed(4))].filter((x,i,A)=>x!==TXT(q)),
+    [['La raison, c\'est le multiplicateur',`on passe d'un terme au suivant en multipliant par q : u${'₀₁₂₃₄₅₆₇₈₉'[n+1]} = u${'₀₁₂₃₄₅₆₇₈₉'[n]} × q`],
+     ['Donc on divise',`q = ${NB(b)} ÷ ${NB(a)} = ${TXT(q)}`],
+     ['Vérification',`${NB(a)} × ${TXT(q)} = ${NB(b)} ✅`+(q<1?` · q < 1 : chaque terme est plus petit que le précédent.`:'')]],
+    ['Par quel nombre faut-il multiplier '+NB(a)+' pour obtenir '+NB(b)+' ?','q = terme suivant ÷ terme.'],null,null,
+    'Raison d\'une suite géométrique : q = uₙ₊₁ ÷ uₙ (on divise, on ne soustrait pas).');
+  it.errs=['Ça, c\'est la différence : elle sert pour une suite arithmétique. Ici on cherche le multiplicateur.','Division à l\'envers : c\'est le terme suivant divisé par le terme d\'avant.','Vérifie : '+NB(a)+' × '+TXT(+(q+1).toFixed(4))+' ne donne pas '+NB(b)+'.'];return it;
+}
+/* Q3 : augmente ou diminue ? (pourcentages) */
+function qSensG(){
+  const t=pk([5,10,20,25,50]),up=pk([true,false]),q=+(up?1+t/100:1-t/100).toFixed(2),u0=pk([100,1000,500]);
+  const L={u:'<span>Elle <b>augmente</b></span>',d:'<span>Elle <b>diminue</b> vers 0</span>',c:'<span>Elle <b>reste constante</b></span>'};
+  const ctx=up?`Un placement de ${NB(u0)} € rapporte ${t} % par an.`:`Une voiture qui vaut ${NB(u0*20)} € perd ${t} % de sa valeur chaque année.`,u=up?u0:u0*20;
+  const it=item(`${ctx} Sa valeur année après année forme une suite géométrique. Que fait cette suite ?`,up?L.u:L.d,up?[L.d,L.c]:[L.u,L.c],
+    [['La raison',up?`+ ${t} % revient à multiplier par 1 + ${t}/100 = ${TXT(q)}`:`− ${t} % revient à multiplier par 1 − ${t}/100 = ${TXT(q)}`],
+     ['On compare q à 1',up?`${TXT(q)} > 1 : chaque année, la valeur grandit.`:`${TXT(q)} est entre 0 et 1 : chaque année, la valeur rétrécit, sans jamais devenir négative.`],
+     ['Les premiers termes',premiers(u,q,4)+' …'],
+     ['Sur le dessin',geomFig(u,q,{N:8,vals:false,h:180})]],
+    ['Transforme le pourcentage en multiplicateur q.','q > 1 : ça augmente ; 0 < q < 1 : ça diminue.'],null,null,
+    'Augmenter de t % : × (1 + t/100). Baisser de t % : × (1 − t/100). Si q > 1 la suite augmente, si 0 < q < 1 elle diminue vers 0 (avec u₀ > 0).');
+  it.errs=up?['Une hausse de '+t+' % donne q = '+TXT(q)+', plus grand que 1 : la suite monte.','Elle serait constante seulement si q = 1.']:['Une baisse de '+t+' % donne q = '+TXT(q)+', plus petit que 1 : la suite descend.','Elle serait constante seulement si q = 1.'];
+  it.order=[L.u,L.d,L.c].map(k=>it.a.indexOf(k));return it;
+}
+
+LECONS.push({id:'geom',icon:'🦠',title:'Suite géométrique et exponentielle',lv:'1re · suites',color:'#c026d3',
+ sum:'Un curseur pour la raison : la suite explose, s\'éteint ou reste sage.',
+ build:()=>[
+  {kind:'hook',fig:geomFig(1,2,{N:8,vals:true,h:190}),
+   html:`<p>Une bactérie se divise en deux toutes les 20 minutes. Au départ : 1. Puis 2, 4, 8, 16…</p><p>On ne <b>rajoute</b> pas toujours la même quantité : on <b>multiplie</b> toujours par le même nombre. C'est une <b>suite géométrique</b>, et elle peut grandir à une vitesse folle. 🦠</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · la raison $q$. On part de $u_0=1$ et on multiplie par $q$ à chaque pas.',mount:mSlider({
+    sliders:[{id:'q',label:'q',min:.5,max:3,step:.5,val:1.5,col:'#c026d3'}],
+    draw:v=>geomFig(1,v.q,{N:5,vals:true,target:32,tlab:'32',ymax:Math.max(36,v.q**5*1.1)}),
+    read:v=>`$u_{n+1}=${TEX(v.q)}\\times u_n$ · ${premiers(1,v.q,6)}`,
+    task:'🎯 Fais arriver $u_5$, la dernière barre, pile sur la ligne verte (32).',goal:v=>v.q===2,got:'u₅ = 32 !',
+    help:'On multiplie 5 fois par q. Essaie un nombre entier.',helpAt:6,
+    win:`Avec $q=2$ : $1\\times2\\times2\\times2\\times2\\times2=2^5=32$. On multiplie $n$ fois par $q$, donc $u_n=q^n$ quand on part de 1.`})},
+  {kind:'play',text:'Étape 2 sur 4 · le point de départ $u_0$. La raison reste $q=2$.',mount:mSlider({
+    sliders:[{id:'u',label:'u₀',min:1,max:5,val:1,col:'#f97316'}],
+    draw:v=>geomFig(v.u,2,{N:3,vals:true,hl:3,target:24,ymax:44,h:210}),
+    read:v=>`$u_3=${v.u}\\times2^3=${v.u}\\times8=$ <b style="color:#ea580c">${v.u*8}</b>`,
+    task:'🎯 Choisis $u_0$ pour que $u_3$ (la barre orange) vaille 24.',goal:v=>v.u===3,got:'u₃ = 24 !',
+    help:'u₃ = u₀ × 8. Quel nombre fois 8 donne 24 ?',helpAt:4,
+    win:`La formule générale : $u_n=u_0\\times q^n$. Ici $u_3=3\\times2^3=24$ ✅ Le départ $u_0$ fixe l'échelle, la raison $q$ fixe le rythme.`})},
+  {kind:'play',text:'Étape 3 sur 4 · quand $q$ est plus petit que 1. On part de $u_0=8$.',mount:mSlider({
+    sliders:[{id:'q',label:'q',min:.25,max:1.75,step:.25,val:1.25,col:'#0284c7'}],
+    draw:v=>geomFig(8,v.q,{N:6,vals:true,hl:3,target:1,tlab:'1',ymax:Math.max(9.5,8*v.q**6*1.05),h:220}),
+    read:v=>`${premiers(8,v.q,5)} … <b style="color:#0284c7">${v.q>1?'elle augmente':v.q<1?'elle diminue':'elle est constante'}</b>`,
+    task:'🎯 Fais descendre $u_3$ (la barre orange) jusqu\'à 1.',goal:v=>v.q===.5,got:'u₃ = 1 !',
+    help:'Il faut diviser par 2 à chaque pas, donc multiplier par…',helpAt:6,
+    win:`$q=0{,}5$ : on divise par 2 à chaque pas, $8\\to4\\to2\\to1$. Avec $u_0>0$ : si $q>1$ la suite <b>augmente</b>, si $0\\lt q\\lt 1$ elle <b>diminue</b> et se rapproche de 0, si $q=1$ elle ne bouge pas.`})},
+  {kind:'play',text:'Étape 4 sur 4 · un vrai placement. 1 000 € rapportent 10 % par an : chaque année, on multiplie par 1,1.',mount:mSlider({
+    sliders:[{id:'n',label:'années',min:0,max:12,val:3,col:'#16a34a'}],
+    draw:v=>geomFig(1000,1.1,{N:12,hl:v.n,curve:true,target:2000,tlab:'2 000 €',ymax:3300,lab:n=>String(n),h:220}),
+    read:v=>`après ${v.n} an${v.n>1?'s':''} : $1000\\times1{,}1^{${v.n}}\\approx$ <b style="color:#16a34a;white-space:nowrap">${NB(Math.round(1000*1.1**v.n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')} €</b>`,
+    task:'🎯 Au bout de combien d\'années la somme dépasse-t-elle 2 000 € ?',goal:v=>v.n===8,got:'Doublé en 8 ans !',
+    help:'Regarde quand la barre orange passe au-dessus de la ligne verte.',helpAt:6,
+    win:`Après 7 ans : environ 1 949 € ; après 8 ans : environ 2 144 €. Les barres suivent la courbe en pointillés de $x\\mapsto1000\\times1{,}1^x$ : une croissance <b>exponentielle</b>. Chaque année rapporte un peu plus que la précédente, car les intérêts rapportent eux aussi.`})},
+  {kind:'rule',id:'lec-geom',noAlbum:true,num:'🦠',title:'Suite géométrique',fig:geomFig(1,2,{N:6,vals:true,curve:true,h:180}),
+   html:`<div class="legend"><div>On multiplie par la <b>raison</b> $q$ : $u_{n+1}=q\\times u_n$.</div><div>Formule directe : $u_n=u_0\\times q^n$.</div><div>Raison : $q=\\dfrac{u_{n+1}}{u_n}$ (on divise deux termes qui se suivent).</div><div>Avec $u_0>0$ : $q>1$ elle augmente, $0\\lt q\\lt 1$ elle diminue vers 0.</div><div>+ t % par an : $q=1+\\tfrac{t}{100}$.<br>− t % par an : $q=1-\\tfrac{t}{100}$.</div></div><p class="muted" style="margin-top:8px">Sur le dessin : $u_0=1$, $q=2$ : 1 ; 2 ; 4 ; 8 ; 16 ; 32 ; 64. Les barres suivent la courbe de $x\\mapsto2^x$.</p>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qTerme()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qRaison()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qSensG()},
+ ]});
+window.lecItems.qTerme=qTerme;window.lecItems.qRaison=qRaison;window.lecItems.qSensG=qSensG;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}

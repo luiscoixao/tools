@@ -51,11 +51,15 @@ function seqItem(id,i){
    const fo=t=>typeof t==='string'&&/^[<>]\s*-?\d/.test(t)?'$'+t+'$':typeof t!=='string'||/^<|^\$/.test(t)?fx(t):t.replace(/<(?=[a-zA-Z\\\/])/g,'\\lt ').replace(/>(?=[a-zA-Z\\])/g,'\\gt ');
    d=Object.assign({},d,{q:fx(d.q),a:fo(d.a),d:(d.d||[]).map(x=>[fo(x[0]),x[1]])});}
   /* raisonnement concret quand l'exercice n'en avait pas */
-  if((!d.s||!d.s.length)&&window.STEPS&&STEPS[id]&&STEPS[id][i]){try{const st=STEPS[id][i]({q:d.q,a:[d.a]},numsOf(d.q));if(st&&st.length)d=Object.assign({},d,{s:st});}catch(e){}}
+  if((!d.s||!d.s.length)&&window.STEPS&&STEPS[id]&&STEPS[id][i]){try{const st=STEPS[id][i]({q:d.q,a:[d.a],d:d.d||[]},numsOf(d.q));if(st&&st.length)d=Object.assign({},d,{s:st});}catch(e){}}
   if(window.FIGS&&FIGS[id]&&FIGS[id][i]&&!/<svg/.test(d.q)){try{const f=FIGS[id][i](d.q);if(f)d=Object.assign({},d,{q:d.q+f});}catch(e){}}
   if(typeof d.q==='string')d=Object.assign({},d,{q:nbq(clearQ(d.q))});
   const it=Q(d.q,d.a,(d.d||[]).map(x=>x[0]),d.w||'',d.h||null);
-  it.errs=(d.d||[]).map(x=>x[1]);it.steps=d.s||null;if(d.tr)it.tr=d.tr;it.hints=d.h?[d.h]:undefined;
+  it.errs=(d.d||[]).map(x=>x[1]);it.steps=d.s||null;
+  /* la correction se termine toujours sur la réponse : si ses nombres n'y figurent pas, on ajoute la conclusion */
+  if(it.steps&&it.steps.length&&it.steps.every(x=>Array.isArray(x))){const N=t=>String(t).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,' ').replace(/\\[dt]?frac\{([^}]*)\}\{([^}]*)\}/g,'$1/$2').replace(/\{,\}/g,'.').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)[\s\u00a0](?=\d{3}\b)/g,'$1').replace(/−/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'^'+'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c));
+    const g=String(it.a[0]),ns=(N(g).replace(/[{}\\$ ]/g,'').match(/\d+(?:\.\d+)?/g)||[]),txt=N(it.steps.map(x=>x.join(' ')).join(' ')).replace(/[{}\\$ ]/g,'');
+    if(ns.length&&ns.some(x=>!txt.includes(x))&&!/<b>|<span/.test(g))it.steps=it.steps.concat([['Donc','la réponse est '+g]]);}if(d.tr)it.tr=d.tr;it.hints=d.h?[d.h]:undefined;
   if(d.t==='input'){it.type='input';it.ans=numVal(d.a);}else it.type='qcm';
   it.nid=id;it.gen='seq';it.seqIdx=i;it.variant=!!vf;it.tier=i<n.seq.length/3?1:2;
   return it;
