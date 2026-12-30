@@ -11,7 +11,20 @@ function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilte
   const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   L.forEach(n=>{const parts=n.data.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/);let ch=false;const h=parts.map((p,i)=>{if(i%2)return esc(p);const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ',NOR='0123456789+−nxabek';const r=esc(p).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ]+/g,m=>'<sup>'+[...m].map(c=>NOR[SUP.indexOf(c)]).join('')+'</sup>').replace(/\^\(([^()]{1,24})\)/g,'<sup>$1</sup>').replace(/\^\{([^{}]{1,24})\}/g,'<sup>$1</sup>').replace(/\^([−\-]?[0-9a-zA-Zπθα-ω]+)/g,'<sup>$1</sup>');if(r!==esc(p))ch=true;return r;}).join('');
     if(!ch)return;const sp=document.createElement('span');sp.innerHTML=h;n.parentNode.replaceChild(sp,n);});}
-function math(el){supTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}if(window.renderMathInElement)nbTypo(el);}
+/* fractions écrites a/b dans le texte → vraies fractions dessinées (grandes dans les énoncés et réponses) */
+function fracTxt(el){if(!el||!el.nodeType||!window.renderMathInElement)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;
+  while((n=w.nextNode())){if(!/\d\/\d/.test(n.data)||(n.data.split('$').length-1)%2)continue;const p=n.parentNode;if(!p||!p.closest||p.closest('.katex,svg,script,style,textarea,input,.key,.inp,#iv,code'))continue;L.push(n);}
+  const FQ='\\d{1,4}(?:,\\d{1,3})?\\/\\d{1,4}(?:,\\d{1,3})?',RX=new RegExp(`(^|[^\\d,.\\/\\w])(${FQ}(?:[\\s\\u00a0]*[<>=≈+−×÷-][\\s\\u00a0]*(?:${FQ}|\\d+(?:,\\d+)?(?![\\d\\/])))*)(?![\\d\\/]|,\\d|\\s*[a-zA-Zàéè]\\/)`,'g');
+  const OP={'<':'\\lt ','>':'\\gt ','=':'=','≈':'\\approx ','+':'+','−':'-','-':'-','×':'\\times ','÷':'\\div '};
+  L.forEach(n=>{const F='\\dfrac';
+    const tex=c=>c.replace(/(\d{1,4}(?:,\d{1,3})?)\/(\d{1,4}(?:,\d{1,3})?)/g,(m,x,y)=>`${F}{${x}}{${y}}`).replace(/[<>=≈+−×÷-]/g,o=>OP[o]).replace(/[\s\u00a0]+/g,' ');
+    n.data=n.data.split(/(\$[^$]*\$)/).map((t,i)=>i%2?t:t.replace(RX,(m,pre,ch)=>`${pre}$${tex(ch)}$`)).join('');});}
+/* deux formules séparées seulement par un signe (« 5/7 > 3/7 », « 2/3 = 10/15 ») restent sur la même ligne */
+function glueK(el){if(!el||!el.querySelectorAll)return;el.querySelectorAll('.katex').forEach(k=>{const h=k.querySelector('.katex-html');if(h&&h.textContent.length<=22&&!k.closest('.opt,.fo,.q,.fq'))k.classList.add('knw');});el.querySelectorAll('.katex').forEach(k=>{if(k.closest('.kglue'))return;const t=k.nextSibling,n2=t&&t.nextSibling;
+  if(t&&t.nodeType===3&&/^[\s\u00a0]*[<>=≈+−×÷-][\s\u00a0]*$/.test(t.data)&&n2&&n2.nodeType===1&&n2.classList.contains('katex')){const sp=document.createElement('span');sp.className='kglue';sp.style.whiteSpace='nowrap';k.parentNode.insertBefore(sp,k);let c=k;const stop=n2.nextSibling;
+    while(c&&c!==stop){const nx=c.nextSibling;sp.appendChild(c);c=nx;}
+    let m=sp.nextSibling;while(m&&m.nodeType===3&&/^[\s\u00a0]*[<>=≈+−×÷-][\s\u00a0]*$/.test(m.data)&&m.nextSibling&&m.nextSibling.classList&&m.nextSibling.classList.contains('katex')){const k2=m.nextSibling;sp.appendChild(m);sp.appendChild(k2);m=sp.nextSibling;}}});}
+function math(el){supTxt(el);fracTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}if(window.renderMathInElement){nbTypo(el);glueK(el);}}
 /* guillemets et ponctuation haute : espace insécable, pour que « ou ? ne partent jamais seuls à la ligne */
 function nbTypo(el){if(!el||!el.nodeType)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/« | [»?!:;]|\d \d{3}(?!\d)/.test(n.data))continue;const p=n.parentNode;if(p&&p.closest&&p.closest('.katex,script,style,textarea'))continue;n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1').replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0');}}
 function loadScript(srcs,cb){const s=document.createElement('script');s.src=srcs[0];s.onload=cb;s.onerror=()=>{if(srcs.length>1)loadScript(srcs.slice(1),cb);};document.head.appendChild(s);}

@@ -198,7 +198,7 @@ function bar(){const b=document.getElementById('filbar');if(!b)return;const p=PP
   b.innerHTML=`<button onclick="closeFil()" aria-label="Fermer">✕</button><span class="fs">⭐ ${p.filStars||0}</span><span class="fs ${F.combo>=3?'hot':''}">🔥 ${F.combo}</span><span style="flex:1"></span><span class="fs">🃏 ${F.done}</span>`;}
 function esc(t){return String(t).replace(/"/g,'&quot;');}
 /* fractions écrites a/b → vraies fractions (hors formules et hors balises) */
-function frx(t){if(t==null)return t;return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((p,i)=>i%2?p:p.replace(/(^|[^\d,./\w])(\d{1,4})\/(\d{1,4})(?![\d/,])/g,'$1$\\dfrac{$2}{$3}$')).join('');}
+function frx(t){return t;}   /* les fractions a/b sont dessinées par math() (fracTxt dans engine.js), pour toute l'appli */
 function cardEl(c,idx){const d=cardEl0(c,idx),w=document.createElement('div');w.className='fin';while(d.firstChild)w.appendChild(d.firstChild);d.appendChild(w);return d;}
 function cardEl0(c,idx){const d=document.createElement('section');d.className='fc '+c.kind+(c.gold?' gold':'');d.dataset.i=idx;
   if(c.kind==='pause'){d.innerHTML=`<div class="fi">🌿</div><div class="ft">${F.done} carte${F.done>1?'s':''} · ${F.ok} juste${F.ok>1?'s':''}</div><div class="ftx" style="text-align:center">Meilleure série : ${F.best} 🔥</div><button class="fbig" style="background:#fff;color:#15803d;margin-top:22px" onclick="closeFil()">✋ M'arrêter là</button><div class="fsw on">↑ continuer</div>`;return d;}
