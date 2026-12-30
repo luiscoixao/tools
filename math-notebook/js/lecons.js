@@ -27,7 +27,7 @@ function parabFig(a,b,c,o={}){
   let lab='';const H0='paint-order="stroke" stroke="#fff" stroke-width="3"';
   for(let x=x0+1;x<x1;x++)if(x)lab+=`<text x="${X(x)}" y="${Y(0)+13}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="middle" ${H0}>${TXT(x)}</text>`;
   for(let y=Math.ceil(y0)+1;y<y1;y++)if(y)lab+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="end" ${H0}>${TXT(y)}</text>`;
-  const curve=(A,B,C,col,w,dash)=>{let d='',pen=false;for(let i=0;i<=240;i++){const x=x0+(x1-x0)*i/240,y=A*x*x+B*x+C;if(y<y0-.3||y>y1+.3){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+  const curve=(A,B,C,col,w,dash)=>{let d='',pen=false;for(let i=0;i<=240;i++){const x=x0+(x1-x0)*i/240,y=A*x*x+B*x+C;if(!isFinite(y)||y<y0-.3||y>y1+.3){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
     return d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${dash?'stroke-dasharray="7 6"':''}/>`:'';};
   if(o.ghost)s+=curve(...o.ghost,'#a8a3c2',4,true);
   if(o.vline!=null)s+=`<line x1="${X(o.vline)}" y1="${Y(y0)}" x2="${X(o.vline)}" y2="${Y(y1)}" stroke="#f97316" stroke-width="3" stroke-dasharray="7 6"/>`;
@@ -231,8 +231,8 @@ function tanFig(f,o={}){
     for(let x=Math.ceil(x0)+1;x<x1;x++)if(x)lab+=`<text x="${X(x)}" y="${Y(0)+13}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="middle" ${H0}>${TXT(x)}</text>`;}
   if(x0<=0&&x1>=0){s+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="${INK}" stroke-width="2"/>`;
     for(let y=Math.ceil(y0/ys)*ys;y<y1;y+=ys)if(y&&y>y0)lab+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="end" ${H0}>${TXT(y)}</text>`;}
-  let d='',pen=false;for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=f(x);if(y<y0-.3||y>y1+.3){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
-  s+=`<path d="${d}" fill="none" stroke="${o.col||'#0891b2'}" stroke-width="4.5" stroke-linecap="round"/>`;
+  let d='',pen=false;for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=f(x);if(!isFinite(y)||y<y0-.3||y>y1+.3){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+  if(d)s+=`<path d="${d}" fill="none" stroke="${o.col||'#0891b2'}" stroke-width="4.5" stroke-linecap="round"/>`;
   (o.lines||[]).forEach(([m,px,py,col,dash])=>{let xl=x0,xr=x1;if(m){const xa=px+(y0-py)/m,xb=px+(y1-py)/m;xl=Math.max(xl,Math.min(xa,xb));xr=Math.min(xr,Math.max(xa,xb));}
     if(xl<xr)s+=`<line x1="${X(xl)}" y1="${Y(py+m*(xl-px))}" x2="${X(xr)}" y2="${Y(py+m*(xr-px))}" stroke="${col}" stroke-width="${dash?4:3.5}" stroke-linecap="round" ${dash?'stroke-dasharray="7 6"':''}/>`;});
   if(o.step){const [px,py,m]=o.step,c='#e11d48';

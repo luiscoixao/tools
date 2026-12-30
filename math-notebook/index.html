@@ -218,7 +218,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}button,a,input
 .tile .lvdots{font-size:12px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .tile.done .lbl::after{content:""}
 .tile.todo::before{content:"à revoir";position:absolute;left:50%;transform:translateX(-50%);top:6px;z-index:2;background:#fff;color:#e11d48;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:900;letter-spacing:.3px;white-space:nowrap}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);z-index:50;transform:translate(-50%,-140%);background:#1f1b3a;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:16px;transition:transform .35s ease;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);z-index:50;transform:translate(-50%,-140%);background:#1f1b3a;color:#fff;border-radius:18px;padding:10px 18px;font-weight:800;font-size:16px;transition:transform .35s ease;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;line-height:1.35}
 .toast.on{transform:translate(-50%,0)}
 .go2{position:relative;display:none;width:100%;margin-top:10px;padding:10px;border:2px solid rgba(255,255,255,.7);border-radius:16px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
 .nxt{position:relative;margin-top:10px;text-align:center;font-weight:700;font-size:14px;opacity:.95}
@@ -360,7 +360,7 @@ h2.grp{font-weight:900;font-size:22px;margin:26px 4px 10px}
 .rc-t{font-size:24px;font-weight:900;margin:2px 0 8px}
 .rc-b{font-size:19px;line-height:1.5}.rc-b p{margin:0 0 10px}
 .ibox .q{margin-bottom:14px}
-.hrow{display:flex;gap:8px;margin:12px 0 6px;justify-content:center}.hrow>button{font-size:14px;font-weight:800;flex:0 1 auto;min-height:34px;padding:4px 14px;margin:0;border:1.5px solid #e4e2ee!important;background:#fff!important;color:#6b6785!important;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;box-shadow:none}.hrow>button:active{background:#f4f2fb!important}.hrow>.calcb{flex:0 0 auto}.hints .hintbox{margin:4px 0 10px;font-size:16px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;justify-content:center}.hrow>button{font-size:14px;font-weight:800;flex:0 1 auto;min-height:34px;padding:4px 14px;margin:0;border:1.5px solid #e4e2ee!important;background:#fff!important;color:#6b6785!important;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;box-shadow:none}.hrow>button:active{background:#f4f2fb!important}.hrow>.calcb{flex:0 0 auto}.hints .hintbox{margin:4px 0 10px;font-size:16px}
 .hrow .hintbtn{margin:0}
 .solbtn{border:2px dashed #c7c9d1;background:#fff;color:#6b6785;border-radius:999px;padding:7px 14px;font-weight:900;font-size:15px;cursor:pointer}
 .hints .hintbox{margin:0 0 10px}
@@ -472,51 +472,51 @@ h2.grp{font-weight:900;font-size:22px;margin:26px 4px 10px}
 <div class="onb" id="onb"></div>
 <div class="memo-wrap" id="sheetw"></div>
 
-<script src="js/save.js?v=20261230p"></script>
-<script src="js/lib.js?v=20261230p"></script>
-<script src="js/engine.js?v=20261230p"></script>
-<script src="js/brouillon.js?v=20261230p"></script>
-<script src="js/manip.js?v=20261230p"></script>
-<script src="js/lecons.js?v=20261230p"></script>
-<script src="js/geofig.js?v=20261230p"></script>
-<script src="js/c-college.js?v=20261230p"></script>
-<script src="js/c-fractions.js?v=20261230p"></script>
-<script src="js/c-college2.js?v=20261230p"></script>
-<script src="js/c-variants.js?v=20261230p"></script>
-<script src="js/c-college3.js?v=20261230p"></script>
-<script src="js/c-lycee.js?v=20261230p"></script>
-<script src="js/c-steps.js?v=20261230p"></script>
-<script src="js/c-bases.js?v=20261230p"></script>
-<script src="js/c-premiere.js?v=20261230p"></script>
-<script src="js/c-terminale.js?v=20261230p"></script>
-<script src="js/tiles.js?v=20261230p"></script>
-<script src="js/adapt.js?v=20261230p"></script>
-<script src="js/glossaire.js?v=20261230p"></script>
-<script src="js/prof.js?v=20261230p"></script>
-<script src="js/didact.js?v=20261230p"></script>
-<script src="js/gym.js?v=20261230p"></script>
-<script src="js/progres.js?v=20261230p"></script>
-<script src="js/problemes.js?v=20261230p"></script>
-<script src="js/pieges.js?v=20261230p"></script>
-<script src="js/parcours.js?v=20261230p"></script>
-<script src="js/c-intro.js?v=20261230p"></script>
-<script src="js/c-figs.js?v=20261230p"></script>
-<script src="js/c-methode.js?v=20261230p"></script>
-<script src="js/c-fiches.js?v=20261230p"></script>
-<script src="js/c-cours.js?v=20261230p"></script>
-<script src="js/c-focus.js?v=20261230p"></script>
-<script src="js/jeux.js?v=20261230p"></script>
-<script src="js/test.js?v=20261230p"></script>
-<script src="js/fil2.js?v=20261230p"></script>
-<script src="js/fil3.js?v=20261230p"></script>
-<script src="js/fil4.js?v=20261230p"></script>
-<script src="js/fil5.js?v=20261230p"></script>
-<script src="js/calcmeth.js?v=20261230p"></script>
-<script src="js/fil6.js?v=20261230p"></script>
-<script src="js/fil7.js?v=20261230p"></script>
-<script src="js/fil8.js?v=20261230p"></script>
-<script src="js/speed.js?v=20261230p"></script>
-<script src="js/fil.js?v=20261230p"></script>
+<script src="js/save.js?v=20261230q"></script>
+<script src="js/lib.js?v=20261230q"></script>
+<script src="js/engine.js?v=20261230q"></script>
+<script src="js/brouillon.js?v=20261230q"></script>
+<script src="js/manip.js?v=20261230q"></script>
+<script src="js/lecons.js?v=20261230q"></script>
+<script src="js/geofig.js?v=20261230q"></script>
+<script src="js/c-college.js?v=20261230q"></script>
+<script src="js/c-fractions.js?v=20261230q"></script>
+<script src="js/c-college2.js?v=20261230q"></script>
+<script src="js/c-variants.js?v=20261230q"></script>
+<script src="js/c-college3.js?v=20261230q"></script>
+<script src="js/c-lycee.js?v=20261230q"></script>
+<script src="js/c-steps.js?v=20261230q"></script>
+<script src="js/c-bases.js?v=20261230q"></script>
+<script src="js/c-premiere.js?v=20261230q"></script>
+<script src="js/c-terminale.js?v=20261230q"></script>
+<script src="js/tiles.js?v=20261230q"></script>
+<script src="js/adapt.js?v=20261230q"></script>
+<script src="js/glossaire.js?v=20261230q"></script>
+<script src="js/prof.js?v=20261230q"></script>
+<script src="js/didact.js?v=20261230q"></script>
+<script src="js/gym.js?v=20261230q"></script>
+<script src="js/progres.js?v=20261230q"></script>
+<script src="js/problemes.js?v=20261230q"></script>
+<script src="js/pieges.js?v=20261230q"></script>
+<script src="js/parcours.js?v=20261230q"></script>
+<script src="js/c-intro.js?v=20261230q"></script>
+<script src="js/c-figs.js?v=20261230q"></script>
+<script src="js/c-methode.js?v=20261230q"></script>
+<script src="js/c-fiches.js?v=20261230q"></script>
+<script src="js/c-cours.js?v=20261230q"></script>
+<script src="js/c-focus.js?v=20261230q"></script>
+<script src="js/jeux.js?v=20261230q"></script>
+<script src="js/test.js?v=20261230q"></script>
+<script src="js/fil2.js?v=20261230q"></script>
+<script src="js/fil3.js?v=20261230q"></script>
+<script src="js/fil4.js?v=20261230q"></script>
+<script src="js/fil5.js?v=20261230q"></script>
+<script src="js/calcmeth.js?v=20261230q"></script>
+<script src="js/fil6.js?v=20261230q"></script>
+<script src="js/fil7.js?v=20261230q"></script>
+<script src="js/fil8.js?v=20261230q"></script>
+<script src="js/speed.js?v=20261230q"></script>
+<script src="js/fil.js?v=20261230q"></script>
 <script>boot();</script>
 <div id="cmw"><div class="cmbar"><button onclick="closeCM()">← Retour aux maths</button></div><iframe id="cmf" title="Calcul mental"></iframe></div>
 <script>

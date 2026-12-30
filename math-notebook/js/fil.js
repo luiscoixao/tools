@@ -166,6 +166,7 @@ const KCOURS={
 const KAIDE={geo:'Repère sur la figure ce qui est connu et ce qu\'on cherche, puis choisis la règle qui les relie (Pythagore, Thalès, somme des angles, aire…).',vf:'Teste la phrase sur des exemples simples (0, 1, −1, 2, 1/2…). Un seul contre-exemple suffit à la rendre fausse.',cmp:'Donne une valeur approchée de chacun des deux nombres, puis compare-les.'};
 function prep(c){if(['curio','pause','speed'].includes(c.kind))return;
   if(c.kind==='graph'){c.aide=c.hint;c.cours=KCOURS.graph;return;}
+  if(c.kind==='calc'&&String(c.hint||'').replace(/<[^>]+>/g,'').length<45){const q=String(c.q),h0=c.hint?c.hint+'<br>':'';c.hint=h0+/÷/.test(q)?'Diviser, c\'est chercher combien de fois le diviseur tient : 70 ÷ 5 → 5 × 14 = 70. Astuce : ÷ 5 = × 2 puis ÷ 10.':/×/.test(q)?'Décompose : 9 × 25 = 9 × 100 ÷ 4 ; 14 × 6 = 10 × 6 + 4 × 6. × 5 = × 10 puis ÷ 2 ; × 9 = × 10 moins une fois ; × 11 = × 10 plus une fois.':/−/.test(q)?'Soustraire : enlève d\'abord les dizaines, puis les unités (83 − 27 = 83 − 20 − 7), ou compense (83 − 29 = 83 − 30 + 1).':'Additionner : ajoute d\'abord les dizaines, puis les unités (47 + 38 = 47 + 30 + 8), ou compense (47 + 39 = 47 + 40 − 1).';}
   c.cours=String(c.hint||KCOURS[c.kind]||'').replace(/^Donne une valeur approchée de chacun\. /,'');
   if(!c.aide)c.aide=KAIDE[c.kind]||((c.opts||[]).length>=3?'elim':'');}
 
