@@ -162,7 +162,7 @@ add('3e','Probabilités','logique','Si toutes les issues ont la même chance : p
   return [`Un sac contient ${r} boules rouges, ${b} bleues et ${v} vertes. P(tirer une rouge) ?`,fq(r,t),uniq(fq(r,t),[`${r}/${b+v}`,fq(b,t),`1/${r}`,fq(r+1,t)]),`${r} rouges sur ${t} boules : ${r}/${t}${gcd(r,t)>1?' = '+fq(r,t):''}.`];});
 add('3e','Fractions irréductibles','calc','Une fraction est irréductible quand on divise le numérateur et le dénominateur par leur PGCD (plus grand diviseur commun).',()=>{
   let a,b;do{a=R(2,9);b=R(2,9);}while(a===b||gcd(a,b)>1);const k=R(4,18);
-  return [`Simplifie ${a*k}/${b*k}`,`${a}/${b}`,uniq(`${a}/${b}`,[`${a*2}/${b*2}`,`${a*k/gcd(a*k,2)}/${b*k/gcd(a*k,2)}`,`${b}/${a}`,`${a+1}/${b}`]),`PGCD(${a*k} ; ${b*k}) = ${k} : ${a*k} ÷ ${k} = ${a} et ${b*k} ÷ ${k} = ${b}.`];});
+  return [`Simplifie ${a*k}/${b*k}`,`${a}/${b}`,uniq(`${a}/${b}`,[`${a*2}/${b*2}`,(()=>{const p=[2,3,5,7].find(q=>k%q===0&&q<k);return p?`${a*k/p}/${b*k/p}`:`${a*k}/${b*k+1}`;})(),`${b}/${a}`,`${a+1}/${b}`]),`PGCD(${a*k} ; ${b*k}) = ${k} : ${a*k} ÷ ${k} = ${a} et ${b*k} ÷ ${k} = ${b}.`];});
 add('3e','Équation produit nul','calc','Un produit est nul si et seulement si l\'un de ses facteurs est nul : A × B = 0 ⇔ A = 0 ou B = 0.',()=>{
   const a=R(1,9),b=R(1,9);
   return [`Solutions de (x − ${a})(x + ${b}) = 0 ?`,`${a} et −${b}`,uniq(`${a} et −${b}`,[`−${a} et ${b}`,`${a} et ${b}`,`−${a} et −${b}`]),`x − ${a} = 0 donne x = ${a} ; x + ${b} = 0 donne x = −${b}.`];});
@@ -240,7 +240,7 @@ add('1re','Suites arithmétiques','calc','Suite arithmétique de raison r : uₙ
 add('1re','Suites géométriques','calc','Suite géométrique de raison q : uₙ = u₀ × qⁿ (on multiplie par q à chaque étape).',()=>{
   const u0=R(1,5),q=P([2,3,-2]),n=R(3,6);const v=u0*q**n;const ss=s=>String(s).replace(/./g,c=>({'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'})[c]||c);
   return [`(uₙ) géométrique : u₀ = ${u0} et q = ${fr(q)}. u${ss(n)} = ?`,fr(v),uniq(fr(v),[u0*q**(n-1),u0+n*q,u0*q*n,-v].map(fr)),`${u0} × ${par(q)}${sup(n)} = ${u0} × ${fr(q**n)} = ${fr(v)}.`];});
-add('1re','Produit scalaire','geo','En coordonnées : u(x ; y) · v(x\' ; y\') = xx\' + yy\'. Deux vecteurs sont orthogonaux si leur produit scalaire est nul.',()=>{
+add('1re','Produit scalaire','geo','En coordonnées : u(x ; y) · v(x\' ; y\') = xx\' + yy\'. Deux vecteurs sont orthogonaux (perpendiculaires, ils forment un angle droit) si leur produit scalaire est nul.',()=>{
   const a=R(-5,5),b=R(-5,5),c=R(-5,5),d=R(-5,5);const v=a*c+b*d;
   return [`u(${fr(a)} ; ${fr(b)}) et v(${fr(c)} ; ${fr(d)}). u · v = ?`,fr(v),uniq(fr(v),[a*d+b*c,a*b+c*d,(a+c)*(b+d)].map(fr),i=>fr(v+i)),`${par(a)} × ${par(c)} + ${par(b)} × ${par(d)} = ${fr(a*c)} ${b*d<0?'− '+(-b*d):'+ '+b*d} = ${fr(v)}.`];});
 add('1re','Probabilités conditionnelles','logique','Probabilité de A sachant B : P_B(A) = P(A ∩ B) ÷ P(B).',()=>{

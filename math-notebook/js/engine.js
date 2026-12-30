@@ -13,18 +13,21 @@ function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilte
     if(!ch)return;const sp=document.createElement('span');sp.innerHTML=h;n.parentNode.replaceChild(sp,n);});}
 /* fractions écrites a/b dans le texte → vraies fractions dessinées (grandes dans les énoncés et réponses) */
 function fracTxt(el){if(!el||!el.nodeType||!window.renderMathInElement)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;
-  while((n=w.nextNode())){if(!/\d\/\d/.test(n.data)||(n.data.split('$').length-1)%2)continue;const p=n.parentNode;if(!p||!p.closest||p.closest('.katex,svg,script,style,textarea,input,.key,.inp,#iv,code'))continue;L.push(n);}
-  const FQ='\\d{1,4}(?:,\\d{1,3})?\\/\\d{1,4}(?:,\\d{1,3})?',RX=new RegExp(`(^|[^\\d,.\\/\\w])(${FQ}(?:[\\s\\u00a0]*[<>=≈+−×÷-][\\s\\u00a0]*(?:${FQ}|\\d+(?:,\\d+)?(?![\\d\\/])))*)(?![\\d\\/]|,\\d|\\s*[a-zA-Zàéè]\\/)`,'g');
+  while((n=w.nextNode())){if(!/[\dπ]\/\d/.test(n.data)||(n.data.split('$').length-1)%2)continue;const p=n.parentNode;if(!p||!p.closest||p.closest('.katex,svg,script,style,textarea,input,.key,.inp,#iv,code'))continue;L.push(n);}
+  const FQ='(?:√\\d{1,3}|\\d{0,3}π|\\d{1,4}(?:,\\d{1,3})?)\\/\\d{1,4}(?:,\\d{1,3})?',RX=new RegExp(`(^|[^\\d,.\\/\\w−-])((?:[−-][\\s\\u00a0]?)?${FQ}(?:[\\s\\u00a0]*[<>=≈+−×÷-][\\s\\u00a0]*(?:${FQ}|\\d+(?:,\\d+)?(?![\\d\\/])))*)(?![\\d\\/]|,\\d|\\s*[a-zA-Zàéè]\\/)`,'g');
   const OP={'<':'\\lt ','>':'\\gt ','=':'=','≈':'\\approx ','+':'+','−':'-','-':'-','×':'\\times ','÷':'\\div '};
   L.forEach(n=>{const F='\\dfrac';
-    const tex=c=>c.replace(/(\d{1,4}(?:,\d{1,3})?)\/(\d{1,4}(?:,\d{1,3})?)/g,(m,x,y)=>`${F}{${x}}{${y}}`).replace(/[<>=≈+−×÷-]/g,o=>OP[o]).replace(/[\s\u00a0]+/g,' ');
+    const tex=c=>c.replace(/(√\d{1,3}|\d{0,3}π|\d{1,4}(?:,\d{1,3})?)\/(\d{1,4}(?:,\d{1,3})?)/g,(m,x,y)=>`${F}{${x.replace(/√(\d+)/,'\\sqrt{$1}').replace('π','\\pi ')}}{${y}}`).replace(/[<>=≈+−×÷-]/g,o=>OP[o]).replace(/[\s\u00a0]+/g,' ');
     n.data=n.data.split(/(\$[^$]*\$)/).map((t,i)=>i%2?t:t.replace(RX,(m,pre,ch)=>`${pre}$${tex(ch)}$`)).join('');});}
 /* deux formules séparées seulement par un signe (« 5/7 > 3/7 », « 2/3 = 10/15 ») restent sur la même ligne */
 function glueK(el){if(!el||!el.querySelectorAll)return;el.querySelectorAll('.katex').forEach(k=>{const h=k.querySelector('.katex-html');if(h&&h.textContent.length<=22&&!k.closest('.opt,.fo,.q,.fq'))k.classList.add('knw');});el.querySelectorAll('.katex').forEach(k=>{if(k.closest('.kglue'))return;const t=k.nextSibling,n2=t&&t.nextSibling;
   if(t&&t.nodeType===3&&/^[\s\u00a0]*[<>=≈+−×÷-][\s\u00a0]*$/.test(t.data)&&n2&&n2.nodeType===1&&n2.classList.contains('katex')){const sp=document.createElement('span');sp.className='kglue';sp.style.whiteSpace='nowrap';k.parentNode.insertBefore(sp,k);let c=k;const stop=n2.nextSibling;
     while(c&&c!==stop){const nx=c.nextSibling;sp.appendChild(c);c=nx;}
     let m=sp.nextSibling;while(m&&m.nodeType===3&&/^[\s\u00a0]*[<>=≈+−×÷-][\s\u00a0]*$/.test(m.data)&&m.nextSibling&&m.nextSibling.classList&&m.nextSibling.classList.contains('katex')){const k2=m.nextSibling;sp.appendChild(m);sp.appendChild(k2);m=sp.nextSibling;}}});}
-function math(el){supTxt(el);fracTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}if(window.renderMathInElement){nbTypo(el);glueK(el);}}
+/* un nombre seul ($104$, $-5$, $2{,}5$, $30\,\%$) s'écrit dans la police de l'appli, pas en police mathématique */
+function plainNum(el){if(!el||!el.nodeType)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode())){if(n.data.includes('$')&&!(n.parentNode.closest&&n.parentNode.closest('.katex,script,style,textarea')))L.push(n);}
+  L.forEach(n=>{n.data=n.data.replace(/\$([-−]?\d{1,3}(?:(?:\\,|\s|\u202f)?\d{3})*(?:(?:\{,\}|,|\.)\d+)?)(\s*(?:\\,)?\s*\\?%|\s*°)?\$/g,(m,x,u)=>x.replace(/^-/,'−').replace(/\\,|\s/g,'\u202f').replace(/\{,\}|\./g,',')+(u?(u.includes('%')?'\u00a0%':'°'):''));});}
+function math(el){supTxt(el);plainNum(el);fracTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}if(window.renderMathInElement){nbTypo(el);glueK(el);}}
 /* guillemets et ponctuation haute : espace insécable, pour que « ou ? ne partent jamais seuls à la ligne */
 function nbTypo(el){if(!el||!el.nodeType)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/« | [»?!:;]|\d \d{3}(?!\d)/.test(n.data))continue;const p=n.parentNode;if(p&&p.closest&&p.closest('.katex,script,style,textarea'))continue;n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1').replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0');}}
 function loadScript(srcs,cb){const s=document.createElement('script');s.src=srcs[0];s.onload=cb;s.onerror=()=>{if(srcs.length>1)loadScript(srcs.slice(1),cb);};document.head.appendChild(s);}
@@ -194,6 +197,8 @@ function renderItem(s,box,onAnswer){
 }
 /* l'exercice tient dans l'écran avant de répondre : on réduit d'abord les dessins, puis le pavé numérique */
 function fitItem(box){const z=box.querySelector('.zone');if(!z||!box.isConnected)return;const lim=()=>window.innerHeight-8,low=()=>{const h=box.querySelector('.hints'),r=box.querySelector('.hrow');return Math.max(z.getBoundingClientRect().bottom,r?r.getBoundingClientRect().bottom:0,h&&h.children.length?h.getBoundingClientRect().bottom:0);},over=()=>low()>lim();
+  box.querySelectorAll('.opts').forEach(o=>{const R=()=>{const w=o.getBoundingClientRect().right;return [...o.children].some(b=>b.getBoundingClientRect().right>w+1||b.scrollWidth>b.clientWidth+1);};
+    if(!R())return;if(o.classList.contains('bubbles')){o.classList.remove('bubbles');if(!R())return;}let f=100;while(R()&&f>62){f-=8;o.querySelectorAll('.opt').forEach(b=>b.style.fontSize=f+'%');}});
   if(!over())return;const figs=[...box.querySelectorAll('svg')].filter(g=>!g.closest('.katex')&&!g.closest('.zone'));
   for(let h=300;h>=130&&over();h-=20)figs.forEach(g=>{g.style.maxHeight=h+'px';g.style.width='auto';g.style.maxWidth='100%';});
   if(over())box.classList.add('kp-s');if(over())box.classList.add('kp-xs');}

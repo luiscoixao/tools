@@ -93,6 +93,8 @@ function trim(id,x,q){const c=window.COURS&&COURS[id];if(!c)return x;const Q=NRM
   const keep=[...new Set(pieces.filter(want))].slice(0,4);if(!keep.length)return x;
   const exl=String(x.ex||'').split('<br>').filter(l=>(prod||!/x e/.test(l))&&tk.some(t=>NRM(l).includes(t)));
   return {t:x.t,box:keep.join('<br>'),ex:exl.join('<br>')};}
+window.focusMini=(id,i)=>{const x0=part(id,i);if(!x0)return '';const x=x0;const bx=String(x.box||'').split(/<br>|\s·\s/).map(t=>t.trim()).filter(Boolean);
+  return `<b>${x.t}</b>`+(x.x&&!bx.length?`<br>${x.x}`:'')+(bx.length?'<br>'+bx.map(t=>'• '+t).join('<br>'):'')+(x.ex?`<br><i>Exemple :</i> ${x.ex}`:'');};
 window.focusRule=(id,i)=>{const x=part(id,i);return x?`<div class="cr-t"><span>${x.t}</span></div>${partHTML(x)}`:'';};
 
 const card=(o,top,title,body)=>`<div class="rcard" style="--k:${o.c.c[1]}"><div class="rc-top">${top} · ${o.c.label}</div><div class="rc-t">${title}</div>${body}</div>`;

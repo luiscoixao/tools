@@ -110,7 +110,7 @@ function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let
     const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
     seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();const f0=it.steps&&it.steps.length?it.steps[0]:null,mo=it.steps&&it.steps.length>1,aide=(it.hints&&it.hints[0])||(f0&&Array.isArray(f0)?`Commence par : <b>${f0[0]}</b>`+(mo&&String(f0[1]).length<90?` — ${f0[1]}`:''):f0&&mo?'Commence par : '+f0:'');
-    return {kind:'defi',aide,hint:essH(n),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+    return {kind:'defi',aide,hint:(window.focusMini&&focusMini(id,i))||essH(n),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',hint:(window.FILHINT||[])[i],tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
