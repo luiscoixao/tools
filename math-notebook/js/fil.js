@@ -130,11 +130,24 @@ function cmp(){const L=X.cmp||[];if(!L.length)return calc();const e=L[nohist('fi
   const f=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('fr-FR'):String(Math.round(v*1000)/1000).replace('.',',');
   return {kind:'cmp',hint:'Donne une valeur approchée de chacun. Repères : π ≈ 3,14 ; e ≈ 2,72 ; √2 ≈ 1,41 ; √3 ≈ 1,73 ; 2¹⁰ ≈ 1 000.',tag:'⚖️ Le plus grand ?',q:'Lequel est le plus grand ?',good:va>vb?a:b,opts:[a,b],row:1,big:1,why:`${a} ≈ ${f(va)} et ${b} ≈ ${f(vb)}.`};}
 const FN=[['x²',x=>x*x],['−x²',x=>-x*x],['x³',x=>x**3],['√x',x=>x<0?NaN:Math.sqrt(x)],['1/x',x=>Math.abs(x)<.08?NaN:1/x],['eˣ',x=>Math.exp(x)],['ln x',x=>x<=0.02?NaN:Math.log(x)],['|x|',x=>Math.abs(x)],['2x + 1',x=>2*x+1],['−x + 2',x=>-x+2],['sin x',x=>Math.sin(x*1.5)],['3 (constante)',x=>3]];
-const FWHY={'x²':'Parabole tournée vers le haut, sommet en (0 ; 0).','−x²':'Parabole tournée vers le bas : le signe moins retourne la courbe.','x³':'Monte toujours, passe par (0 ; 0) en s\'aplatissant, négative pour x < 0.','√x':'N\'existe que pour x ≥ 0, monte de moins en moins vite.','1/x':'Deux branches (hyperbole), jamais de valeur en x = 0.','eˣ':'Toujours au-dessus de l\'axe, passe par (0 ; 1), explose vers la droite.','ln x':'N\'existe que pour x > 0, passe par (1 ; 0), monte lentement.','|x|':'Un V : la valeur absolue rend tout positif.','2x + 1':'Une droite qui monte (pente 2) et coupe l\'axe vertical en 1.','−x + 2':'Une droite qui descend (pente −1) et coupe l\'axe vertical en 2.','sin x':'Une vague qui oscille entre −1 et 1.','3 (constante)':'Une droite horizontale : la valeur ne change jamais.'};
-function mini(f){let d='',pen=false;for(let i=0;i<=80;i++){const x=-3+i*6/80,y=f(x);if(!isFinite(y)||Math.abs(y)>4.5){pen=false;continue;}const X=5+i*1.125,Y=45-y*8.5;d+=(pen?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);pen=true;}
-  return `<svg viewBox="0 0 100 90" width="100%" height="76" style="display:block"><line x1="0" y1="45" x2="100" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="50" y1="0" x2="50" y2="90" stroke="#94a3b8" stroke-width="1"/><path d="${d}" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/></svg>`;}
+const FWHY={'x²':'une courbe en forme de U, posée sur le croisement des axes ; elle monte des deux côtés.',
+ '−x²':'un U à l\'envers (∩), dont le sommet touche le croisement des axes ; elle descend des deux côtés.',
+ 'x³':'elle monte tout le temps : en bas à gauche, en haut à droite, avec un petit palier au croisement des axes.',
+ '√x':'elle n\'existe qu\'à droite de l\'axe vertical, part du croisement des axes et monte de moins en moins vite (hauteur 1 au trait « 1 »).',
+ '1/x':'deux morceaux séparés : un en haut à droite, un en bas à gauche ; elle ne touche jamais les axes.',
+ 'eˣ':'toujours au-dessus de l\'axe horizontal ; elle coupe l\'axe vertical au trait « 1 », puis monte de plus en plus vite.',
+ 'ln x':'elle n\'existe qu\'à droite de l\'axe vertical ; tout près de lui elle plonge très bas, puis elle traverse l\'axe horizontal au trait « 1 » et monte lentement.',
+ '|x|':'un V dont la pointe est au croisement des axes.',
+ '2x + 1':'une droite qui monte et coupe l\'axe vertical au trait « 1 ».',
+ '−x + 2':'une droite qui descend et coupe l\'axe vertical au trait « 2 ».',
+ 'sin x':'une vague qui monte et descend sans fin, entre les traits « −1 » et « 1 ».',
+ '3 (constante)':'une droite horizontale, à la hauteur 3 : la valeur ne change jamais.'};
+function mini(f){let d='',pen=false;const N=240;for(let i=0;i<=N;i++){const x=-3+i*6/N,y=f(x);if(!isFinite(y)||Math.abs(y)>4.8){pen=false;continue;}const X=50+x*15,Y=45-y*8.5;d+=(pen?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);pen=true;}
+  let t='';[-2,-1,1,2].forEach(k=>{t+=`<line x1="${50+k*15}" y1="42.5" x2="${50+k*15}" y2="47.5" stroke="#64748b" stroke-width="1.2"/><line x1="47.5" y1="${45-k*8.5}" x2="52.5" y2="${45-k*8.5}" stroke="#64748b" stroke-width="1.2"/>`;});
+  t+=`<text x="65" y="56" font-size="8" font-weight="700" fill="#475569" text-anchor="middle">1</text><text x="44" y="39.5" font-size="8" font-weight="700" fill="#475569" text-anchor="end">1</text>`;
+  return `<svg viewBox="0 0 100 90" width="100%" height="96" style="display:block"><line x1="0" y1="45" x2="100" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="50" y1="0" x2="50" y2="90" stroke="#94a3b8" stroke-width="1"/>${t}<path d="${d}" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/></svg>`;}
 function graph(){const idx=shuf(FN.map((_,i)=>i)).slice(0,3),g=FN[idx[0]];const H={};idx.forEach(i=>H[FN[i][0]]=mini(FN[i][1]));
-  return {kind:'graph',hint:'Calcule f(0) et f(1), puis regarde si la courbe peut aller à gauche de l\'axe vertical (x négatif) et si elle monte ou descend.',tag:'📈 Quelle courbe ?',q:`Quelle courbe représente <b>f(x) = ${g[0]}</b> ?`,good:g[0],opts:shuf(idx.map(i=>FN[i][0])),optH:H,why:FWHY[g[0]]};}
+  return {kind:'graph',hint:'Calcule f(0) et f(1), puis regarde si la courbe peut aller à gauche de l\'axe vertical (x négatif) et si elle monte ou descend.',tag:'📈 Quelle courbe ?',q:`Quelle courbe représente <b style="white-space:nowrap">f(x) = ${g[0]}</b> ?`,good:g[0],opts:shuf(idx.map(i=>FN[i][0])),optH:H,why:`Comment reconnaître <b>${g[0]}</b> : ${FWHY[g[0]]}`,errs:Object.fromEntries(idx.slice(1).map(i=>[FN[i][0],`La courbe que tu as choisie, c'est <b>${FN[i][0]}</b> : ${FWHY[FN[i][0]]}`]))};}
 function geo(){return window.FILGEO?FILGEO():calc();}
 function rep(){const L=window.FILREP||[];if(!L.length)return curio();const e=L[nohist('filQ',L.length)];return {kind:'rep',tag:'🌍 Repères et maths du quotidien',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
 function speedc(){return {kind:'speed'};}
