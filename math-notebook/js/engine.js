@@ -99,9 +99,9 @@ function renderItem(s,box,onAnswer){
   const H=hintsOf(s);let used=0;
   const head=`${s.img?`<div class="qimg">${s.img}</div>`:''}<div class="q">${s.q||''}</div>`;
   const GL=typeof glossFor==='function'?glossFor((s.q||'')+' '+(s.prop||'')):[];
-  /* deux boutons sous l'énoncé : 📖 Cours (l'essentiel, court) et 💡 Aide (indice, puis méthode, puis solution) */
+  /* deux boutons discrets sous les réponses : 📖 Cours (l'essentiel, court) et 💡 Aide (indice, puis méthode, puis solution) */
   box.innerHTML=head+(GL.length?`<div class="gl">${GL.map(g=>`<button class="glc keep" data-g="${GLOSS.indexOf(g)}">❓ ${g[1]}</button>`).join('')}</div>`:'')+
-    `<div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮</button>':''}</div><div class="hints"></div><div class="zone"></div>`+
+    `<div class="zone"></div><div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮</button>':''}</div><div class="hints"></div>`+
     (s.idk?'<div class="hrow"><button class="idk" id="idkb">🤷 Je ne sais pas</button></div>':'');
   if(box.querySelector('#calcb'))box.querySelector('#calcb').onclick=()=>calcSheet(s.type==='input');
   const zone=box.querySelector('.zone'),hz=box.querySelector('.hints'),hb=box.querySelector('#hb');
@@ -180,7 +180,7 @@ function renderItem(s,box,onAnswer){
   math(box);fitItem(box);setTimeout(()=>fitItem(box),80);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitItem(box));
 }
 /* l'exercice tient dans l'écran avant de répondre : on réduit d'abord les dessins, puis le pavé numérique */
-function fitItem(box){const z=box.querySelector('.zone');if(!z||!box.isConnected)return;const lim=()=>window.innerHeight-8,over=()=>z.getBoundingClientRect().bottom>lim();
+function fitItem(box){const z=box.querySelector('.zone');if(!z||!box.isConnected)return;const lim=()=>window.innerHeight-8,low=()=>{const h=box.querySelector('.hints'),r=box.querySelector('.hrow');return Math.max(z.getBoundingClientRect().bottom,r?r.getBoundingClientRect().bottom:0,h&&h.children.length?h.getBoundingClientRect().bottom:0);},over=()=>low()>lim();
   if(!over())return;const figs=[...box.querySelectorAll('svg')].filter(g=>!g.closest('.katex')&&!g.closest('.zone'));
   for(let h=300;h>=130&&over();h-=20)figs.forEach(g=>{g.style.maxHeight=h+'px';g.style.width='auto';g.style.maxWidth='100%';});
   if(over())box.classList.add('kp-s');if(over())box.classList.add('kp-xs');}
