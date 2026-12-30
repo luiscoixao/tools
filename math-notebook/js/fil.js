@@ -92,7 +92,9 @@ function calc(){const t=R(0,13),fm=v=>String(Math.round(v*100)/100).replace('.',
   return {kind:'calc',tag:'⚡ Calcul éclair',q:`Combien font <b style="font-size:1.5em">${q}</b> ?`,good:fm(a),opts:shuf([...opts].map(fm)),why,timer:tm,hint:nm?`<b>${nm}</b>${GEN[nm]?' : '+GEN[nm]:''}`:''};}
 
 /* ---------- défi tiré des chapitres ---------- */
-function myIds(){const p=PP(),u=(p.elo&&p.elo.u)||{};const all=window.COURS?Object.keys(COURS):[];let ids=Object.keys(u).filter(x=>NOT(x)&&NOT(x).n.seq&&!/^(c|[0-9])/.test(x));const uni=ids.some(x=>/^u/.test(x));ids=ids.concat(all.filter(x=>(uni?/^(s2|p1|t|u)/:/^(s2|p1|t)/).test(x)&&NOT(x)&&NOT(x).n.seq));return [...new Set(ids)];}
+/* tout le programme de la 6e à la Terminale (et la Licence si l'élève y travaille) : ~2 000 modèles d'exercices */
+let _ids=null;function myIds(){if(_ids)return _ids;const p=PP(),u=(p.elo&&p.elo.u)||{},uni=Object.keys(u).some(x=>/^u/.test(x));
+  _ids=[];CH.forEach(c=>c.notions.forEach(n=>{if(!n.seq||!n.seq.length)return;if(/^u/.test(n.id)&&!uni)return;for(let k=0;k<Math.min(4,Math.ceil(n.seq.length/4));k++)_ids.push(n.id);}));return _ids;}
 const sstrip=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\$/g,'');
 function twinH(id,i,it){const q0=sstrip(it.q),a0=String(it.a[0]);for(let k=0;k<12;k++){let t;try{t=seqItem(id,i);}catch(e){return '';}if(!t||!t.steps||!t.steps.length)return '';
     if(sstrip(t.q)!==q0&&String(t.a[0])!==a0){const st=t.steps.map((x,j)=>Array.isArray(x)?`<div style="margin-top:6px"><b>${j+1}. ${x[0]}</b> : ${x[1]}</div>`:`<div style="margin-top:6px"><b>${j+1}.</b> ${x}</div>`).join('');
@@ -110,7 +112,7 @@ function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let
     const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
     seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();const f0=it.steps&&it.steps.length?it.steps[0]:null,mo=it.steps&&it.steps.length>1,aide=(it.hints&&it.hints[0])||(f0&&Array.isArray(f0)?`Commence par : <b>${f0[0]}</b>`+(mo&&String(f0[1]).length<90?` — ${f0[1]}`:''):f0&&mo?'Commence par : '+f0:'');
-    return {kind:'defi',aide,hint:(window.focusMini&&focusMini(id,i))||essH(n),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+    return {kind:'defi',aide,hint:(window.focusMini&&focusMini(id,i))||essH(n)||String(n.rule||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div class="(lfig|cr-fig)"[\s\S]*?<\/div>/g,'').replace(/<\/div>\s*<div[^>]*>/g,'<br>').replace(/<\/?(div|p)[^>]*>/g,' ').trim().slice(0,600),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',hint:(window.FILHINT||[])[i],tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
@@ -184,7 +186,7 @@ function next(){const p=PP();p.filSig=p.filSig||[];F.th=F.th||[];let c=null;
 function next0(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5],['suite',1.2],['proba',1.2],['pct',1.2],['estim',1],['prog',8]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',16],['calc',1.5],['enig',1.4],['curio',1.4],['vf',1],['ordre',.5],['erreur',.7],['cmp',.6],['graph',.8],['geo',1.5],['hist',1.2],['rep',1.2],['speed',.4],['suite',1],['proba',1],['pct',1],['estim',.7],['prog',6]].filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
   c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc,suite,proba,pct,estim,prog})[kind]();F.last=c.kind;prep(c);
   if(gold&&c.kind!=='curio'&&c.kind!=='speed')c.gold=true;return c;}
