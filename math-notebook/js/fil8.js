@@ -69,8 +69,19 @@ add('5e','Priorités','calc','Priorités : d\'abord les parenthèses, puis × et
   if(t)return [`${a} + ${b} × ${c} − ${d} = ?`,fr(a+b*c-d),uniq(a+b*c-d,[(a+b)*c-d,a+b*(c-d),(a+b)*(c-d)]),`On fait d'abord ${b} × ${c} = ${b*c}, puis ${a} + ${b*c} − ${d} = ${a+b*c-d}.`];
   return [`${a} − ${b} × (${c} + ${d}) = ?`,fr(a-b*(c+d)),uniq(fr(a-b*(c+d)),[(a-b)*(c+d),a-b*c+d,a-b+c+d].map(fr)),`Parenthèses : ${c} + ${d} = ${c+d} ; puis ${b} × ${c+d} = ${b*(c+d)} ; enfin ${a} − ${b*(c+d)} = ${fr(a-b*(c+d))}.`];});
 add('5e','Fractions','calc','Additionner des fractions : on les met au même dénominateur, puis on additionne les numérateurs (le dénominateur ne change pas).',()=>{
-  const d=P([2,3,4,5]),k=P([2,3]),D=d*k,a=R(1,d-1),b=R(1,D-1);
-  return [`${a}/${d} + ${b}/${D} = ?`,fq(a*k+b,D),uniq(fq(a*k+b,D),[`${a+b}/${d+D}`,fq(a+b,D),fq(a*k+b,D*2)]),`${a}/${d} = ${a*k}/${D}, donc ${a*k}/${D} + ${b}/${D} = ${a*k+b}/${D}${gcd(a*k+b,D)>1?' = '+fq(a*k+b,D):''}.`];});
+  const d=P([2,3,4,5]),k=P([2,3]),D=d*k,a=R(1,d-1);let b;do{b=R(1,D-1);}while(gcd(b,D)>1);   // b/D déjà irréductible : pas de « 2/6 » qui serait 1/3
+  const S=a*k+b,g=gcd(S,D),NM={2:'demi',3:'tiers',4:'quart',5:'cinquième',6:'sixième',8:'huitième',9:'neuvième',10:'dixième',12:'douzième',15:'quinzième'},pl=(x,m)=>m==='tiers'?m:m+(x>1?'s':'');
+  /* barres de D cases : violet = a/d recoupé, orange = b/D ; traits épais = les ${d} parts d'origine */
+  const bars=Math.ceil(S/D),cw=Math.min(24,280/D),W=cw*D+16;let sv=`<rect x="0" y="0" width="${W}" height="${bars*34+8}" rx="10" fill="#fff"/>`;
+  for(let r=0;r<bars;r++)for(let i=0;i<D;i++){const j=r*D+i,x=8+i*cw,y=8+r*34;sv+=`<rect x="${x}" y="${y}" width="${cw}" height="26" fill="${j<a*k?'#8b5cf6':j<S?'#f97316':'#f1f5f9'}" stroke="#94a3b8" stroke-width="1"/>`;}
+  for(let r=0;r<bars;r++)for(let i=0;i<=d;i++){const x=8+i*k*cw,y=8+r*34;sv+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+26}" stroke="#1e1b4b" stroke-width="2.5"/>`;}
+  const fig=`<svg viewBox="0 0 ${W} ${bars*34+8}" style="display:block;width:100%;max-width:300px;margin:8px auto 4px">${sv}</svg>`;
+  const why=`On ne peut ajouter que des parts de même taille : des ${NM[d]==='tiers'?'tiers':NM[d]+'s'} et des ${NM[D]}s, ce n'est pas pareil.<br>`+
+    `<b>1.</b> On met au même dénominateur, ${D} : on multiplie le haut et le bas de ${a}/${d} par ${k}, donc <span style="white-space:nowrap">${a}/${d} = ${a*k}/${D}</span>.<br>`+
+    `<b>2.</b> On ajoute les numérateurs, le dénominateur ne change pas : <span style="white-space:nowrap">${a*k}/${D} + ${b}/${D} = ${S}/${D}</span>.`+(g>1?`<br><b>3.</b> On simplifie par ${g} : <span style="white-space:nowrap">${S}/${D} = ${fq(S,D)}</span>.`:'')+
+    `<div style="font-size:14px;opacity:.85;margin-top:6px">${2*D} ou ${3*D} marchent aussi comme dénominateur commun ; ${D} est simplement le plus petit, donc le plus rapide.</div>`+fig+
+    `<div style="font-size:13px;opacity:.85;text-align:center">violet : ${a} ${pl(a,NM[d])} · orange : ${b} ${pl(b,NM[D])}</div>`;
+  return [`${a}/${d} + ${b}/${D} = ?`,fq(S,D),uniq(fq(S,D),[`${a+b}/${d+D}`,fq(a+b,D),fq(S,D*2)]),why];});
 add('5e','Calcul littéral','calc','Remplacer la lettre par sa valeur. x² = x × x et 2x² = 2 × x² (le carré d\'abord).',()=>{
   const x=R(2,6),a=R(2,4),b=R(1,9);const r=a*x*x-b*x;
   return [`Pour x = ${x}, combien vaut ${a}x² − ${b}x ?`,fr(r),uniq(r,[(a*x)**2-b*x,a*2*x-b*x,a*x*x+b*x]),`${a} × ${x}² − ${b} × ${x} = ${a} × ${x*x} − ${b*x} = ${r}.`];});

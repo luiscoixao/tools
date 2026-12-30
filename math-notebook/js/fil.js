@@ -197,6 +197,8 @@ function toast(t){const d=document.createElement('div');d.id='filtoast';d.innerH
 function bar(){const b=document.getElementById('filbar');if(!b)return;const p=PP();
   b.innerHTML=`<button onclick="closeFil()" aria-label="Fermer">✕</button><span class="fs">⭐ ${p.filStars||0}</span><span class="fs ${F.combo>=3?'hot':''}">🔥 ${F.combo}</span><span style="flex:1"></span><span class="fs">🃏 ${F.done}</span>`;}
 function esc(t){return String(t).replace(/"/g,'&quot;');}
+/* fractions écrites a/b → vraies fractions (hors formules et hors balises) */
+function frx(t){if(t==null)return t;return String(t).split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|<[^>]*>)/).map((p,i)=>i%2?p:p.replace(/(^|[^\d,./\w])(\d{1,4})\/(\d{1,4})(?![\d/,])/g,'$1$\\dfrac{$2}{$3}$')).join('');}
 function cardEl(c,idx){const d=cardEl0(c,idx),w=document.createElement('div');w.className='fin';while(d.firstChild)w.appendChild(d.firstChild);d.appendChild(w);return d;}
 function cardEl0(c,idx){const d=document.createElement('section');d.className='fc '+c.kind+(c.gold?' gold':'');d.dataset.i=idx;
   if(c.kind==='pause'){d.innerHTML=`<div class="fi">🌿</div><div class="ft">${F.done} carte${F.done>1?'s':''} · ${F.ok} juste${F.ok>1?'s':''}</div><div class="ftx" style="text-align:center">Meilleure série : ${F.best} 🔥</div><button class="fbig" style="background:#fff;color:#15803d;margin-top:22px" onclick="closeFil()">✋ M'arrêter là</button><div class="fsw on">↑ continuer</div>`;return d;}
@@ -211,13 +213,13 @@ function cardEl0(c,idx){const d=document.createElement('section');d.className='f
           w.querySelector('.fq2').innerHTML=`<div style="margin-top:10px">${ok?'✅ ':'❌ '}${q[3]}</div>`;fin();});};
       d.querySelector('.fo').onclick=e=>{e.target.style.display='none';show();};return d;}
     d.querySelector('.fo').onclick=e=>{e.target.style.display='none';w.classList.add('on');if(window.math)try{math(w);}catch(e){}fin();};return d;}
-  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${nbq(c.q)}</div>
-    ${c.optH?`<div class="fgrid">${c.opts.map(o=>`<button class="fo gr" data-v="${esc(o)}">${c.optH[o]}</button>`).join('')}</div>`:c.row?`<div class="frow">${c.opts.map(o=>`<button class="fo" style="${c.big?'font-size:24px;padding:22px 8px':''}" data-v="${esc(o)}">${o}</button>`).join('')}</div>`:c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${o}</button>`).join('')}${c.cours||c.aide?`<div class="fhr">${c.cours?'<button class="fhc">📖 Cours</button>':''}${c.aide?'<button class="fha">💡 Aide</button>':''}</div><div class="fhi"></div>`:''}<div class="fw"></div><div class="fsw">↑</div>`;
+  d.innerHTML=`<div class="ftag">${c.gold?'🌟 Carte dorée · ×3 étoiles · ':''}${c.tag}</div>${c.timer?'<div class="ftm"><i></i></div>':''}<div class="fq">${nbq(frx(c.q))}</div>
+    ${c.optH?`<div class="fgrid">${c.opts.map(o=>`<button class="fo gr" data-v="${esc(o)}">${c.optH[o]}</button>`).join('')}</div>`:c.row?`<div class="frow">${c.opts.map(o=>`<button class="fo" style="${c.big?'font-size:24px;padding:22px 8px':''}" data-v="${esc(o)}">${frx(o)}</button>`).join('')}</div>`:c.opts.map(o=>`<button class="fo" data-v="${esc(o)}">${frx(o)}</button>`).join('')}${c.cours||c.aide?`<div class="fhr">${c.cours?'<button class="fhc">📖 Cours</button>':''}${c.aide?'<button class="fha">💡 Aide</button>':''}</div><div class="fhi"></div>`:''}<div class="fw"></div><div class="fsw">↑</div>`;
   d.querySelectorAll('.fo').forEach(b=>b.onclick=()=>answer(c,d,b));
   const h=d.querySelector('.fhi'),show=(b,html)=>{if(d.dataset.done)return;c.hinted=true;b.disabled=true;b.classList.add('used');if(html){h.insertAdjacentHTML('beforeend',`<div>${html}</div>`);h.classList.add('on');if(window.math)try{math(h);}catch(e){}}fitV(d);};
   const bc=d.querySelector('.fhc'),ba=d.querySelector('.fha');
-  if(bc)bc.onclick=()=>show(bc,'<b>📖 Cours</b><br>'+c.cours);
-  if(ba)ba.onclick=()=>{if(c.aide==='elim'){const w=[...d.querySelectorAll('.fo[data-v]')].filter(x=>x.dataset.v!==String(c.good)&&!x.disabled);const x=w[Math.floor(Math.random()*w.length)];if(x){x.disabled=true;x.classList.add('fx');}show(ba,'<b>💡 Aide</b> : une réponse fausse est barrée.');}else show(ba,'<b>💡 Aide</b><br>'+c.aide);};
+  if(bc)bc.onclick=()=>show(bc,'<b>📖 Cours</b><br>'+frx(c.cours));
+  if(ba)ba.onclick=()=>{if(c.aide==='elim'){const w=[...d.querySelectorAll('.fo[data-v]')].filter(x=>x.dataset.v!==String(c.good)&&!x.disabled);const x=w[Math.floor(Math.random()*w.length)];if(x){x.disabled=true;x.classList.add('fx');}show(ba,'<b>💡 Aide</b> : une réponse fausse est barrée.');}else show(ba,'<b>💡 Aide</b><br>'+frx(c.aide));};
   return d;}
 function add(n,gold){const p=PP();p.filStars=(p.filStars||0)+(gold?n*3:n);const t=today();if(p.filDay!==t){p.filDay=t;p.filN=0;}p.filN=(p.filN||0)+1;sv();}
 function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.dataset.v,ok=v===String(c.good);
@@ -226,7 +228,7 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   if(ok){F.ok++;F.combo++;F.best=Math.max(F.best,F.combo);add(c.hinted?1:1+(F.combo>=3?1:0)+(fast&&c.kind==='calc'?1:0),c.gold);
     if(F.combo===5||F.combo===10||F.combo%20===0)toast(`🔥 Série de ${F.combo} !`);else if(c.gold)toast('🌟 ×3 !');else if(fast&&c.kind==='calc')toast('⚡ Rapide !');}
   else{F.combo=0;}
-  const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?c.errs[v]+'<br><br>':'')+(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
+  const w=d.querySelector('.fw');w.innerHTML=(ok?'✅ ':'❌ ')+(!ok&&c.errs&&c.errs[v]?frx(c.errs[v])+'<br><br>':'')+frx(c.why||'');w.classList.add('on');d.querySelector('.fsw').classList.add('on');
   const hi=d.querySelector('.fhi');if(hi)hi.style.display='none';const hr=d.querySelector('.fhr');if(hr)hr.remove();
   d.querySelectorAll('.fin>.fo').forEach(x=>{if(!x.classList.contains('ok')&&!x.classList.contains('ko'))x.style.display='none';});
   if(window.math)math(w);fit(d);fitV(d);bar();
