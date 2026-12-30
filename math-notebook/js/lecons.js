@@ -701,6 +701,104 @@ LECONS.push({id:'geom',icon:'🦠',title:'Suite géométrique et exponentielle',
  ]});
 window.lecItems.qTerme=qTerme;window.lecItems.qRaison=qRaison;window.lecItems.qSensG=qSensG;
 
+/* =================== LOI BINOMIALE : compter les chemins, voir l'histogramme bouger =================== */
+const Cnk=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);};
+const bpk=(n,p,k)=>Cnk(n,k)*p**k*(1-p)**(n-k);
+/* histogramme de B(n ; p) : barres k = 0…n, barres « hl » en orange */
+function binFig(n,p,o={}){
+  const W=320,H=o.h||210,pl=12,pr=12,pt=16,pb=22,P=[...Array(n+1)].map((_,k)=>bpk(n,p,k)),top=(o.ymax||Math.max(...P))*1.12,bw=(W-pl-pr)/(n+1);
+  const X=k=>pl+bw*k+bw/2,Y=y=>H-pb-y/top*(H-pt-pb),hl=o.hl||[];let s='';
+  P.forEach((v,k)=>{const on=hl.includes(k);s+=`<rect x="${(X(k)-bw*.4).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw*.8).toFixed(1)}" height="${Math.max(0,H-pb-Y(v)).toFixed(1)}" rx="2" fill="${on?'#f97316':(o.col||'#2563eb')}" fill-opacity="${on?.95:.7}"/>`;
+    if(n<=12&&o.vals)s+=`<text x="${X(k)}" y="${Math.max(pt,Y(v)-4)}" font-size="9.5" font-weight="800" fill="${on?'#c2410c':'#1e3a8a'}" text-anchor="middle">${TXT(Math.round(v*1000)/1000)}</text>`;
+    if(n<=20||k%5===0)s+=`<text x="${X(k)}" y="${H-pb+14}" font-size="${n>20?9:10}" font-weight="700" fill="#8b86a3" text-anchor="middle">${k}</text>`;});
+  if(o.mean){const m=n*p;s+=`<line x1="${X(m)}" y1="${pt-4}" x2="${X(m)}" y2="${H-pb}" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${Math.min(W-30,Math.max(30,X(m)))}" y="${pt+4}" font-size="11" font-weight="900" fill="#16a34a" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">E = ${TXT(Math.round(m*100)/100)}</text>`;}
+  s+=`<line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="${INK}" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+window.binFig=binFig;
+/* les 2ⁿ résultats possibles (P = succès), ceux qui ont k succès en orange */
+function cheminsFig(n,k){const L=[];for(let m=0;m<2**n;m++){const t=[...Array(n)].map((_,i)=>m>>(n-1-i)&1?'P':'F').join('');L.push(t);}
+  const cols=n<=3?4:4,W=320,cw=W/cols,rh=34,H=Math.ceil(L.length/cols)*rh+6;let s='';
+  L.forEach((t,i)=>{const on=t.split('').filter(c=>c==='P').length===k,x=(i%cols)*cw+6,y=Math.floor(i/cols)*rh+4;
+    s+=`<rect x="${x}" y="${y}" width="${cw-12}" height="${rh-8}" rx="8" fill="${on?'#ffedd5':'#f1f5f9'}" stroke="${on?'#f97316':'#cbd5e1'}" stroke-width="${on?2.5:1}"/><text x="${x+(cw-12)/2}" y="${y+18}" font-size="14" font-weight="900" fill="${on?'#c2410c':'#94a3b8'}" text-anchor="middle" letter-spacing="2">${t}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;}
+const FR=(a,b)=>{const g=(x,y)=>y?g(y,x%y):x,d=g(a,b);return b/d===1?String(a/d):`\\dfrac{${a/d}}{${b/d}}`;};
+
+/* Q1 : l'espérance n × p */
+function qEsp(){
+  const [n,p,ctx]=pk([[20,.5,'On lance 20 fois une pièce équilibrée. X compte les Pile.'],[60,1/6,'On lance 60 fois un dé. X compte les 6.'],[50,.2,'Un tireur touche la cible 1 fois sur 5. Il tire 50 fois ; X compte les tirs réussis.'],[200,.1,'10 % des graines ne germent pas. On en sème 200 ; X compte celles qui ne germent pas.'],[30,.3,'Un QCM : 30 questions ; un élève a 30 % de chances de répondre juste à chacune. X compte ses bonnes réponses.']]),E=Math.round(n*p);
+  const ps=p===1/6?'1/6':TXT(p);
+  const it=item(`${ctx} Combien de succès obtient-on en moyenne, c'est-à-dire combien vaut l'espérance $E(X)$ ?`,String(E),[String(Math.round(n*(1-p))),String(Math.round(n*p*(1-p)*100)/100).replace('.',','),String(n)],
+    [['La loi',`n = ${n} essais indépendants, succès de probabilité p = ${ps} : X suit la loi binomiale B(${n} ; ${ps})`],
+     ['La formule','E(X) = n × p'],['On calcule',`${n} × ${ps} = ${E}`],
+     ['Sur le dessin',`les barres se regroupent autour de ${E}.`+binFig(n,p,{mean:true,h:170})]],
+    ['Multiplie le nombre d\'essais par la probabilité de succès.','E(X) = n × p.'],null,{ans:E},
+    'Si X suit B(n ; p), alors E(X) = n × p : en moyenne, la proportion p des n essais réussit.');
+  it.errs=['Ça, c\'est le nombre moyen d\'échecs : n × (1 − p).','Ça, c\'est la variance n × p × (1 − p), pas l\'espérance.','On ne réussit pas tous les essais : il faut multiplier par p.'];return it;
+}
+/* Q2 : P(X = k) en comptant les chemins (pièce équilibrée) */
+function qProbaK(){
+  const n=pk([3,4]),k=rnd(1,n-1),c=Cnk(n,k),T=2**n;
+  const it=item(`On lance ${n} fois une pièce équilibrée. Quelle est la probabilité d'obtenir exactement ${k} Pile ?`,FR(c,T),[FR(1,T),FR(k,n),FR(c,n)],
+    [['Tous les résultats',`${n} lancers à 2 issues : 2${'⁰¹²³⁴'[n]} = ${T} résultats, tous de probabilité 1/${T}`],
+     ['Ceux qui ont '+k+' Pile',`il y en a C(${n} ; ${k}) = ${c} (en orange)`+cheminsFig(n,k)],
+     ['Donc',`$P(X=${k})=${c}\\times\\dfrac{1}{${T}}=${FR(c,T)}$`]],
+    ['Écris tous les résultats possibles (PPF, PFP…) et compte ceux qui ont '+k+' Pile.','Chaque résultat a la même probabilité 1/'+T+'.'],null,null,
+    'P(X = k) = C(n ; k) × pᵏ × (1 − p)ⁿ⁻ᵏ : nombre de chemins avec k succès × probabilité d\'un chemin.');
+  it.errs=['Ça, c\'est la probabilité d\'UN seul chemin. Il y en a '+c+' qui donnent '+k+' Pile.','La proportion '+k+'/'+n+' n\'est pas une probabilité de la loi binomiale.','Il faut diviser par le nombre total de résultats, '+T+', pas par '+n+'.'];return it;
+}
+/* Q3 : au moins un succès = 1 − aucun */
+function qAuMoins(){
+  const [p,n]=pk([[.1,2],[.1,3],[.5,3],[.2,2],[.5,2],[.3,2]]),q=1-p,v=Math.round((1-q**n)*1000)/1000;
+  const it=item(`Un ticket à gratter est gagnant avec une probabilité de ${TXT(p)}. On en achète ${n}. Quelle est la probabilité d'avoir au moins un ticket gagnant ?`,TXT(v),[TXT(Math.round(n*p*1000)/1000),TXT(Math.round(p**n*1000)/1000),TXT(Math.round(q**n*1000)/1000)],
+    [['Le contraire de « au moins un »','c\'est « aucun » : tous les tickets perdants'],
+     ['Aucun gagnant',`chaque ticket perd avec la probabilité 1 − ${TXT(p)} = ${TXT(q)}, et les tickets sont indépendants : ${TXT(q)}${'⁰¹²³'[n]} = ${TXT(Math.round(q**n*1000)/1000)}`],
+     ['Donc',`P(au moins un) = 1 − ${TXT(Math.round(q**n*1000)/1000)} = ${TXT(v)}`]],
+    ['Calcule plutôt la probabilité qu\'aucun ticket ne gagne.','Au moins un = 1 − aucun.'],null,null,
+    'P(X ≥ 1) = 1 − P(X = 0) = 1 − (1 − p)ⁿ.');
+  it.errs=['On n\'additionne pas : avec beaucoup de tickets, n × p dépasserait 1. On passe par « aucun ».','Ça, c\'est la probabilité que TOUS les tickets gagnent.','Ça, c\'est la probabilité qu\'aucun ne gagne : il faut faire 1 moins ce nombre.'];return it;
+}
+
+LECONS.push({id:'binom',icon:'🎯',title:'La loi binomiale',lv:'Tle · probabilités',color:'#2563eb',
+ sum:'Compte les chemins, puis bouge n et p : l\'histogramme se déplace et s\'étale.',
+ build:()=>[
+  {kind:'hook',fig:binFig(10,.5,{h:170}),html:`<p>On répète la même expérience plusieurs fois, sans qu'un essai influence les autres : 10 lancers de pièce, 50 tirs au but, 200 graines semées…</p><p>Chaque essai est un <b>succès</b> ou un <b>échec</b>. Combien de succès va-t-on obtenir ? Le nombre de succès X suit une <b>loi binomiale</b>. Voyons sa forme. 🎯</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · compter les chemins. 3 lancers de pièce : P = Pile, F = Face. Les 8 résultats ont la même probabilité, $\\dfrac18$.',mount:mSlider({
+    sliders:[{id:'k',label:'Pile',min:0,max:3,val:0,col:'#f97316'}],
+    draw:v=>cheminsFig(3,v.k),
+    read:v=>`${v.k} Pile : ${Cnk(3,v.k)} chemin${Cnk(3,v.k)>1?'s':''} sur 8<br>$P(X=${v.k})=\\dfrac{${Cnk(3,v.k)}}{8}$`,
+    task:'🎯 Trouve un nombre de Pile qui a le plus de chemins.',goal:v=>v.k===1||v.k===2,got:'3 chemins sur 8 !',
+    help:'Fais défiler 0, 1, 2, 3 et compte les cases orange.',helpAt:5,
+    win:`1 Pile ou 2 Pile : 3 chemins chacun, donc probabilité $\\dfrac38$. Le nombre de chemins avec $k$ succès parmi $n$ essais s'appelle le <b>coefficient binomial</b> $\\binom{n}{k}$ : ici $\\binom31=\\binom32=3$.`})},
+  {kind:'play',text:'Étape 2 sur 4 · la probabilité de succès $p$. On fait $n=10$ essais. Chaque barre donne $P(X=k)$.',mount:mSlider({
+    sliders:[{id:'p',label:'p',min:.1,max:.9,step:.1,val:.3,col:'#2563eb'}],
+    draw:v=>{const P=[...Array(11)].map((_,k)=>bpk(10,v.p,k)),m=P.indexOf(Math.max(...P));return binFig(10,v.p,{hl:[m],vals:false,ymax:.4,h:200});},
+    read:v=>`$p=${TEX(v.p)}$ · barre la plus haute : <b style="color:#ea580c">k = ${(()=>{const P=[...Array(11)].map((_,k)=>bpk(10,v.p,k));return P.indexOf(Math.max(...P));})()}</b>`,
+    task:'🎯 Amène la plus haute barre (orange) sur k = 8.',goal:v=>Math.abs(v.p-.8)<1e-9,got:'Le sommet est sur 8 !',
+    help:'Pour réussir environ 8 essais sur 10, il faut réussir environ 8 fois sur 10 : p = …',helpAt:6,
+    win:`Avec $p=0{,}8$, on réussit en moyenne $10\\times0{,}8=8$ essais : c'est l'<b>espérance</b> $E(X)=np$. Quand $p$ grandit, tout l'histogramme glisse vers la droite.`})},
+  {kind:'play',text:'Étape 3 sur 4 · le nombre d\'essais $n$. La pièce est équilibrée : $p=0{,}5$.',mount:mSlider({
+    sliders:[{id:'n',label:'n',min:5,max:40,step:5,val:5,col:'#16a34a'}],
+    draw:v=>binFig(v.n,.5,{mean:true,h:200}),
+    read:v=>`$E(X)=${v.n}\\times0{,}5=${TEX(v.n/2)}$ · écart type $\\sqrt{np(1-p)}\\approx${TEX(Math.round(Math.sqrt(v.n/4)*100)/100)}$`,
+    task:'🎯 Règle n pour que l\'espérance (la ligne verte) vaille 15.',goal:v=>v.n===30,got:'E = 15 !',
+    help:'E = n × 0,5 : il faut n = 2 × 15.',helpAt:5,
+    win:`$30\\times0{,}5=15$ ✅ Plus $n$ est grand, plus l'histogramme s'élargit et prend une forme de <b>cloche</b>, centrée sur $np$. Son étalement se mesure avec l'écart type $\\sqrt{np(1-p)}$.`})},
+  {kind:'play',text:'Étape 4 sur 4 · « au moins un ». Un ticket est gagnant avec la probabilité 0,2. On achète $n$ tickets.',mount:mSlider({
+    sliders:[{id:'n',label:'tickets',min:1,max:10,val:1,col:'#f97316'}],
+    draw:v=>binFig(v.n,.2,{hl:[...Array(v.n)].map((_,i)=>i+1),vals:v.n<=6,ymax:.82,h:200}),
+    read:v=>`P(au moins un gagnant) $=1-0{,}8^{${v.n}}\\approx$ <b style="color:#ea580c">${TXT(Math.round((1-.8**v.n)*1000)/1000)}</b>`,
+    task:'🎯 Combien de tickets faut-il pour avoir plus d\'une chance sur deux de gagner au moins une fois ?',goal:v=>v.n>=4,got:'Plus de 0,5 !',
+    help:'Regarde quand le nombre orange dépasse 0,5.',helpAt:6,
+    win:`Avec 3 tickets : $1-0{,}8^3=0{,}488$, pas encore. Avec <b>4</b> : $1-0{,}8^4\\approx0{,}59$. Le calcul passe par le contraire : « au moins un » = 1 − « aucun », et $P(X=0)=0{,}8^n$ (la barre bleue de gauche).`})},
+  {kind:'rule',id:'lec-binom',noAlbum:true,num:'🎯',title:'La loi binomiale B(n ; p)',fig:binFig(10,.3,{mean:true,h:170}),
+   html:`<div class="legend"><div>$n$ essais indépendants, chacun réussi avec la probabilité $p$ : le nombre de succès $X$ suit $\\mathcal B(n\\,;p)$.</div><div>$P(X=k)=\\binom{n}{k}\\,p^k(1-p)^{n-k}$ : nombre de chemins × probabilité d'un chemin.</div><div>$E(X)=np$ ; écart type $\\sqrt{np(1-p)}$.</div><div>Au moins un succès : $1-(1-p)^n$.</div></div><p class="muted" style="margin-top:8px">Un essai à deux issues s'appelle une épreuve de Bernoulli, du nom de Jacques Bernoulli (Ars Conjectandi, 1713). Sur le dessin : $\\mathcal B(10\\,;0{,}3)$, d'espérance 3.</p>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qEsp()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qProbaK()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qAuMoins()},
+ ]});
+window.lecItems.qEsp=qEsp;window.lecItems.qProbaK=qProbaK;window.lecItems.qAuMoins=qAuMoins;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}

@@ -440,7 +440,7 @@ function home(){if(typeof gymBtn==='function')gymBtn();
     go.innerHTML=`<span class="go-k">▶ Continuer l'aventure</span><span class="go-t">${advTxt} <span class="go-a">→</span></span><span class="go-s">≈ 4 min · ${nx&&!nx.boss?nx.c.label:'à toi de jouer'}</span>`;go.onclick=adv;
   }
   const dailyDone=st.daily===dayStr(new Date());
-  const started=CH.filter(c=>chapProgress(c)>0);const dc=(started.length?started:CH)[new Date().getDate()%((started.length?started:CH).length)];
+  const started=CH.filter(c=>chapProgress(c)>0);let pool=started;if(!pool.length){let cid=null;try{cid=typeof current==='function'&&current();}catch(e){}const cc=cid&&CH.find(c=>c.notions.some(n=>n.id===cid));pool=cc?CH.filter(c=>c.group===cc.group):[CH[0]];}const dc=pool[new Date().getDate()%pool.length];
   $('daily').innerHTML=dailyDone?`⚡ Défi éclair du jour réussi ✓`:`⚡ <b>Défi éclair du jour</b> · ${dc.label} · XP ×2`;
   $('daily').onclick=()=>startSpeed(dc,!dailyDone);
   const xpN=lvlOf(st.xp)*100-st.xp,left=(BANK.q||[]).length?reserveLeft():0;

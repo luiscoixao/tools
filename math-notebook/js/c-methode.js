@@ -126,7 +126,7 @@ function startLesson(){
     const pool=rest.sort(()=>Math.random()-.5);[0,1,2,3].forEach(g=>{pool.filter(x=>grp(x)===g).slice(0,Math.max(0,quota[g]-ids.filter(y=>grp(y)===g).length)).forEach(x=>{if(ids.length<10)ids.push(x);});});
     pool.forEach(x=>{if(ids.length<10&&!ids.includes(x))ids.push(x);});
     ids.sort(()=>Math.random()-.5);const q=ids.slice(0,10).map(reviewItem);
-    openSession({mode:'practice',title:'Révisions',icon:'🔁',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+    openSession({mode:'practice',title:'Révisions',icon:'🔁',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;M().sessDay=new Date().toDateString();save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
     S.adaptive=true;S.lean=true;S.lesson=null;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
     S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));S.acqNow=[];S.onItem=onItemL;return;}
   /* séance sobre : uniquement des exercices (effet de renversement de l'expertise : pour quelqu'un qui a
@@ -139,7 +139,7 @@ function startLesson(){
   const mine=soloBlock(id,nNew),rv=revs.map(reviewItem);
   // la notion du jour d'abord (2 exercices), puis on alterne avec les rappels
   q.push(...mine.slice(0,2));const a=mine.slice(2);let j=0;while(a.length||j<rv.length){if(j<rv.length)q.push(rv[j++]);if(a.length)q.push(a.shift());if(j<rv.length&&a.length===0)while(j<rv.length)q.push(rv[j++]);}
-  openSession({mode:'practice',title:'Séance du jour',icon:'📘',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;M().intro[id]=1;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+  openSession({mode:'practice',title:'Séance du jour',icon:'📘',color:'#7c3aed',queue:q,onEnd:()=>{M().nSess++;M().sessDay=new Date().toDateString();M().intro[id]=1;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lesson=id;S.lean=true;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
   S.acqNow=[];S.onItem=onItemL;
@@ -241,7 +241,7 @@ startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficul
   if(!list.length&&!q.length){toast('Rien à revoir pour l\'instant 👍');return;}
   if(!q.length){p.diff=[];save();return;}
   openSession({mode:'practice',title:list.length?'Difficultés':'Entraînement varié',icon:'🩹',color:'#dc2626',queue:q,
-    onEnd:()=>{const P=M();if(forced)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+    onEnd:()=>{const P=M();P.sessDay=new Date().toDateString();if(forced)P.diffLock=P.nSess;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lean=true;S.diffMode=true;S.lesson=null;S.remedied=new Proxy({},{get:()=>1});S.acqNow=[];
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
   S.onItem=(s,ok)=>{if(s.cnt)return;s.cnt=1;const P=M();if(!s.dkey){setTimeout(save,0);return;}
@@ -267,7 +267,7 @@ function startFund(){const p=M();p.fund=p.fund||{};const now=Date.now();
     let c=[];for(let i=0;i<L;i++)if(!f.u.includes(i))c.push(i);if(!c.length){f.u=[];c=[...Array(L).keys()];}
     const i=pick(c);f.u.push(i);f.t=now;p.fund[id]=f;
     return {kind:'item',nid:id,label:'🧱 Fondamentaux · '+n.title+' ('+PARC[LV(id)].t+')',it:seqItem(id,i),review:true};});
-  openSession({mode:'practice',title:'Révision des fondamentaux',icon:'🧱',color:'#0f766e',queue:q,onEnd:()=>{M().nSess++;save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
+  openSession({mode:'practice',title:'Révision des fondamentaux',icon:'🧱',color:'#0f766e',queue:q,onEnd:()=>{M().nSess++;M().sessDay=new Date().toDateString();save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lean=true;S.fund=true;S.lesson=null;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
   S.ids=[...new Set(ids)];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));S.acqNow=[];S.onItem=onItemL;}
 const _toastM=toast;toast=function(t){if(S&&S.lean&&!/mémoire|enregistr/i.test(t))return;_toastM(t);};
@@ -278,7 +278,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
   const due=typeof diffDue==='function'&&diffDue(),revs=dueReviews(3).length;
   if(due){go.onclick=startLesson;return;}
   if(fundDue()){go.innerHTML=`<span class="go-k">🧱 Toutes les 10 séances</span><span class="go-t">Révision des fondamentaux <span class="go-a">→</span></span><span class="go-s">10 exercices sur 10 notions de base différentes</span>`;go.onclick=startLesson;return;}
-  go.innerHTML=`<span class="go-k">▶ Ma séance du jour · ${id?PARC[LV(id)].t.replace(' spécialité',''):''}</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
+  const dn=p.sessDay===new Date().toDateString();go.innerHTML=`<span class="go-k">${dn?'✅ Faite · encore une ?':'▶ Ma séance du jour'} · ${id?PARC[LV(id)].t.replace(' spécialité',''):''}</span><span class="go-t">${id?NOT(id).n.title:'Révisions'} <span class="go-a">→</span></span>`;
   go.onclick=startLesson;
   const lb=$('lvbar');if(lb){const SH={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
     const dif=new Set((p.diff||[]).map(d=>d.id));
