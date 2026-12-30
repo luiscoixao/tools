@@ -164,7 +164,15 @@ const KCOURS={
  estim:'Ordre de grandeur : arrondis chaque nombre à un chiffre significatif, calcule, garde la puissance de 10. Repères : 2¹⁰ ≈ 10³ ; π ≈ 3 ; 1 an ≈ 3 × 10⁷ s ; 1 jour ≈ 10⁵ s.',
  graph:'x² : parabole ∪ de sommet (0 ; 0). −x² : parabole ∩. x³ : monte toujours, passe par (0 ; 0). √x et ln x : seulement à droite de l\'axe vertical (ln passe par (1 ; 0)). 1/x : deux branches. eˣ : toujours au-dessus de l\'axe, passe par (0 ; 1). ax + b : une droite.'};
 const KAIDE={geo:'Repère sur la figure ce qui est connu et ce qu\'on cherche, puis choisis la règle qui les relie (Pythagore, Thalès, somme des angles, aire…).',vf:'Teste la phrase sur des exemples simples (0, 1, −1, 2, 1/2…). Un seul contre-exemple suffit à la rendre fausse.',cmp:'Donne une valeur approchée de chacun des deux nombres, puis compare-les.'};
-function prep(c){if(['curio','pause','speed'].includes(c.kind))return;
+/* la classe, affichée sur chaque carte */
+const SHL={'6e':'6e','5e':'5e','4e':'4e','3e':'3e','Seconde':'2de','Première spécialité':'1re','Terminale spécialité':'Tle','Licence 1':'L1'};
+function lvlOf(id){try{const i=PARC.findIndex(s=>s.units.some(u=>u.n.includes(id)));if(i>=0)return SHL[PARC[i].t]||PARC[i].t;}catch(e){}
+  const c=CH.find(c=>c.notions.some(n=>n.id===id));if(!c)return '';const g=c.group||'';return /Licence/.test(g)?'L1':/Terminale/.test(g)?'Tle':/Première/.test(g)?'1re':/Seconde/.test(g)?'2de':'Collège';}
+const GEOLV=[[/hypoténuse|diagonale|angle droit/i,'4e'],[/parallèle à \(BC\)|\(MN\)/i,'3e'],[/angle au centre|inscrit/i,'3e'],[/polygone/i,'4e'],[/deux droites horizontales sont parallèles|alternes|correspondants/i,'5e'],[/deux angles mesurent|triangle.*angles/i,'5e'],[/disque|aire exacte/i,'5e'],[/cercle a un rayon|longueur/i,'6e'],[/pavé|volume/i,'6e'],[/aire de ce triangle|base .* hauteur/i,'5e']];
+const KLV={calc:'6e',pct:'4e',proba:'3e',estim:'4e',graph:'Lycée'};
+function classe(c){if(c.kind==='defi'&&c.nid)return lvlOf(c.nid);if(c.kind==='prog')return '';if(c.kind==='geo'){const t=String(c.q).replace(/<svg[\s\S]*?<\/svg>/g,'');const m=GEOLV.find(x=>x[0].test(t));return m?m[1]:'Collège';}return KLV[c.kind]||'Tous niveaux';}
+function prep(c){if(['pause','speed'].includes(c.kind))return;{const L=classe(c);if(L&&c.tag&&!/^\S+\s*(6e|5e|4e|3e|2de|1re|Tle|L1)\b/.test(c.tag))c.tag=c.tag.replace(/^(\S+)\s*/,`$1 ${L} · `);}
+  if(c.kind==='curio')return;
   if(c.kind==='graph'){c.aide=c.hint;c.cours=KCOURS.graph;return;}
   if(c.kind==='calc'&&String(c.hint||'').replace(/<[^>]+>/g,'').length<45){const q=String(c.q),h0=c.hint?c.hint+'<br>':'';c.hint=h0+/÷/.test(q)?'Diviser, c\'est chercher combien de fois le diviseur tient : 70 ÷ 5 → 5 × 14 = 70. Astuce : ÷ 5 = × 2 puis ÷ 10.':/×/.test(q)?'Décompose : 9 × 25 = 9 × 100 ÷ 4 ; 14 × 6 = 10 × 6 + 4 × 6. × 5 = × 10 puis ÷ 2 ; × 9 = × 10 moins une fois ; × 11 = × 10 plus une fois.':/−/.test(q)?'Soustraire : enlève d\'abord les dizaines, puis les unités (83 − 27 = 83 − 20 − 7), ou compense (83 − 29 = 83 − 30 + 1).':'Additionner : ajoute d\'abord les dizaines, puis les unités (47 + 38 = 47 + 30 + 8), ou compense (47 + 39 = 47 + 40 − 1).';}
   c.cours=String(c.hint||KCOURS[c.kind]||'').replace(/^Donne une valeur approchée de chacun\. /,'');
