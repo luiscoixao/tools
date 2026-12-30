@@ -177,8 +177,9 @@ const sigOf=c=>(c.kind+'|'+(c.tag||'')+'|'+String(c.q||c.title||'').replace(/<sv
 const themeOf=c=>{if(['pause','speed','curio','hist','rep'].includes(c.kind))return '';const t=String(c.tag||'')+' '+String(c.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'');const m=THEMES.find(x=>x[1].test(t));return m?m[0]:'';};
 function next(){const p=PP();p.filSig=p.filSig||[];F.th=F.th||[];let c=null;
   for(let k=0;k<10;k++){const sv0=[F.n,F.last];c=next0();if(c.kind==='pause'||c.kind==='speed')break;const sg=sigOf(c),th=themeOf(c);
-    if(k<9&&(p.filSig.includes(sg)||(th&&F.th.slice(-7).includes(th)))){F.n=sv0[0];F.last=sv0[1];continue;}
-    p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);F.th.push(th);break;}
+    const qx=String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').slice(0,90);p.filQ=p.filQ||[];
+    if(k<9&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(-7).includes(th)))){F.n=sv0[0];F.last=sv0[1];continue;}
+    p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);p.filQ.push(qx);if(p.filQ.length>400)p.filQ.splice(0,p.filQ.length-400);F.th.push(th);break;}
   return c;}
 function next0(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
@@ -263,8 +264,9 @@ function fitV(d){const f=d.querySelector('.fin');if(!f)return;d.classList.remove
 function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
 function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);requestAnimationFrame(()=>{fit(el);fitV(el);});}}
 let obs;
-function onShow(el){const i=+el.dataset.i,c=F.cards[i];if(!c)return;if(i>=F.cards.length-3)more(4);
+function onShow(el){const i=+el.dataset.i,c=F.cards[i];if(!c)return;if(!el.dataset.done)try{fit(el);fitV(el);}catch(e){}   /* on réajuste au moment où la carte s'affiche : polices et formules sont alors chargées */if(i>=F.cards.length-3)more(4);
   if(c.timer&&!c.t0&&!el.dataset.done){c.t0=Date.now();const bar=el.querySelector('.ftm i');if(bar){bar.style.transition=`width ${c.timer}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='0%'));}}}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{document.querySelectorAll('#fil .fc:not([data-done])').forEach(el=>{try{fit(el);fitV(el);}catch(e){}});});
 window.openFil=function(){if(!document.getElementById('filcss')){const s=document.createElement('style');s.id='filcss';s.textContent=CSS;document.head.appendChild(s);}
   F={n:0,cards:[],done:0,ok:0,combo:0,best:0,last:null};
   const box=document.createElement('div');box.id='fil';document.body.appendChild(box);const b=document.createElement('div');b.id='filbar';document.body.appendChild(b);
