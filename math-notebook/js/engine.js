@@ -13,7 +13,7 @@ function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilte
     if(!ch)return;const sp=document.createElement('span');sp.innerHTML=h;n.parentNode.replaceChild(sp,n);});}
 function math(el){supTxt(el);if(el&&window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,preProcess:m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/−/g,'-')});}catch(e){}}if(window.renderMathInElement)nbTypo(el);}
 /* guillemets et ponctuation haute : espace insécable, pour que « ou ? ne partent jamais seuls à la ligne */
-function nbTypo(el){if(!el||!el.nodeType)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/« | [»?!:;]/.test(n.data))continue;const p=n.parentNode;if(p&&p.closest&&p.closest('.katex,script,style,textarea'))continue;n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1');}}
+function nbTypo(el){if(!el||!el.nodeType)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/« | [»?!:;]|\d \d{3}(?!\d)/.test(n.data))continue;const p=n.parentNode;if(p&&p.closest&&p.closest('.katex,script,style,textarea'))continue;n.data=n.data.replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1').replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0');}}
 function loadScript(srcs,cb){const s=document.createElement('script');s.src=srcs[0];s.onload=cb;s.onerror=()=>{if(srcs.length>1)loadScript(srcs.slice(1),cb);};document.head.appendChild(s);}
 function startKatex(){
   const J='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/',U='https://unpkg.com/katex@0.16.11/dist/';

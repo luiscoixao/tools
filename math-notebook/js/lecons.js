@@ -482,6 +482,124 @@ LECONS.push({id:'lgn',icon:'🪙',title:'La loi des grands nombres',lv:'2de · p
  ]});
 window.lecItems.qFreq=qFreq;window.lecItems.qPrev=qPrev;window.lecItems.qFluct=qFluct;
 
+/* =================== AIRE SOUS LA COURBE : des rectangles de plus en plus fins =================== */
+/* dessin : courbe f, zone colorée entre a et b (vert au-dessus de l'axe, rouge en dessous), rectangles [x, largeur, hauteur, couleur, contour seul], étiquettes */
+function aireFig(f,o={}){
+  const W=320,H=o.h||240,p=16,x0=o.x0??-.5,x1=o.x1??3.5,y0=o.y0??-1,y1=o.y1??9;
+  const X=x=>p+(x-x0)/(x1-x0)*(W-2*p),Y=y=>H-p-(y-y0)/(y1-y0)*(H-2*p),ys=o.ys||((y1-y0)>10.5?2:1),xs=o.xs||1;
+  let s='';const H0='paint-order="stroke" stroke="#fff" stroke-width="3"';
+  for(let x=Math.ceil(x0/xs)*xs;x<=x1;x+=xs)s+=`<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="#eeecf5"/>`;
+  for(let y=Math.ceil(y0/ys)*ys;y<=y1;y+=ys)s+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#eeecf5"/>`;
+  if(o.zone){const [a,b]=o.zone,N=120;
+    for(const sg of [1,-1]){let d=`M${X(a).toFixed(1)} ${Y(0).toFixed(1)}`;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=f(x);d+=`L${X(x).toFixed(1)} ${Y(sg>0?Math.max(0,y):Math.min(0,y)).toFixed(1)}`;}d+=`L${X(b).toFixed(1)} ${Y(0).toFixed(1)}Z`;
+      s+=`<path d="${d}" fill="${sg>0?'#16a34a':'#e11d48'}" fill-opacity=".28" stroke="none"/>`;}}
+  (o.rects||[]).forEach(([x,w,h,col,line])=>{const ya=Y(Math.max(0,h)),yb=Y(Math.min(0,h));
+    s+=`<rect x="${X(x).toFixed(1)}" y="${ya.toFixed(1)}" width="${(X(x+w)-X(x)).toFixed(1)}" height="${Math.max(0,yb-ya).toFixed(1)}" fill="${line?'none':col}" fill-opacity="${line?0:.55}" stroke="${col}" stroke-width="${line?2:1.2}"/>`;});
+  let lab='';
+  if(y0<=0&&y1>=0){s+=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="${INK}" stroke-width="2"/>`;
+    for(let x=Math.ceil(x0/xs)*xs;x<x1;x+=xs)if(x&&x>x0)lab+=`<text x="${X(x)}" y="${Y(0)+13}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="middle" ${H0}>${TXT(x)}</text>`;}
+  if(x0<=0&&x1>=0){s+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="${INK}" stroke-width="2"/>`;
+    for(let y=Math.ceil(y0/ys)*ys;y<y1;y+=ys)if(y&&y>y0)lab+=`<text x="${X(0)-5}" y="${Y(y)+3.5}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="end" ${H0}>${TXT(y)}</text>`;}
+  let d='',pen=false;for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=f(x);if(!isFinite(y)||y<y0-.3||y>y1+.3){pen=false;continue;}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;}
+  s+=`<path d="${d}" fill="none" stroke="${o.col||'#059669'}" stroke-width="4" stroke-linecap="round"/>`;
+  (o.vl||[]).forEach(([x,col])=>s+=`<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 5"/>`);
+  s+=lab;
+  (o.labs||[]).forEach(([x,y,t,col])=>s+=`<text x="${Math.max(14,Math.min(W-14,X(x)))}" y="${Y(y)+4}" font-size="12.5" font-weight="900" fill="${col||INK}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+window.aireFig=aireFig;
+/* rectangles « gauche » (hauteur prise au bord gauche) et « droite » sur [a ; b] découpé en n */
+const rectsOf=(f,a,b,n,side,col,line)=>{const w=(b-a)/n,R=[];for(let k=0;k<n;k++){const x=a+k*w;R.push([x,w,f(side==='d'?x+w:x),col,line]);}return R;};
+const sumOf=(f,a,b,n,side)=>{const w=(b-a)/n;let t=0;for(let k=0;k<n;k++)t+=w*f(a+k*w+(side==='d'?w:0));return t;};
+const R2=v=>TXT(Math.round(v*100)/100);
+
+/* Q1 : additionner des rectangles de largeur 1 */
+function qRect(){
+  const m=pk([1,2]),c=rnd(0,2),n=pk([3,4]),f=x=>m*x+c,H=[...Array(n)].map((_,k)=>f(k)),tot=H.reduce((u,v)=>u+v,0);
+  const fx=m===1?'x':m+'x',fs=fx+(c?' + '+c:'');
+  const fig=lb=>aireFig(f,{rects:rectsOf(f,0,n,n,'g','#16a34a'),labs:lb?H.map((h,k)=>[k+.5,Math.max(h,0)/2+.15,TXT(h),'#166534']):[],x0:-.5,x1:n+.5,y0:-1,y1:f(n)+1,h:220});
+  const it=item(`Sous la courbe de $f(x)=${fs.replace(' + ','+')}$, on place ${n} rectangles de largeur 1 entre 0 et ${n}. Chaque rectangle a pour hauteur la valeur de $f$ à son bord gauche. Quelle est l'aire totale des rectangles ?`,String(tot),[String(tot+f(n)-f(0)),String(n*f(n))],
+    [['Les hauteurs',H.map((h,k)=>`f(${k}) = ${m===1?'':m+' × '}${k}${c?' + '+c:''} = ${h}`).join('<br>')],
+     ['Aire d\'un rectangle','largeur × hauteur, et la largeur vaut 1 : l\'aire de chaque rectangle est sa hauteur.'],
+     ['On additionne',`${H.join(' + ')} = ${tot}`],
+     ['Sur le dessin',`Les rectangles restent sous la courbe : ${tot} est un peu moins que l'aire exacte.`+fig(true)]],
+    ['Commence par calculer les hauteurs f(0), f(1), …','Avec une largeur 1, l\'aire d\'un rectangle égale sa hauteur.'],fig(false),{ans:tot},
+    'Aire d\'un rectangle = largeur × hauteur. Pour approcher l\'aire sous une courbe, on additionne les aires des rectangles.');
+  it.errs=['Ça, ce sont les rectangles pris au bord droit : ils dépassent de la courbe. Ici la hauteur se lit au bord gauche.','Ça, c\'est comme si tous les rectangles avaient la hauteur du plus grand, f('+n+').'];return it;
+}
+/* Q2 : l'aire exacte avec une primitive */
+function qPrim(){
+  const T=pk(['2x','3x2','x2','2x+1']);let a,b,F,fT,FT,fun;
+  if(T==='2x'){a=rnd(0,2);b=a+rnd(1,3);F=x=>x*x;fT='2x';FT='x^2';fun=x=>2*x;}
+  else if(T==='3x2'){a=pk([0,0,1]);b=a+pk([1,2]);F=x=>x**3;fT='3x^2';FT='x^3';fun=x=>3*x*x;}
+  else if(T==='x2'){a=0;b=3;F=x=>x**3/3;fT='x^2';FT='\\dfrac{x^3}{3}';fun=x=>x*x;}
+  else {a=0;b=rnd(1,3);F=x=>x*x+x;fT='2x+1';FT='x^2+x';fun=x=>2*x+1;}
+  const v=F(b)-F(a),Fs=x=>T==='2x'?`${x}^2`:T==='3x2'?`${x}^3`:T==='x2'?`\\dfrac{${x}^3}{3}`:`(${x}^2+${x})`;
+  const top=fun(b)+1;
+  return item(`Calcule l'aire exacte sous la courbe de $f(x)=${fT}$ entre $x=${a}$ et $x=${b}$, c'est-à-dire $\\displaystyle\\int_{${a}}^{${b}}${fT}\\,dx$.`,String(v),[String(F(b)),String(fun(b)-fun(a))],
+    [['Une primitive',`On cherche F avec F' = f : $F(x)=${FT}$ convient, car $F'(x)=${fT}$.`],
+     ['La règle','aire = F(b) − F(a) : la valeur en haut moins la valeur en bas.'],
+     ['On calcule',`$F(${b})-F(${a})=${Fs(b)}-${Fs(a)}=${F(b)}-${F(a)}=${v}$`],
+     ['Sur le dessin',aireFig(fun,{zone:[a,b],labs:[[(a+b)/2,fun((a+b)/2)/2.6,'aire = '+v,'#166534']],x0:-.5,x1:b+1,y0:-1,y1:top,ys:top>12?(top>24?5:2):1,h:210})]],
+    ['Trouve une fonction F dont la dérivée est f.','Puis calcule F('+b+') − F('+a+').'],null,{ans:v},
+    'L\'aire sous f ≥ 0 entre a et b vaut F(b) − F(a), où F est une primitive de f. Exemple : ∫₀² 2x dx = 2² − 0² = 4.');
+}
+/* Q3 : intégrale d'une droite qui passe sous l'axe : vert − rouge */
+function qSigne(){
+  const cc=pk([1,2,3]),bb=cc+pk([1,2,3]),f=x=>x-cc;            // f(x) = x − cc sur [0 ; bb]
+  const rouge=cc*cc/2,vert=(bb-cc)*(bb-cc)/2,v=vert-rouge,S=t=>TXT(t);
+  const it=item(`Combien vaut $\\displaystyle\\int_{0}^{${bb}}(x-${cc})\\,dx$ ? Aide-toi du dessin : la partie sous l'axe compte en négatif.`,S(v),[S(vert+rouge),S(rouge-vert),S(vert)],
+    [['Sous l\'axe (en rouge)',`De 0 à ${cc}, la droite est sous l'axe : un triangle de base ${cc} et de hauteur ${cc}. Aire = ${cc} × ${cc} ÷ 2 = ${S(rouge)}, comptée en négatif.`],
+     ['Au-dessus (en vert)',`De ${cc} à ${bb}, un triangle de base ${bb-cc} et de hauteur ${bb-cc}. Aire = ${bb-cc} × ${bb-cc} ÷ 2 = ${S(vert)}.`],
+     ['On fait le bilan',`vert − rouge = ${S(vert)} − ${S(rouge)} = ${S(v)}`+(v<0?' : il y a plus de rouge que de vert, l\'intégrale est négative.':v===0?' : les deux parties se compensent exactement.':'.')],
+     ['Vérification par une primitive',`$F(x)=\\dfrac{x^2}{2}-${cc===1?'':cc}x$ : $F(${bb})-F(0)=${S(bb*bb/2).replace(',','{,}')}-${cc*bb}=${S(v).replace(',','{,}').replace('−','-')}$ ✅`]],
+    ['Repère où la droite coupe l\'axe : en x = '+cc+'.','Calcule l\'aire de chaque triangle, puis fais vert − rouge.'],
+    aireFig(f,{zone:[0,bb],x0:-.5,x1:bb+.5,y0:-cc-.6,y1:Math.max(bb-cc,1)+.6,h:200}),null,
+    '∫ compte l\'aire au-dessus de l\'axe en positif et l\'aire sous l\'axe en négatif : intégrale = aire verte − aire rouge.');
+  it.errs=['Tu as additionné les deux aires : la partie rouge, sous l\'axe, compte en négatif.','Signe inversé : c\'est vert − rouge, pas rouge − vert.','Tu as oublié la partie rouge, sous l\'axe : elle compte en négatif.'];return it;
+}
+
+LECONS.push({id:'aire',icon:'🧱',title:'L\'aire sous la courbe',lv:'Tle · intégrales',color:'#059669',
+ sum:'Des rectangles de plus en plus fins se glissent sous la courbe : leur total devient l\'intégrale.',
+ build:()=>[
+  {kind:'hook',fig:aireFig(sq,{rects:rectsOf(sq,0,2,4,'g','#16a34a'),x0:-.4,x1:2.6,y0:-.6,y1:4.6,h:190}),
+   html:`<p>L'aire d'un rectangle, c'est facile : largeur × hauteur. Mais l'aire d'une forme <b>courbe</b> ?</p><p>L'idée : remplir la forme avec des rectangles, puis les rendre <b>de plus en plus fins</b>. Leur total se rapproche de l'aire exacte, qu'on appelle l'<b>intégrale</b>. Essaie. 🧱</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · des rectangles sous la courbe de $f(x)=x^2$, entre 0 et 2.',mount:mSlider({
+    sliders:[{id:'n',label:'rectangles',min:1,max:12,val:2,col:'#16a34a'}],
+    draw:v=>aireFig(sq,{rects:rectsOf(sq,0,2,v.n,'g','#16a34a'),x0:-.4,x1:2.6,y0:-.6,y1:4.6,h:220}),
+    read:v=>`${v.n} rectangle${v.n>1?'s':''} de largeur ${R2(2/v.n)} · aire totale <b style="color:#16a34a">${R2(sumOf(sq,0,2,v.n,'g'))}</b>`,
+    task:'🎯 Coupe plus fin, jusqu\'à ce que le total dépasse 2,3.',goal:v=>sumOf(sq,0,2,v.n,'g')>2.3,got:'Plus de 2,3 !',
+    help:'Pousse le curseur presque au maximum.',helpAt:8,
+    win:`Plus les rectangles sont <b>fins</b>, moins il reste de blanc sous la courbe : leur total grandit et se rapproche de l'aire exacte, sans jamais la dépasser.`})},
+  {kind:'play',text:'Étape 2 sur 4 · coincer l\'aire. En vert, les rectangles sous la courbe ; en orange, ceux qui la dépassent.',mount:mSlider({
+    sliders:[{id:'n',label:'rectangles',min:1,max:40,val:2,col:'#f97316'}],
+    draw:v=>aireFig(sq,{rects:rectsOf(sq,0,2,v.n,'d','#f97316',true).concat(rectsOf(sq,0,2,v.n,'g','#16a34a')),x0:-.4,x1:2.6,y0:-.6,y1:4.6,h:220}),
+    read:v=>`<b style="color:#16a34a">${R2(sumOf(sq,0,2,v.n,'g'))}</b> ≤ aire ≤ <b style="color:#ea580c">${R2(sumOf(sq,0,2,v.n,'d'))}</b> <br><small>écart entre les deux : ${R2(8/v.n)}</small>`,
+    task:'🎯 Coince l\'aire dans une fourchette d\'écart inférieur à 0,5.',goal:v=>8/v.n<.5,got:'L\'aire est coincée !',
+    help:'L\'écart vaut 8 ÷ (nombre de rectangles). Il en faut plus de 16.',helpAt:8,
+    win:`Les deux totaux se rapprochent du même nombre : $\\dfrac83\\approx2{,}67$. C'est l'aire exacte, l'<b>intégrale</b> de $x^2$ entre 0 et 2. On l'écrit $\\displaystyle\\int_0^2x^2\\,dx=\\dfrac83$.`})},
+  {kind:'play',text:'Étape 3 sur 4 · le raccourci. Toujours $f(x)=x^2$, de 0 jusqu\'à $b$. Sa primitive est $F(x)=\\dfrac{x^3}{3}$ (car $F\'(x)=x^2$).',mount:mSlider({
+    sliders:[{id:'b',label:'b',min:.5,max:3,step:.5,val:1,col:'#059669'}],
+    draw:v=>aireFig(sq,{zone:[0,v.b],vl:[[v.b,'#059669']],x0:-.4,x1:3.4,y0:-1,y1:9.5,h:230}),
+    read:v=>`aire $=F(${TEX(v.b)})-F(0)=$ <b style="color:#059669">${R2(v.b**3/3)}</b>`,
+    task:'🎯 Trouve b pour que l\'aire verte vaille exactement 9.',goal:v=>v.b===3,got:'Aire = 9 !',
+    help:'Il faut b³ ÷ 3 = 9, donc b³ = 27.',helpAt:6,
+    win:`$\\dfrac{3^3}{3}=\\dfrac{27}{3}=9$ ✅ Plus besoin de rectangles : l'aire entre $a$ et $b$ vaut <b>F(b) − F(a)</b>, avec $F$ une primitive de $f$.`})},
+  {kind:'play',text:'Étape 4 sur 4 · sous l\'axe. Ici $f(x)=x-1$, de 0 jusqu\'à $b$. Le vert compte en plus, le rouge en moins.',mount:mSlider({
+    sliders:[{id:'b',label:'b',min:.5,max:3,step:.5,val:.5,col:'#e11d48'}],
+    draw:v=>aireFig(x=>x-1,{zone:[0,v.b],vl:[[v.b,'#7c3aed']],x0:-.4,x1:3.4,y0:-1.6,y1:2.6,h:210}),
+    read:v=>{const r=Math.min(v.b,1)*(1+(1-Math.min(v.b,1)))/2,g=v.b>1?(v.b-1)**2/2:0;return `vert ${R2(g)} − rouge ${R2(r)} = <b style="color:#7c3aed">${R2(g-r)}</b>`;},
+    task:'🎯 Trouve b pour que l\'intégrale vaille 0 : autant de vert que de rouge.',goal:v=>v.b===2,got:'Les deux se compensent !',
+    help:'Le triangle rouge a une aire de 0,5. Il faut un triangle vert de la même taille.',helpAt:6,
+    win:`$\\displaystyle\\int_0^2(x-1)\\,dx=0$ : le triangle vert (0,5) compense le triangle rouge (0,5). Quand la courbe passe <b>sous l'axe</b>, l'intégrale compte cette aire <b>en négatif</b>.`})},
+  {kind:'rule',id:'lec-aire',noAlbum:true,num:'🧱',title:'L\'intégrale',fig:aireFig(sq,{zone:[0,2],rects:rectsOf(sq,0,2,8,'g','#16a34a'),x0:-.4,x1:2.6,y0:-.6,y1:4.6,h:190}),
+   html:`<div class="legend"><div>$\\displaystyle\\int_a^b f(x)\\,dx$ = l'aire sous la courbe entre $a$ et $b$ <span style="white-space:nowrap">(quand $f\\ge0$).</span></div><div>C'est la limite des sommes de rectangles, quand leur largeur tend vers 0.</div><div>Calcul exact : $\\displaystyle\\int_a^b f(x)\\,dx=F(b)-F(a)$, avec $F'=f$.</div><div>Sous l'axe, l'aire compte <b>en négatif</b>.</div></div><p class="muted" style="margin-top:8px">Le signe ∫ est un S allongé, celui de « somme » : Leibniz l'a choisi en 1675, car il voyait l'intégrale comme une somme d'une infinité de rectangles minuscules.</p>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qRect()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qPrim()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qSigne()},
+ ]});
+window.lecItems.qRect=qRect;window.lecItems.qPrim=qPrim;window.lecItems.qSigne=qSigne;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}
