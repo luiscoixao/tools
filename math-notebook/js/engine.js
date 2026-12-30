@@ -99,23 +99,27 @@ function renderItem(s,box,onAnswer){
   const H=hintsOf(s);let used=0;
   const head=`${s.img?`<div class="qimg">${s.img}</div>`:''}<div class="q">${s.q||''}</div>`;
   const GL=typeof glossFor==='function'?glossFor((s.q||'')+' '+(s.prop||'')):[];
-  box.innerHTML=head+(GL.length?`<div class="gl">${GL.map(g=>`<button class="glc keep" data-g="${GLOSS.indexOf(g)}">❓ ${g[1]}</button>`).join('')}</div>`:'')+`<div class="hints"></div><div class="zone"></div>`+
-    `<div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮 Calculatrice</button>':''}<button class="hintbtn" id="hb">💡 Coup de pouce</button><button class="solbtn" id="sb">🔍 Solution</button>${s.idk?'<button class="idk" id="idkb">🤷 Je ne sais pas</button>':''}</div>`;
+  /* deux boutons sous l'énoncé : 📖 Cours (l'essentiel, court) et 💡 Aide (indice, puis méthode, puis solution) */
+  box.innerHTML=head+(GL.length?`<div class="gl">${GL.map(g=>`<button class="glc keep" data-g="${GLOSS.indexOf(g)}">❓ ${g[1]}</button>`).join('')}</div>`:'')+
+    `<div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮</button>':''}</div><div class="hints"></div><div class="zone"></div>`+
+    (s.idk?'<div class="hrow"><button class="idk" id="idkb">🤷 Je ne sais pas</button></div>':'');
   if(box.querySelector('#calcb'))box.querySelector('#calcb').onclick=()=>calcSheet(s.type==='input');
-  const zone=box.querySelector('.zone'),hz=box.querySelector('.hints'),hb=box.querySelector('#hb'),sb=box.querySelector('#sb');
-  if(!H.length) hb.style.display='none';
+  const zone=box.querySelector('.zone'),hz=box.querySelector('.hints'),hb=box.querySelector('#hb');
+  /* pas d'indice écrit : on part de la première étape de la correction (sans donner la réponse) */
+  if(!H.length&&s.steps&&s.steps.length){const f=s.steps[0],more=s.steps.length>1;H.push(Array.isArray(f)?`Commence par : <b>${f[0]}</b>`+(more&&String(f[1]).length<90?` — ${f[1]}`:''):`Commence par : ${more?f:'relis bien la règle du cours'}`);}
   box.querySelectorAll('.glc').forEach(b=>b.onclick=()=>{const g=GLOSS[+b.dataset.g];sheet(`<div class="defcard"><div class="rc-top">📚 Définition</div><div class="rc-t">${g[1]}</div><p>${g[2]}</p>${g[3]?`<p class="defex">Exemple : ${g[3]}</p>`:''}</div>`);});
   box.querySelector('#cb').onclick=()=>{const x=s.nid&&NOT(s.nid);
     if(x)coursFor(s);
     else if(s.tip){sheet(`<div class="tipbox"><b>💡 L'astuce</b>${s.tip}</div>`);math($('sheetw'));}
     else if(S&&S.chap)openAlbum(S.chap);};
-  hb.onclick=()=>{if(used<H.length){hz.insertAdjacentHTML('beforeend',`<div class="hintbox on">${used===0?'💡':'🧭'} ${H[used]}</div>`);math(hz);used++;s.penalty=used;}
-    if(used>=H.length){hb.style.display='none';} else hb.textContent='🧭 Méthode';};
-  sb.onclick=()=>{s.penalty=9;finish(false,true);};
+  const lab=()=>{hb.textContent=used<H.length?(used?'🧭 Encore de l\'aide':'💡 Aide'):'🔍 Solution';hb.classList.toggle('sol',used>=H.length);};
+  hb.onclick=()=>{if(used>=H.length){s.penalty=9;finish(false,true);return;}
+    hz.insertAdjacentHTML('beforeend',`<div class="hintbox on">${used===0?'💡':'🧭'} ${H[used]}</div>`);math(hz);used++;s.penalty=used;lab();fitItem(box);};
+  lab();
   if(s.idk) box.querySelector('#idkb').onclick=()=>finish(false,true);
-  if(s.autoHint&&H.length){hz.insertAdjacentHTML('beforeend',`<div class="hintbox on">🎁 Indice offert : ${H[0]}</div>`);used=1;if(used>=H.length)hb.style.display='none';else hb.textContent='🧭 Méthode';}
+  if(s.autoHint&&H.length){hz.insertAdjacentHTML('beforeend',`<div class="hintbox on">🎁 Indice offert : ${H[0]}</div>`);used=1;lab();}
   let done=false;
-  function finish(ok,gaveUp,info){if(done)return;done=true;box.querySelectorAll('button').forEach(b=>{if(!b.classList.contains('keep'))b.disabled=true;});box.querySelectorAll('.hrow > :not(.coursbtn)').forEach(b=>b.remove());onAnswer(ok,gaveUp,info);}
+  function finish(ok,gaveUp,info){if(done)return;done=true;box.querySelectorAll('button').forEach(b=>{if(!b.classList.contains('keep'))b.disabled=true;});box.querySelectorAll('.hrow > :not(.coursbtn)').forEach(b=>b.remove());box.querySelectorAll('.hrow').forEach(r=>{if(!r.children.length)r.remove();});onAnswer(ok,gaveUp,info);}
   const T=s.type||'qcm';
   if(T==='qcm'){
     const base=s.a.map((t,i)=>({t,ok:i===0,src:(s.src||[])[i]})),opts=s.order?s.order.map(i=>base[i]):shuffle(base);
@@ -173,8 +177,13 @@ function renderItem(s,box,onAnswer){
     const show=()=>{nv.textContent=String(+(+r.value).toFixed(3)).replace('.',',');};r.oninput=show;show();
     zone.querySelector('#nok').onclick=()=>{const ok=Math.abs(+r.value-s.ans)<=(s.tol||1e-6);r.disabled=true;nv.classList.add(ok?'okc':'koc');finish(ok);};
   }
-  math(box);
+  math(box);fitItem(box);setTimeout(()=>fitItem(box),80);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitItem(box));
 }
+/* l'exercice tient dans l'écran avant de répondre : on réduit d'abord les dessins, puis le pavé numérique */
+function fitItem(box){const z=box.querySelector('.zone');if(!z||!box.isConnected)return;const lim=()=>window.innerHeight-8,over=()=>z.getBoundingClientRect().bottom>lim();
+  if(!over())return;const figs=[...box.querySelectorAll('svg')].filter(g=>!g.closest('.katex')&&!g.closest('.zone'));
+  for(let h=300;h>=130&&over();h-=20)figs.forEach(g=>{g.style.maxHeight=h+'px';g.style.width='auto';g.style.maxWidth='100%';});
+  if(over())box.classList.add('kp-s');if(over())box.classList.add('kp-xs');}
 
 /* =====================================================================
    SESSION (épisode, boss, révision, entraînement, éclair, test)

@@ -55,10 +55,14 @@ const MAP={"s2n1": "12323311",
  "u6": "22344133",
  "u7": "12323412",
  "u8": "23322241",
- "u9": "23333322"};
+ "u9": "23333322",
+ "u10": "1133224342",
+ "u11": "1222224323",
+ "u12": "2211114423",
+ "u13": "1123222314"};
 const css=document.createElement('style');css.textContent=`
 .fo-ex{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:10px 12px;margin:14px 0 4px;text-align:left}.fo-ext{font-weight:800;color:#15803d;font-size:14px}.fo-st{margin:6px 0;font-size:15px;line-height:1.45;color:#1e293b}.fo-ex .fo-q{background:#fff}.fo-q{background:#f5f3ff;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.45;color:#3b0764}
-.fo-btn{display:block;width:100%;border:2px solid #ddd6fe;background:#fff;color:#5b21b6;border-radius:14px;padding:12px;margin-top:10px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.fo-row{display:flex;gap:8px}.fo-row .fo-btn{flex:1 1 0;font-size:15px;padding:10px 8px}.fo-btn{display:block;width:100%;border:2px solid #ddd6fe;background:#fff;color:#5b21b6;border-radius:14px;padding:12px;margin-top:10px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
 .fo-lv{border:1.5px solid #e5e7eb;border-radius:16px;margin:0 0 10px;background:#fff;overflow:hidden}
 .fo-lv summary{padding:14px;font-weight:800;font-size:17px;color:#1e1b4b;cursor:pointer}
 .fo-lv summary small{font-weight:600;color:#64748b;margin-left:6px}
@@ -105,13 +109,17 @@ function twin(s){if(s.seqIdx==null||typeof seqItem!=='function')return null;cons
 function twinHTML(it){const st=it.steps.map((x,i)=>Array.isArray(x)?`<div class="fo-st"><b>${i+1}. ${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st"><b>${i+1}.</b> ${x}</div>`).join('');
   return `<div class="fo-ex"><div class="fo-ext">🧪 La même question, avec d'autres nombres, résolue pas à pas</div><div class="fo-q" style="margin:6px 0">${it.q}</div>${st}<div class="fo-st" style="color:#15803d"><b>Réponse :</b> ${it.a[0]}</div></div>`;}
 function keyHTML(s){const st=(s.steps||[]).slice(0,-1);if(!st.length)return '';return `<div class="fo-ex" style="background:#fffbeb;border-color:#fde68a"><div class="fo-ext" style="color:#b45309">🔑 Ce qu'il faut savoir pour répondre</div>${st.map(x=>Array.isArray(x)?`<div class="fo-st"><b>${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st">${x}</div>`).join('')}</div>`;}
-window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0,tw=twin(s),ky=tw?'':keyHTML(s);
-  if(!x&&!tw&&!ky){sheet(card(o,'📖 Cours',o.n.title,full(o)));return;}
-  const q=strip(s.q);
-  const focus=()=>{sheet(card(o,'📖 Le cours pour cette question',x?x.t:o.n.title,`<div class="fo-q"><b>Ta question :</b> ${q}</div>${x?`<div class="rc-b">${partHTML(x)}</div>`:''}${tw?twinHTML(tw):ky}`)+
-      `<button class="fo-btn" id="foAll">📄 Voir la fiche complète</button>`);
-    top0();$('foAll').onclick=()=>{sheet(card(o,'📄 Fiche complète',o.n.title,full(o))+'<button class="fo-btn" id="foBack">← Revenir à l\'essentiel</button>');top0();$('foBack').onclick=focus;};};
-  focus();};
+/* bouton « Cours » : un cours EXPRESS (la partie utile, courte) ; l'exemple résolu et la fiche complète restent à un clic */
+const resOf=id=>{const c=window.COURS&&COURS[id];return c&&c.res?`<div class="cr-x">🎯 ${c.res}</div>`:'';};
+window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0;let tw=null;
+  const body=x?`<div class="rc-b">${partHTML(x)}</div>`:(resOf(s.nid)||full(o));
+  const express=()=>{sheet(card(o,'📖 Cours express',x?x.t:o.n.title,body)+
+      `<div class="fo-row"><button class="fo-btn" id="foEx">🧪 Un exemple résolu</button><button class="fo-btn" id="foAll">📄 Fiche complète</button></div>`);
+    top0();
+    $('foEx').onclick=()=>{tw=tw||twin(s);const h=tw?twinHTML(tw):keyHTML(s);if(!h){$('foEx').remove();return;}
+      sheet(card(o,'🧪 Exemple résolu',o.n.title,h)+'<button class="fo-btn" id="foBack">← Revenir au cours express</button>');top0();$('foBack').onclick=express;};
+    $('foAll').onclick=()=>{sheet(card(o,'📄 Fiche complète',o.n.title,full(o))+'<button class="fo-btn" id="foBack">← Revenir au cours express</button>');top0();$('foBack').onclick=express;};};
+  express();};
 
 /* toutes les fiches, par niveau : aucune n'est verrouillée */
 window.openFiches=function(open){const p=PP(),lv=PARC.map((s,i)=>({i,s,ids:s.units.flatMap(u=>u.n).filter(id=>!soon(id)&&NOT(id)&&NOT(id).n.seq)})).filter(x=>x.ids.length);

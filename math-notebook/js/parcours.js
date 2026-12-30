@@ -80,6 +80,10 @@ const PARC=[
   {t:'Nombres complexes',n:['u3','u4']},
   {t:'Algèbre linéaire',n:['u5','u6']},
   {t:'Analyse',n:['u7','u8','u9']},
+  {t:'Arithmétique',n:['u10']},
+  {t:'Polynômes',n:['u11']},
+  {t:'Intégration',n:['u12']},
+  {t:'Équations différentielles',n:['u13']},
  ]},
 ];
 const soon=id=>id[0]==='~'||!NOT(id);
