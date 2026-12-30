@@ -157,7 +157,17 @@ function prep(c){if(['curio','pause','speed'].includes(c.kind))return;
 /* ---------- état ---------- */
 let F=null;
 function today(){return new Date().toISOString().slice(0,10);}
-function next(){const n=F.n;F.n++;
+/* anti-répétition, gardée d'une séance à l'autre : pas deux fois le même modèle de carte parmi les 60 dernières,
+   et un même thème (Pythagore, Thalès, fractions…) au plus une fois toutes les 8 cartes */
+const THEMES=[['pyth',/pythagore|hypoténuse|diagonale|angle droit|triangle rectangle/i],['thales',/thalès|parallèle à \(BC\)|\(MN\)/i],['frac',/\d\/\d|fraction/i],['pct',/ ?%/],['proba',/probabilit/i],['angle',/angle|°/i],['aire',/aire|périmètre|volume/i],['suite',/suite|vient ensuite/i],['deriv',/dérivée|f'/i],['eq',/équation|résous/i]];
+const sigOf=c=>(c.kind+'|'+(c.tag||'')+'|'+String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/[\d,.]+/g,'#').replace(/\s+/g,' ').slice(0,60));
+const themeOf=c=>{if(['pause','speed','curio','hist','rep'].includes(c.kind))return '';const t=String(c.tag||'')+' '+String(c.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'');const m=THEMES.find(x=>x[1].test(t));return m?m[0]:'';};
+function next(){const p=PP();p.filSig=p.filSig||[];F.th=F.th||[];let c=null;
+  for(let k=0;k<10;k++){const sv0=[F.n,F.last];c=next0();if(c.kind==='pause'||c.kind==='speed')break;const sg=sigOf(c),th=themeOf(c);
+    if(k<9&&(p.filSig.includes(sg)||(th&&F.th.slice(-7).includes(th)))){F.n=sv0[0];F.last=sv0[1];continue;}
+    p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);F.th.push(th);break;}
+  return c;}
+function next0(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
   let c,last=F.last;const w=[['defi',5],['calc',2],['enig',2],['curio',2],['vf',2],['ordre',1],['erreur',1.5],['cmp',1],['graph',1.2],['geo',3],['hist',2],['rep',2.5],['speed',0.5],['suite',1.2],['proba',1.2],['pct',1.2],['estim',1],['prog',8]].filter(x=>x[0]!==last);

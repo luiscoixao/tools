@@ -14,11 +14,11 @@ const G=[
  return {q:`Dans ce triangle, deux angles mesurent ${a}° et ${b}°. Combien mesure le troisième ?`+SV(P([A,B,C])+T(A[0]+28,A[1]-10,a+'°','#7c3aed')+T(B[0]-28,B[1]-10,b+'°','#7c3aed')+T(C[0],C[1]+30,'?','#dc2626',20)),
   good:c+'°',bad:near(c,[10,-10,20,-20,5]).map(x=>x+'°'),why:`La somme des trois angles d’un triangle vaut toujours 180°. Donc 180 − ${a} − ${b} = ${c}°.`};},
 /* Pythagore : hypoténuse */
-()=>{const [x,y,z]=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[15,20,25]]);const A=[50,170],B=[250,170],C=[50,40];
+()=>{const [x,y,z]=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[15,20,25],[10,24,26],[18,24,30],[20,21,29],[21,28,35],[12,35,37],[9,40,41]]);const A=[50,170],B=[250,170],C=[50,40];
  return {q:`Triangle rectangle : les côtés de l’angle droit mesurent ${x} et ${y}. Combien mesure le grand côté (l’hypoténuse) ?`+SV(P([A,B,C])+sq(A,14,-14)+T(30,110,x)+T(150,192,y)+T(165,95,'?','#dc2626',20)),
   good:String(z),bad:[String(x+y),String(z+1),String(z+2)],why:`Pythagore : hypoténuse² = ${x}² + ${y}² = ${x*x} + ${y*y} = ${z*z}. Donc hypoténuse = √${z*z} = ${z}.`};},
 /* Pythagore : un côté */
-()=>{const [x,y,z]=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]]);const A=[50,170],B=[250,170],C=[50,40];
+()=>{const [x,y,z]=pk([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20],[10,24,26],[18,24,30],[20,21,29],[15,36,39],[21,28,35]]);const A=[50,170],B=[250,170],C=[50,40];
  return {q:`Triangle rectangle : l’hypoténuse mesure ${z} et un côté de l’angle droit mesure ${y}. Combien mesure l’autre côté ?`+SV(P([A,B,C])+sq(A,14,-14)+T(30,110,'?','#dc2626',20)+T(150,192,y)+T(165,95,z)),
   good:String(x),bad:[String(z-y),String(x+1),String(x+2)].filter(v=>v!==String(x)).slice(0,3),why:`Pythagore : ${z}² = ? ² + ${y}², donc ?² = ${z*z} − ${y*y} = ${x*x}, et ? = ${x}.`};},
 /* aire d'un triangle */
@@ -50,7 +50,7 @@ const G=[
  return {q:`Les deux droites horizontales sont parallèles. L’angle marqué en haut mesure ${a}°. Combien mesure l’angle marqué « ? » en bas ?`+SV(L(...P1)+L(...P2)+L(...S,'#7c3aed')+T(160,90,a+'°','#7c3aed',14)+T(same?140:190,same?142:142,lab,'#dc2626',18),210),
   good:(same?a:180-a)+'°',bad:same?[(180-a)+'°',(90-a>0?90-a:a+20)+'°',(a+10)+'°']:[a+'°',(a+20)+'°',(90)+'°'],why:same?`Ces deux angles sont alternes-internes (de part et d’autre de la sécante, entre les parallèles) : ils sont égaux, ${a}°.`:`Cet angle est du même côté de la sécante, entre les parallèles : il est supplémentaire du premier. 180° − ${a}° = ${180-a}°.`};},
 /* diagonale du rectangle */
-()=>{const [x,y,z]=pk([[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[3,4,5]]);
+()=>{const [x,y,z]=pk([[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[3,4,5],[10,24,26],[18,24,30],[20,21,29],[15,20,25],[21,28,35],[7,24,25]]);
  return {q:`Un rectangle mesure ${y} sur ${x}. Combien mesure sa diagonale ?`+SV(`<rect x="40" y="40" width="220" height="130" fill="#ede9fe" stroke="#1e1b4b" stroke-width="3"/>`+L([40,170],[260,40],'#dc2626',3)+T(150,192,y)+T(24,110,x)+T(160,96,'?','#dc2626',20)),
   good:String(z),bad:[String(x+y),String(z+1),String(z-1)],why:`La diagonale coupe le rectangle en deux triangles rectangles. Pythagore : d² = ${y}² + ${x}² = ${y*y+x*x}, donc d = ${z}.`};},
 /* volume */
