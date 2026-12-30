@@ -117,9 +117,10 @@ function renderItem(s,box,onAnswer){
   const GL=typeof glossFor==='function'?glossFor((s.q||'')+' '+(s.prop||'')):[];
   /* deux boutons discrets sous les réponses : 📖 Cours (l'essentiel, court) et 💡 Aide (indice, puis méthode, puis solution) */
   box.innerHTML=head+(GL.length?`<div class="gl">${GL.map(g=>`<button class="glc keep" data-g="${GLOSS.indexOf(g)}">❓ ${g[1]}</button>`).join('')}</div>`:'')+
-    `<div class="zone"></div><div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮</button>':''}</div><div class="hints"></div>`+
+    `<div class="zone"></div><div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button><button class="coursbtn keep" id="brb">✏️ Brouillon</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮</button>':''}</div><div class="hints"></div>`+
     (s.idk?'<div class="hrow"><button class="idk" id="idkb">🤷 Je ne sais pas</button></div>':'');
   if(box.querySelector('#calcb'))box.querySelector('#calcb').onclick=()=>calcSheet(s.type==='input');
+  box.querySelector('#brb').onclick=()=>{if(window.openBrouillon)openBrouillon(head,'ex:'+(s.nid||'')+':'+String(s.q||'').replace(/<[^>]+>/g,'').slice(0,160));};
   const zone=box.querySelector('.zone'),hz=box.querySelector('.hints'),hb=box.querySelector('#hb');
   /* pas d'indice écrit : on part de la première étape de la correction (sans donner la réponse) */
   if(!H.length&&s.steps&&s.steps.length){const f=s.steps[0],more=s.steps.length>1;H.push(Array.isArray(f)?`Commence par : <b>${f[0]}</b>`+(more&&String(f[1]).length<90?` — ${f[1]}`:''):`Commence par : ${more?f:'relis bien la règle du cours'}`);}
