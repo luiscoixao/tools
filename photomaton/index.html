@@ -193,9 +193,13 @@ const OPT={
 const HOLE={carre:[1300,1300]};
 const MOOD={nat:[],nb:[['grayscale',1],['contrast',1.12]],sepia:[['sepia',.85]],'70':[['sepia',.35],['saturate',1.25],['contrast',.92]],vif:[['saturate',1.35],['contrast',1.05]]};
 const TOG=[['txt','Texte'],['date','Date'],['son','Son'],['mir','Effet miroir'],['orig','Garder aussi sans cadre']];
-const S={theme:now.getMonth()===11?'noel':'aucun',fmt:'ecran',mood:'nat',col:'#ffffff',src:'ordi',sec:3,cap:'',txt:true,date:true,son:true,mir:false,orig:true};
+// thème proposé selon la date : Noël du 1er au 26 décembre, Nouvel An du 27 décembre au 15 janvier
+const mo=now.getMonth(),jo=now.getDate(),SAISON=mo===11?(jo<27?'noel':'an'):mo===0&&jo<16?'an':'aucun';
+const S={theme:SAISON,fmt:'ecran',mood:'nat',col:'#ffffff',src:'ordi',sec:3,cap:'',txt:true,date:true,son:true,mir:false,orig:true};
 try{const o=JSON.parse(localStorage.getItem('photomaton')||'{}');
-  for(const k in S)if(typeof o[k]===typeof S[k]&&(!OPT[k]||OPT[k].some(x=>x[0]===o[k])))S[k]=o[k]}catch{}
+  for(const k in S)if(typeof o[k]===typeof S[k]&&(!OPT[k]||OPT[k].some(x=>x[0]===o[k])))S[k]=o[k];
+  // nouvelle fête : on repart de son thème et de son texte, une seule fois ; ensuite le choix fait à la main est gardé
+  const cle=SAISON+an;if(localStorage.getItem('photomaton-saison')!==cle){S.theme=SAISON;S.cap='';localStorage.setItem('photomaton-saison',cle);localStorage.setItem('photomaton',JSON.stringify(S))}}catch{}
 const keep=()=>{try{localStorage.setItem('photomaton',JSON.stringify(S))}catch{}};
 let shot=null,stream=null,face='user',busy=false,stop=false,audio=null,blob=null,turn=0;
 const video=$('video'),wait=ms=>new Promise(r=>setTimeout(r,ms)),say=t=>$('msg').textContent=t;
@@ -305,7 +309,7 @@ function amour(x,G){
 let brut=null; // photo sans cadre, enregistrée en même temps que la version décorée (null si elle vient déjà de la photothèque ou si c'est fait)
 const garder=()=>{brut=null;const s0=shot;s0.toBlob(b=>{if(shot===s0)brut=b},'image/jpeg',.98)};
 let quand=null,cx=.5,cy=.35; // quand : null = aujourd'hui, false = date inconnue ; cx, cy : cadrage de la photo
-function lignes(){return [S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date&&quand!==false?(quand||now).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];}
+function lignes(){return [S.txt?(S.cap.trim()||THEME[S.theme].t):'',S.date&&quand!==false?(quand||new Date()).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''];}
 // la photo (ou la façon de tenir l'appareil) est-elle en largeur ?
 function large(){return shot&&!stream?shot.width>=shot.height:petit?matchMedia('(orientation:landscape)').matches:innerWidth>=innerHeight}
 function geo(){
@@ -546,7 +550,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='12';
+const V='13';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
