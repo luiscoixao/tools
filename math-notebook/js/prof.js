@@ -61,9 +61,10 @@ function autoDiag(good,bad){
   if(g!==0&&Math.abs(b/g-10)<1e-9||Math.abs(b/g-.1)<1e-9)return 'Erreur de <b>virgule</b> : tu as un facteur 10 de trop ou de moins.';
   if(Math.abs(b-g*g)<1e-9&&g>1)return 'Tu as oublié la <b>racine carrée</b> (ou mis au carré en trop).';
   if(g>=0&&Math.abs(b*b-g)<1e-9)return 'Tu as pris la racine en trop (ou oublié de mettre au carré).';
-  if(Math.abs(b-2*g)<1e-9)return 'Tu as le <b>double</b> du bon résultat : un « ÷ 2 » oublié ?';
-  if(Math.abs(2*b-g)<1e-9)return 'Tu as la <b>moitié</b> du bon résultat : un facteur 2 oublié ?';
-  if(Math.abs(b-g)<=2)return `Tu as trouvé ${F(b)} au lieu de ${F(g)} : tu étais tout près, c'est une petite <b>erreur de calcul</b>. Refais-le pas à pas.`;
+  const big=Math.max(Math.abs(g),Math.abs(b))>=4;   /* 1 → 2 : « le double » ne veut rien dire sur de si petits nombres */
+  if(big&&Math.abs(b-2*g)<1e-9)return 'Tu as le <b>double</b> du bon résultat : un « ÷ 2 » oublié ?';
+  if(big&&Math.abs(2*b-g)<1e-9)return 'Tu as la <b>moitié</b> du bon résultat : un facteur 2 oublié ?';
+  if(Math.abs(b-g)<=2&&Math.abs(g)>=5)return `Tu as trouvé ${F(b)} au lieu de ${F(g)} : tu étais tout près, c'est une petite <b>erreur de calcul</b>. Refais-le pas à pas.`;
   return null;
 }
 function diagnose(s,info){

@@ -7,7 +7,7 @@ function chapter(def){CH.push(def);}
 const $=id=>document.getElementById(id);
 
 /* ---------- KaTeX ---------- */
-function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))if((n.data.includes('^')||/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ]/.test(n.data))&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.katex,script,style')))L.push(n);
+function supTxt(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))if((n.data.includes('^')||/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ]/.test(n.data))&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.katex,script,style,svg')))L.push(n);
   const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   L.forEach(n=>{const parts=n.data.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/);let ch=false;const h=parts.map((p,i)=>{if(i%2)return esc(p);const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ',NOR='0123456789+−nxabek';const r=esc(p).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵃᵇᵉᵏ]+/g,m=>'<sup>'+[...m].map(c=>NOR[SUP.indexOf(c)]).join('')+'</sup>').replace(/\^\(([^()]{1,24})\)/g,'<sup>$1</sup>').replace(/\^\{([^{}]{1,24})\}/g,'<sup>$1</sup>').replace(/\^([−\-]?[0-9a-zA-Zπθα-ω]+)/g,'<sup>$1</sup>');if(r!==esc(p))ch=true;return r;}).join('');
     if(!ch)return;const sp=document.createElement('span');sp.innerHTML=h;n.parentNode.replaceChild(sp,n);});}

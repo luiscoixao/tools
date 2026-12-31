@@ -799,6 +799,139 @@ LECONS.push({id:'binom',icon:'🎯',title:'La loi binomiale',lv:'Tle · probabil
  ]});
 window.lecItems.qEsp=qEsp;window.lecItems.qProbaK=qProbaK;window.lecItems.qAuMoins=qAuMoins;
 
+/* =================== NOMBRES COMPLEXES : un point dans le plan, sa distance, sa direction =================== */
+const cS=v=>{const r=Math.round(v*1000)/1000;return String(r).replace('.',',').replace('-','−');};
+/* a + bi écrit proprement : « 3 + 2i », « −i », « 2 », « 1 − i » (texte) ou en LaTeX */
+function cTxt(a,b){if(!b)return cS(a);const bi=(Math.abs(b)===1?'':cS(Math.abs(b)))+'i';if(!a)return (b<0?'−':'')+bi;return cS(a)+(b<0?' − ':' + ')+bi;}
+function cTex(a,b){return cTxt(a,b).replace(/−/g,'-').replace(/ /g,'').replace(/(\d),(\d)/g,'$1{,}$2');}
+const argDeg=(a,b)=>Math.round(Math.atan2(b,a)*180/Math.PI*10)/10;
+function argRad(d){if(!d)return '0';const n=Math.abs(d);return (d<0?'-':'')+(n%15===0?radF(n):'');}
+const modTex=(a,b)=>{const s=a*a+b*b,r=Math.sqrt(s);if(Number.isInteger(r))return String(r);for(let k=Math.floor(Math.sqrt(s));k>1;k--)if(s%(k*k)===0)return k+'\\sqrt{'+s/(k*k)+'}';return '\\sqrt{'+s+'}';};
+/* le plan complexe : axes réel / imaginaire, point M, options pour le module, l'angle, d'autres points */
+function cplxFig(a,b,o={}){
+  const R=o.R||5,W=320,H=o.h||215,p=18,u=(W-2*p)/(2*R),cx=W/2,cy=H/2,ry=(H/2-p)/u;
+  const X=x=>cx+x*u,Y=y=>cy-y*u,st=R>6?2:1;let s='';const H0='paint-order="stroke" stroke="#fff" stroke-width="3"';
+  for(let x=-Math.floor(R);x<=R;x++)if(x%st===0)s+=`<line x1="${X(x)}" y1="${Y(ry)}" x2="${X(x)}" y2="${Y(-ry)}" stroke="#eeecf5"/>`;
+  for(let y=-Math.floor(ry);y<=ry;y++)if(y%st===0)s+=`<line x1="${X(-R)}" y1="${Y(y)}" x2="${X(R)}" y2="${Y(y)}" stroke="#eeecf5"/>`;
+  s+=`<line x1="${X(-R)}" y1="${cy}" x2="${X(R)}" y2="${cy}" stroke="${INK}" stroke-width="2"/><line x1="${cx}" y1="${Y(ry)}" x2="${cx}" y2="${Y(-ry)}" stroke="${INK}" stroke-width="2"/>`;
+  let lab='';for(let x=-Math.floor(R)+1;x<R;x++)if(x&&x%st===0)lab+=`<text x="${X(x)}" y="${cy+13}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="middle" ${H0}>${cS(x)}</text>`;
+  for(let y=-Math.floor(ry)+1;y<ry;y++)if(y&&y%st===0)lab+=`<text x="${cx-5}" y="${Y(y)+3.5}" font-size="10" font-weight="700" fill="#8b86a3" text-anchor="end" ${H0}>${y===1?'i':y===-1?'−i':cS(y)+'i'}</text>`;
+  lab+=`<text x="${W-4}" y="${cy-6}" font-size="10" font-weight="800" fill="${INK}" text-anchor="end" ${H0}>réels</text><text x="${cx+6}" y="${p-4}" font-size="10" font-weight="800" fill="${INK}" ${H0}>imaginaires</text>`;
+  s+=lab;
+  (o.targets||[]).forEach(([x,y])=>s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="9" fill="none" stroke="#e11d48" stroke-width="3"/>`);
+  if(o.ray!=null){const t=o.ray*Math.PI/180;s+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(t)*R*u*1.6}" y2="${cy-Math.sin(t)*R*u*1.6}" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="7 5"/>`;}
+  const on=a||b;
+  if(o.proj&&on){s+=`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(a)}" y2="${cy}" stroke="#0284c7" stroke-width="${o.tri?3:2}" stroke-dasharray="${o.tri?'':'5 4'}"/><line x1="${X(a)}" y1="${Y(b)}" x2="${cx}" y2="${Y(b)}" stroke="#f97316" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if(o.tri){s+=`<line x1="${cx}" y1="${cy}" x2="${X(a)}" y2="${cy}" stroke="#f97316" stroke-width="3"/>`;if(a&&b){const sx=a>0?-1:1,sy=b>0?1:-1;s+=`<path d="M${X(a)+sx*8} ${cy} L${X(a)+sx*8} ${cy-sy*8} L${X(a)} ${cy-sy*8}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;}
+      if(a)s+=`<text x="${(cx+X(a))/2}" y="${cy+(b>=0?26:-7)}" font-size="12" font-weight="900" fill="#ea580c" text-anchor="middle" ${H0}>${cS(Math.abs(a))}</text>`;
+      if(b)s+=`<text x="${X(a)+(a>=0?6:-6)}" y="${(cy+Y(b))/2+4}" font-size="12" font-weight="900" fill="#0284c7" text-anchor="${a>=0?'start':'end'}" ${H0}>${cS(Math.abs(b))}</text>`;}}
+  if(o.arc&&on){const d=argDeg(a,b),t=d*Math.PI/180,r0=Math.min(34,Math.hypot(a,b)*u*.6+10),x2=cx+r0*Math.cos(t),y2=cy-r0*Math.sin(t),large=Math.abs(d)>180?1:0,sw=d>=0?0:1;
+    s+=Math.abs(d)>=179.9?`<path d="M${cx+r0} ${cy} A${r0} ${r0} 0 0 0 ${cx-r0} ${cy}" fill="none" stroke="#16a34a" stroke-width="3"/>`:`<path d="M${cx+r0} ${cy} A${r0} ${r0} 0 ${large} ${sw} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#16a34a" stroke-width="3"/>`;
+    const tm=t/2,lr=r0+13;s+=`<text x="${(cx+lr*Math.cos(tm)).toFixed(1)}" y="${(cy-lr*Math.sin(tm)+4).toFixed(1)}" font-size="12" font-weight="900" fill="#16a34a" text-anchor="middle" ${H0}>θ</text>`;}
+  if(o.seg!==false&&on&&(o.mod||o.arc||o.seg))s+=`<line x1="${cx}" y1="${cy}" x2="${X(a)}" y2="${Y(b)}" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round"/>`;
+  if(o.mod&&on){const mx=(cx+X(a))/2,my=(cy+Y(b))/2,nx=-b,ny=-a,nn=Math.hypot(nx,ny)||1;s+=`<text x="${(mx+nx/nn*14).toFixed(1)}" y="${(my+ny/nn*14+4).toFixed(1)}" font-size="12" font-weight="900" fill="#7c3aed" text-anchor="middle" ${H0}>${o.mod===true?'|z|':o.mod}</text>`;}
+  (o.pts||[]).forEach(([x,y,col,l])=>{s+=`<line x1="${cx}" y1="${cy}" x2="${X(x)}" y2="${Y(y)}" stroke="${col}" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/><circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    if(l)s+=`<text x="${X(x)+(x>=0?9:-9)}" y="${Y(y)+(y>=0?-8:16)}" font-size="12" font-weight="900" fill="${col}" text-anchor="${x>=0?'start':'end'}" ${H0}>${l}</text>`;});
+  if(o.M!==false){s+=`<circle cx="${X(a)}" cy="${Y(b)}" r="7" fill="#7c3aed" stroke="#fff" stroke-width="2.5"/>`;
+    const L=o.lab===undefined?'M':o.lab,lw=String(L).length*7.6;if(L)s+=`<text x="${a>=0?Math.min(W-4-lw,X(a)+10):Math.max(4+lw,X(a)-10)}" y="${Math.max(12,Math.min(H-4,Y(b)+(b>=0?-9:18)))}" font-size="13" font-weight="900" fill="#7c3aed" text-anchor="${a>=0?'start':'end'}" ${H0}>${L}</text>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" class="fig">${s}</svg>`;
+}
+window.cplxFig=cplxFig;
+
+/* Q1 : lire le point sur le dessin */
+function qPoint(){
+  let a,b;do{a=pk([-4,-3,-2,-1,1,2,3,4]);b=pk([-3,-2,-1,1,2,3]);}while(Math.abs(a)===Math.abs(b));
+  const T=(x,y)=>'$'+cTex(x,y)+'$',side=a>0?'à droite':'à gauche',up=b>0?'au-dessus':'au-dessous';
+  const it=item('Quel nombre complexe correspond au point M du dessin ?',T(a,b),[T(b,a),T(a,-b),T(-a,b)],
+    [['Horizontalement',`M est ${side} de O, à ${cS(a)} sur l'axe des réels : partie réelle a = ${cS(a)}`],
+     ['Verticalement',`M est ${up} de l'axe des réels, à la hauteur ${cS(b)} : partie imaginaire b = ${cS(b)}`],
+     ['Donc',`z = a + bi = $${cTex(a,b)}$`+cplxFig(a,b,{proj:true,lab:'M',h:245})]],
+    ['Lis d\'abord l\'abscisse (de gauche à droite), puis l\'ordonnée (de bas en haut).','z = a + bi : a se lit sur l\'axe horizontal, b sur l\'axe vertical.'],
+    cplxFig(a,b,{lab:'M',h:245}),null,
+    'Le point M(a ; b) représente z = a + bi : abscisse = partie réelle, ordonnée = partie imaginaire.');
+  it.errs=['Tu as inversé : la partie réelle se lit sur l\'axe horizontal, la partie imaginaire sur l\'axe vertical.',`M est ${up} de l'axe des réels : la partie imaginaire est ${b>0?'positive':'négative'}.`,`M est ${side} de l'axe vertical : la partie réelle est ${a>0?'positive':'négative'}.`];return it;
+}
+/* Q2 : le module (triangle rectangle et Pythagore) */
+function qModule(){
+  const [p,q]=pk([[3,4],[4,3],[6,8],[8,6]]),a=p*pk([1,-1]),b=q*pk([1,-1]),m=Math.hypot(a,b);
+  const fits=Math.abs(a)<=4&&Math.abs(b)<=4,fig=cplxFig(a,b,{proj:true,tri:true,mod:'|z| = '+m,lab:'M',R:fits?5:10,h:fits?220:250});
+  const steps=a&&b?[['Le dessin',`le point M(${cS(a)} ; ${cS(b)}), O et le pied de M sur l'axe réel forment un triangle rectangle de côtés ${cS(Math.abs(a))} et ${cS(Math.abs(b))}`+fig],
+     ['Pythagore',`$|z|=\\sqrt{a^2+b^2}=\\sqrt{${a<0?'('+a+')':a}^2+${b<0?'('+b+')':b}^2}=\\sqrt{${a*a}+${b*b}}=\\sqrt{${a*a+b*b}}$`],
+     ['Donc',`|z| = ${m} : M est à ${m} unités de O`]]
+    :[['Sur un axe',`le point M est sur l'axe des ${a?'réels':'imaginaires'}, à ${m} de O`+fig],['Donc',`|z| = ${m} (une distance n'est jamais négative)`]];
+  const it=item(`Quel est le module de $z=${cTex(a,b)}$, c'est-à-dire la distance entre O et le point M ?`,String(m),[String(Math.abs(a)+Math.abs(b)),String(a*a+b*b),String(Math.abs(a-b)||m+1)],steps,
+    ['Place M(a ; b) et trace le triangle rectangle sous OM.','|z| = √(a² + b²).'],null,{ans:m},
+    'Module de z = a + bi : |z| = √(a² + b²), la distance OM. Les signes de a et b ne changent rien, car on les met au carré.');
+  return it;
+}
+/* Q3 : l'argument (l'angle entre l'axe des réels et OM) */
+const ARGS=[['1',1,0,0],['i',0,1,90],['-1',-1,0,180],['-i',0,-1,-90],['2i',0,2,90],['-3',-3,0,180],
+ ['1+i',1,1,45,'\\sqrt2','\\dfrac{1}{\\sqrt2}=\\dfrac{\\sqrt2}{2}','\\dfrac{\\sqrt2}{2}'],['-1+i',-1,1,135,'\\sqrt2','-\\dfrac{\\sqrt2}{2}','\\dfrac{\\sqrt2}{2}'],
+ ['-1-i',-1,-1,-135,'\\sqrt2','-\\dfrac{\\sqrt2}{2}','-\\dfrac{\\sqrt2}{2}'],['1-i',1,-1,-45,'\\sqrt2','\\dfrac{\\sqrt2}{2}','-\\dfrac{\\sqrt2}{2}'],
+ ['2+2i',2,2,45,'2\\sqrt2','\\dfrac{2}{2\\sqrt2}=\\dfrac{\\sqrt2}{2}','\\dfrac{\\sqrt2}{2}'],['-3+3i',-3,3,135,'3\\sqrt2','\\dfrac{-3}{3\\sqrt2}=-\\dfrac{\\sqrt2}{2}','\\dfrac{3}{3\\sqrt2}=\\dfrac{\\sqrt2}{2}'],
+ ['\\sqrt3+i',Math.sqrt(3),1,30,'2','\\dfrac{\\sqrt3}{2}','\\dfrac12'],['1+\\sqrt3\\,i',1,Math.sqrt(3),60,'2','\\dfrac12','\\dfrac{\\sqrt3}{2}'],['-\\sqrt3+i',-Math.sqrt(3),1,150,'2','-\\dfrac{\\sqrt3}{2}','\\dfrac12']];
+const norm=d=>{d=((d%360)+360)%360;return d>180?d-360:d;};
+function qArg(){
+  const [z,a,b,d,r,c,s]=pk(ARGS),R=x=>'$'+argRad(x)+'$';
+  const cand=[[norm(-d),'Ça, c\'est l\'argument du conjugué : le point symétrique par rapport à l\'axe des réels. Regarde le signe de la partie imaginaire.'],
+    [norm(180-d),'Ça, c\'est l\'argument du point symétrique par rapport à l\'axe vertical. Regarde le signe de la partie réelle.'],
+    [norm(90-d),'Tu as échangé partie réelle et partie imaginaire : l\'angle se mesure à partir de l\'axe des réels (horizontal).'],
+    [norm(d+90),'C\'est un quart de tour de trop.'],[norm(d+180),'Ça, c\'est l\'argument de −z, le point opposé.']];
+  const seen=new Set([R(d)]),bad=[],errs=[];cand.forEach(([x,e])=>{const k=R(x);if(!seen.has(k)&&bad.length<3){seen.add(k);bad.push(k);errs.push(e);}});
+  const fig=cplxFig(a,b,{arc:true,seg:true,lab:'M',R:Math.max(3,Math.abs(a),Math.abs(b))+1.4,h:240});
+  const dir=d===0?'vers la droite, sur l\'axe des réels : on ne tourne pas':d===180?'vers la gauche, sur l\'axe des réels : un demi-tour':d===90?'vers le haut, sur l\'axe des imaginaires : un quart de tour dans le sens inverse des aiguilles d\'une montre':'vers le bas, sur l\'axe des imaginaires : un quart de tour dans le sens des aiguilles d\'une montre, donc négatif';
+  const steps=r?[['On place le point',`$z=${z}$ donne M(a ; b) ${b>0?'au-dessus':'au-dessous'} de l'axe des réels, ${a>0?'à droite':'à gauche'} de O`+fig],
+     ['Le module',`$|z|=${r}$`],['Cosinus et sinus',`$\\cos\\theta=\\dfrac{a}{|z|}=${c}$ et $\\sin\\theta=\\dfrac{b}{|z|}=${s}$`],
+     ['L\'angle',`c'est l'angle ${Math.abs(d)}° du cercle trigonométrique${d<0?', compté vers le bas, donc négatif':''} : $\\theta=${argRad(d)}$`]]
+    :[['On place le point',`$z=${z}$ : M est ${dir}`+fig],['Donc',`$\\theta=${argRad(d)}$ (soit ${cS(d)}°)`]];
+  const it=item(`Quel est l'argument de $z=${z}$ (l'angle entre l'axe des réels et la demi-droite [OM), pris entre $-\\pi$ et $\\pi$) ?`,R(d),bad,steps,
+    ['Place le point M et regarde dans quelle direction il est, vu depuis O.','cos θ = a / |z| et sin θ = b / |z|.'],null,null,
+    'Argument de z : l\'angle θ de l\'axe des réels vers [OM), compté positif dans le sens inverse des aiguilles d\'une montre. cos θ = a/|z|, sin θ = b/|z|.');
+  it.errs=errs;return it;
+}
+
+LECONS.push({id:'cplx',icon:'🧭',title:'Les nombres complexes dans le plan',lv:'Tle · nombres complexes',color:'#0d9488',
+ sum:'Un nombre devient un point : on mesure sa distance à O et sa direction.',
+ build:()=>[
+  {kind:'hook',fig:cplxFig(3,2,{proj:true,lab:'3 + 2i',h:210}),
+   html:`<p>Sur une règle, chaque nombre réel est un point d'une droite. Mais le nombre $i$, avec $i^2=-1$, n'est nulle part sur cette droite…</p><p>L'idée : ajouter une deuxième direction, vers le haut. Le nombre $z=3+2i$ devient le point qu'on atteint en faisant 3 pas à droite puis 2 pas vers le haut. Chaque nombre complexe est un <b>point du plan</b>. 🧭</p>`},
+  {kind:'play',text:'Étape 1 sur 4 · un nombre = un point. $z=a+bi$ : $a$ pas à droite, $b$ pas vers le haut.',mount:mSlider({
+    sliders:[{id:'a',label:'a',min:-4,max:4,val:1,col:'#f97316'},{id:'b',label:'b',min:-4,max:4,val:-1,col:'#0284c7'}],
+    draw:v=>cplxFig(v.a,v.b,{proj:true,lab:cTxt(v.a,v.b),targets:[[-2,3]]}),
+    read:v=>`$z=${cTex(v.a,v.b)}$ · point M(${cS(v.a)} ; ${cS(v.b)})`,
+    task:'🎯 Place le point du nombre $z=-2+3i$ dans le cercle rouge.',goal:v=>v.a===-2&&v.b===3,got:'z = −2 + 3i !',
+    help:'a = −2 (2 pas vers la gauche), b = 3 (3 pas vers le haut).',helpAt:6,
+    win:`$-2+3i$, c'est le point M(−2 ; 3). La <b>partie réelle</b> $a$ se lit sur l'axe horizontal (l'axe des réels), la <b>partie imaginaire</b> $b$ sur l'axe vertical. Les réels sont sur l'axe horizontal, les nombres comme $3i$ sur l'axe vertical.`})},
+  {kind:'play',text:'Étape 2 sur 4 · le module $|z|$ : la distance entre O et M.',mount:mSlider({
+    sliders:[{id:'a',label:'a',min:-4,max:4,val:1,col:'#f97316'},{id:'b',label:'b',min:-4,max:4,val:1,col:'#0284c7'}],
+    draw:v=>cplxFig(v.a,v.b,{proj:true,tri:true,mod:true,lab:cTxt(v.a,v.b)}),
+    read:v=>`$|z|=\\sqrt{${v.a<0?'('+v.a+')':v.a}^2+${v.b<0?'('+v.b+')':v.b}^2}=${modTex(v.a,v.b)}$`+(Number.isInteger(Math.hypot(v.a,v.b))?'':` $\\approx${TEX(Math.round(Math.hypot(v.a,v.b)*100)/100)}$`),
+    task:'🎯 Trouve un point hors des axes qui soit pile à 5 de O : $|z|=5$.',goal:v=>v.a&&v.b&&v.a*v.a+v.b*v.b===25,got:'|z| = 5 !',
+    help:'Le triangle rectangle 3, 4, 5 : 3² + 4² = 25.',helpAt:8,
+    win:v=>`$${cTex(v.a,v.b)}$ : $\\sqrt{${v.a*v.a}+${v.b*v.b}}=\\sqrt{25}=5$ ✅ Le module se calcule avec Pythagore : $|z|=\\sqrt{a^2+b^2}$. Les signes ne comptent pas, car on met au carré : $3+4i$, $-3+4i$, $4-3i$… sont tous à 5 de O, sur un même cercle.`})},
+  {kind:'play',text:'Étape 3 sur 4 · l\'argument $\\theta$ : l\'angle entre l\'axe des réels et [OM), la direction de M.',mount:mSlider({
+    sliders:[{id:'a',label:'a',min:-4,max:4,val:2,col:'#f97316'},{id:'b',label:'b',min:-4,max:4,val:1,col:'#0284c7'}],
+    draw:v=>cplxFig(v.a,v.b,{arc:true,seg:true,lab:cTxt(v.a,v.b),ray:135}),
+    read:v=>{if(!v.a&&!v.b)return 'z = 0 : pas de direction, pas d\'argument';const d=argDeg(v.a,v.b),rr=argRad(Math.round(d));return `$\\theta${Number.isInteger(d)?'=':'\\approx'}${TEX(Math.round(d))}^\\circ$`+(Number.isInteger(d)&&rr?` $=${rr}$`:'');},
+    task:'🎯 Amène M sur la demi-droite rouge : argument 135°.',goal:v=>v.a<0&&v.b===-v.a,got:'θ = 135° = 3π/4 !',
+    help:'En haut à gauche, pile entre les deux axes : il faut b = −a, avec a négatif.',helpAt:8,
+    win:v=>`$${cTex(v.a,v.b)}$ a pour argument $135^\\circ=\\dfrac{3\\pi}{4}$. Essaie d'autres points sur la demi-droite : $-1+i$, $-3+3i$… même argument ! L'argument ne dépend que de la <b>direction</b>, le module que de la <b>distance</b>. Sous l'axe des réels, on compte l'angle en négatif : $1-i$ a pour argument $-\\dfrac{\\pi}{4}$.`})},
+  {kind:'play',text:'Étape 4 sur 4 · multiplier par $i$. On part de $z=2+i$.',mount:mSlider({
+    sliders:[{id:'k',label:'× i',min:0,max:4,val:0,col:'#0d9488'}],
+    draw:v=>{const P=[[2,1]];for(let k=1;k<=v.k;k++){const [x,y]=P[k-1];P.push([-y,x]);}const N=['z','iz','i²z','i³z','i⁴z'];
+      return cplxFig(P[v.k][0],P[v.k][1],{seg:true,lab:N[v.k],pts:P.slice(0,v.k).map((q,k)=>[q[0],q[1],'#94a3b8',k?N[k]:'z']),R:4,h:200});},
+    read:v=>{const P=[[2,1]];for(let k=1;k<=v.k;k++){const [x,y]=P[k-1];P.push([-y,x]);}const [x,y]=P[v.k];return v.k?`${v.k} fois × i : $${cTex(x,y)}$ · module toujours $\\sqrt5$`:`$z=2+i$ · module $\\sqrt5$`;},
+    task:'🎯 Combien de fois faut-il multiplier par $i$ pour arriver au point opposé de z, $-2-i$ ?',goal:v=>v.k===2,got:'Un demi-tour !',
+    help:'Regarde à chaque fois de combien le point tourne autour de O.',helpAt:4,
+    win:`$i\\times(2+i)=2i+i^2=-1+2i$ : le point a tourné d'un quart de tour (90°) autour de O. Deux fois : $i^2z=-z$, un demi-tour. Quatre fois : $i^4=1$, on est revenu au départ. Multiplier par $i$ ajoute $\\dfrac{\\pi}{2}$ à l'argument et ne change pas le module.`})},
+  {kind:'rule',id:'lec-cplx',noAlbum:true,num:'🧭',title:'Le plan complexe',fig:cplxFig(2,2,{proj:true,arc:true,mod:'r = |z|',lab:'z = a + bi',R:4,h:200}),
+   html:`<div class="legend"><div>$z=a+bi$ est représenté par le point M($a$ ; $b$) : abscisse = partie réelle, ordonnée = partie imaginaire.</div><div>Module : $|z|=OM=\\sqrt{a^2+b^2}$.</div><div>Argument $\\theta$ : l'angle de l'axe des réels vers [OM), avec $\\cos\\theta=\\dfrac{a}{|z|}$ et $\\sin\\theta=\\dfrac{b}{|z|}$ (défini à $2\\pi$ près).</div><div>Forme trigonométrique : $z=|z|(\\cos\\theta+i\\sin\\theta)$.</div><div>Multiplier par $i$ : un quart de tour autour de O.</div></div><p class="muted" style="margin-top:8px">Cette façon de dessiner les nombres complexes a été présentée par le Danois Caspar Wessel en 1797 (publiée en 1799), puis par le Suisse Jean-Robert Argand en 1806. Sur le dessin : $z=2+2i$, $|z|=2\\sqrt2$, $\\theta=\\dfrac{\\pi}{4}$.</p>`},
+  {kind:'item',label:'✅ Question 1 sur 3',it:qPoint()},
+  {kind:'item',label:'✅ Question 2 sur 3',it:qModule()},
+  {kind:'item',label:'✅ Question 3 sur 3',it:qArg()},
+ ]});
+window.lecItems.qPoint=qPoint;window.lecItems.qModule=qModule;window.lecItems.qArg=qArg;
+
 window.startLecon=function(id){
   const L=LECONS.find(x=>x.id===id);if(!L)return;
   try{$('sheetw').classList.remove('open');}catch(e){}
