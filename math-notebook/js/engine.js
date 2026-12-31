@@ -117,7 +117,7 @@ function renderItem(s,box,onAnswer){
   const GL=typeof glossFor==='function'?glossFor((s.q||'')+' '+(s.prop||'')):[];
   /* deux boutons discrets sous les réponses : 📖 Cours (l'essentiel, court) et 💡 Aide (indice, puis méthode, puis solution) */
   box.innerHTML=head+(GL.length?`<div class="gl">${GL.map(g=>`<button class="glc keep" data-g="${GLOSS.indexOf(g)}">❓ ${g[1]}</button>`).join('')}</div>`:'')+
-    `<div class="zone"></div><div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button><button class="coursbtn keep" id="brb">✏️ Brouillon</button>${S&&S.mode==='prob'?'<button class="coursbtn keep calcb" id="calcb">🧮</button>':''}</div><div class="hints"></div>`+
+    `<div class="zone"></div><div class="hrow"><button class="coursbtn keep" id="cb">📖 Cours</button><button class="hintbtn" id="hb">💡 Aide</button><button class="coursbtn keep" id="brb">✏️ Brouillon</button>${S&&!['speed','gym'].includes(S.mode)&&!S.game?'<button class="coursbtn keep calcb" id="calcb" aria-label="Calculatrice">🧮</button>':''}</div><div class="hints"></div>`+
     (s.idk?'<div class="hrow"><button class="idk" id="idkb">🤷 Je ne sais pas</button></div>':'');
   if(box.querySelector('#calcb'))box.querySelector('#calcb').onclick=()=>calcSheet(s.type==='input');
   box.querySelector('#brb').onclick=()=>{if(window.openBrouillon)openBrouillon(head,'ex:'+(s.nid||'')+':'+String(s.q||'').replace(/<[^>]+>/g,'').slice(0,160));};
@@ -526,7 +526,7 @@ function openAlbum(key){
     $('back').onclick=()=>openAlbum(key);});
 }
 function sheet(html){
-  let w=$('sheetw');w.innerHTML=`<div class="memo-sheet" id="sheet"><div class="sh-x"><button class="x" id="shx">✕</button></div>${html}</div>`;
+  let w=$('sheetw');w.style.zIndex='';w.innerHTML=`<div class="memo-sheet" id="sheet"><div class="sh-x"><button class="x" id="shx">✕</button></div>${html}</div>`;
   math(w);requestAnimationFrame(()=>w.classList.add('open'));
   w.onclick=e=>{if(e.target===w||e.target.id==='shx')w.classList.remove('open');};
 }
