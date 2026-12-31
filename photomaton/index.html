@@ -36,7 +36,7 @@ main{max-width:1500px;margin:auto;padding:12px 16px 24px;display:grid;grid-templ
 #start button{background:#ffd21f;color:#1c1212;border-radius:20px;padding:18px 36px;font:700 clamp(20px,3vw,40px)/1.2 Rubik,sans-serif;width:100%}
 #start button+button{background:#fff;margin-top:-10px}
 </style>
-<div id="start"><b>Photomaton</b><button id="go">📷 Prendre une photo</button><button id="goPhoto">🖼️ Partir d’une photo existante</button></div>
+<div id="start"><b>Photomaton</b><button id="go">📷 Prendre une photo</button></div>
 <main>
 <style>
 .box{background:var(--panel);border-radius:18px;overflow:hidden}
@@ -78,7 +78,6 @@ h1{position:relative;margin:0;background:var(--sun);color:#1c1212;font:400 clamp
       <button class="alt" id="flip" hidden>Changer de caméra</button>
       <button class="alt" id="off" hidden>Couper la caméra</button>
       <button class="big" id="hd" hidden>📷 Photo HD</button>
-      <button class="alt" id="pick">🖼️ Photo existante</button>
       <input type="file" id="file" accept="image/*" hidden>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <button class="alt" id="themes">Thèmes</button>
@@ -156,6 +155,7 @@ body.tel.full #count{font-size:52vh}
 <section class="box set" id="set" aria-label="Réglages" hidden>
   <div class="in">
     <div class="top"><strong>Réglages</strong><button class="alt" id="close">Fermer</button></div>
+    <button class="alt" id="pick">🖼️ Partir d’une photo existante</button>
     <fieldset id="cols"><legend>Couleur du cadre</legend><div class="opts" data-k="col"></div></fieldset>
     <div><label class="lab" for="cap">Texte sur la photo</label><input id="cap" maxlength="32" autocomplete="off"></div>
     <fieldset id="cams"><legend>Caméra</legend><div class="opts" data-k="src"></div>
@@ -418,7 +418,7 @@ async function openCam(){
     const f=st.getVideoTracks()[0].getSettings().facingMode;
     video.style.transform=(f||face)==='environment'?'none':'scaleX(-1)';
 if(S.fmt==='entier')S.fmt='ecran';draw();say(manque?'iPhone introuvable : la caméra de l’ordinateur est utilisée. Voyez l’aide dans Réglages.':'Placez-vous dans le décor, puis prenez la photo.');return true;
-  }catch(e){shut();draw();say(e?.message==='attente'?'La caméra ne répond pas. Regardez si le navigateur affiche une demande d’autorisation en haut de la fenêtre, puis réessayez.':'La caméra n’est pas accessible ici. Touchez « Photo existante ».');return false}
+  }catch(e){shut();draw();say(e?.message==='attente'?'La caméra ne répond pas. Regardez si le navigateur affiche une demande d’autorisation en haut de la fenêtre, puis réessayez.':'La caméra n’est pas accessible ici. Dans « Réglages », touchez « Partir d’une photo existante ».');return false}
 }
 function beep(f,d){if(!S.son||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
 function wake(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
@@ -453,9 +453,9 @@ function plein(o){B.classList.toggle('full',o);orienter();ui();$('full').textCon
 const aide=/Mac/.test(navigator.platform)?'Si la barre d’adresse reste visible : Cmd + Maj + F.':'Si la barre d’adresse reste visible : touche F11.';
 let sorti=false;
 const entrer=()=>{$('start').remove();if(petit)plein(true)};
-$('go').onclick=entrer;$('goPhoto').onclick=()=>{entrer();$('file').click()};
+$('go').onclick=entrer;
 addEventListener('click',e=>{
-  if(sorti||D.fullscreenElement||B.classList.contains('full')||e.target.closest?.('#full,#pick,#save,#goPhoto,#file,#cam'))return;
+  if(sorti||D.fullscreenElement||B.classList.contains('full')||e.target.closest?.('#full,#pick,#save,#file,#cam'))return;
   D.documentElement.requestFullscreen?.().then(()=>plein(true)).catch(x=>{plein(true);say(aide)});
 },true);
 $('full').onclick=async()=>{
@@ -490,6 +490,7 @@ addEventListener('pointermove',e=>{if(!g)return;const mx=e.clientX-g.x,my=e.clie
 const fin=async()=>{const h=g;g=null;if(h&&h.on){await draw();o.style.opacity=''}};addEventListener('pointerup',fin);addEventListener('pointercancel',fin)}
 $('file').onchange=$('cam').onchange=async e=>{
   const f=e.target.files[0],galerie=e.target.id==='file';e.target.value='';if(!f)return;
+  if(!$('set').hidden)panel(false);
   const u=URL.createObjectURL(f),im=new Image();
   try{im.src=u;await im.decode();const d=galerie?await datePhoto(f):null;quand=galerie?d||false:null;cx=.5;cy=.35;shot=grab(im,im.naturalWidth,im.naturalHeight);if(galerie)brut=null;else if(f.type==='image/jpeg')brut=f;else garder();shut();await draw();say(galerie?'Faites glisser la photo pour la recadrer, puis enregistrez.':'Écran ou impression ? Choisissez, puis enregistrez.')}
   catch{say('Cette photo n’a pas pu être lue. Essayez-en une autre.')}
@@ -531,8 +532,8 @@ function ui(){
   $('out').hidden=!done;$('save').hidden=!done;$('live').hidden=!stream;
   $('main').textContent=busy?'Arrêter':stream?'Prendre la photo':done?'Refaire une photo':'Ouvrir le rideau';
   $('main').className=done?'alt':'big';
-  $('flip').hidden=!tel||!stream||busy;$('off').hidden=!stream||busy;$('cams').hidden=tel;$('aide').hidden=S.src!=='iphone';$('pick').hidden=busy||!!stream;$('hd').hidden=!petit||busy||!!stream||done;$('more').hidden=$('full').hidden=$('themes').hidden=busy;
-  if(petit){$('flip').textContent='Caméra';$('pick').textContent='Photo existante';if(done){$('main').textContent='Refaire';if(B.classList.contains('full'))$('pick').hidden=true}}
+  $('flip').hidden=!tel||!stream||busy;$('off').hidden=!stream||busy;$('cams').hidden=tel;$('aide').hidden=S.src!=='iphone';$('pick').disabled=busy;$('hd').hidden=!petit||busy||!!stream||done;$('more').hidden=$('full').hidden=$('themes').hidden=busy;
+  if(petit){$('flip').textContent='Caméra';if(done)$('main').textContent='Refaire'}
   $('cols').hidden=S.theme!=='aucun';$('cap').placeholder=THEME[S.theme].t||'Votre texte';$('cap').disabled=!S.txt;
   document.querySelectorAll('.opts[data-k] button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.k])===b.dataset.v));
   document.querySelectorAll('#tog button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.v]));
@@ -550,7 +551,7 @@ $('cap').value=S.cap;let tm;$('cap').oninput=e=>{S.cap=e.target.value;keep();cle
 addEventListener('pagehide',()=>{stop=true;shut()});
 draw();
 // Mise à jour automatique : à l'ouverture ou au retour sur l'appli, tant qu'aucune photo n'est en cours
-const V='13';
+const V='14';
 async function maj(){
   if(shot||stream||busy||!location.protocol.startsWith('http'))return;
   try{
