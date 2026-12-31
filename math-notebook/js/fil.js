@@ -284,7 +284,7 @@ window.openFil=function(){if(!document.getElementById('filcss')){const s=documen
   const box=document.createElement('div');box.id='fil';document.body.appendChild(box);const b=document.createElement('div');b.id='filbar';document.body.appendChild(b);
   obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)onShow(e.target);}),{root:box,threshold:[.6]});
   document.body.style.overflow='hidden';if(window.__filFirst){const i=CURIO.findIndex(c=>c[1]===window.__filFirst);if(i>=0){const cc=curioCard(CURIO[i]);F.cards.push(cc);const el=cardEl(cc,0);box.appendChild(el);obs.observe(el);}}more(5);bar();};
-window.filSpeed=function(btn){const card=btn.closest('.fc'),box=document.getElementById('fil');F.spRet={i:+card.dataset.i,top:box.scrollTop};if(!card.dataset.done){card.dataset.done=1;F.done++;bar();}box.style.visibility='hidden';openSpeed();};
+window.filSpeed=function(btn){const card=btn.closest('.fc'),box=document.getElementById('fil');F.spRet={i:+card.dataset.i,top:box.scrollTop};if(!card.dataset.done){card.dataset.done=1;F.done++;bar();}box.style.visibility='hidden';openSpeed();spdCount();};
 window.filBack=function(){const box=document.getElementById('fil');if(!box||!F||!F.spRet)return false;box.style.visibility='';const r=F.spRet;F.spRet=null;box.scrollTop=r.top;const nx=document.querySelectorAll('#fil .fc')[r.i+1];if(nx)setTimeout(()=>nx.scrollIntoView({behavior:'smooth'}),60);return true;};
 window.closeFil=function(){const a=document.getElementById('fil'),b=document.getElementById('filbar');if(a)a.remove();if(b)b.remove();if(obs)obs.disconnect();document.body.style.overflow='';
   try{typeof home==='function'&&home();}catch(e){}};
