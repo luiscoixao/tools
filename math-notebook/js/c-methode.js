@@ -336,4 +336,6 @@ endScreen=function(o){const id=S&&S.lesson,lean=S&&S.lean,acqNow=S&&S.acqNow||[]
 const css=document.createElement('style');css.textContent=`.sit{font-size:19px;line-height:1.45}.say{background:#f0fdf4;color:#14532d;border-radius:14px;padding:10px 12px;font-size:17px}
 .given{margin-top:10px;background:#f5f3ff;border:2px dashed #c4b5fd;border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.4}.gv-h{font-weight:800;color:#5b21b6;margin-bottom:4px}
 .exs .rcard{margin-top:4px}#sXp,#sLvl,.goal,#nxt,.tier,.gl{display:none!important}.fb h3 small{display:none}`;document.head.appendChild(css);
+/* pour la séance express (js/express.js) */
+window._METH={M,current,dueReviews,reviewItem,soloBlock,onItemL,noCol,isCol};
 })();

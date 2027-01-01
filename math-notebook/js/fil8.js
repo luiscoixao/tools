@@ -118,7 +118,7 @@ add('4e','Puissances','calc','aⁿ × aᵖ = aⁿ⁺ᵖ ; aⁿ ÷ aᵖ = aⁿ⁻
 add('4e','Notation scientifique','calc','Notation scientifique : a × 10ⁿ avec 1 ≤ a < 10. Virgule déplacée vers la gauche : n positif ; vers la droite : n négatif.',()=>{
   const m=R(11,99)/10,e=P([-5,-4,-3,3,4,5,6]);const v=m*10**e;const txt=e<0?v.toFixed(-e+1).replace('.',','):fr(v);
   const S=k=>`${fr(m)} × 10${sup(k<0?'−'+(-k):k)}`;
-  return [`Écriture scientifique de ${txt} ?`,S(e),uniq(S(e),[S(-e),S(e+1),`${fr(m*10)} × 10${sup(e-1<0?'−'+(1-e):e-1)}`]),`On place la virgule après le premier chiffre non nul : ${fr(m)}, en la décalant de ${Math.abs(e)} rangs.`];});
+  return [`Écriture scientifique de ${txt} ?`,S(e),uniq(S(e),[S(-e),S(e+1),`${fr(m*10)} × 10${sup(e-1<0?'−'+(1-e):e-1)}`]),`On place la virgule après le premier chiffre non nul : ${fr(m)}. Pour passer de ${txt} à ${fr(m)}, la virgule se décale de ${Math.abs(e)} rangs vers la ${e<0?'droite : l\'exposant est négatif, −'+(-e):'gauche : l\'exposant est positif, '+e}. Vérification : ${fr(m)} ${e<0?'÷':'×'} ${fr(10**Math.abs(e))} = ${txt}.`];});
 add('4e','Équations','calc','Résoudre ax + b = c : on enlève b des deux côtés, puis on divise les deux côtés par a.',()=>{
   const a=R(2,9),x=R(-6,9),b=R(-12,12)||5,c=a*x+b;
   return [`Résous ${lin(a,b)} = ${fr(c)}. x = ?`,fr(x),uniq(fr(x),[(c+b)/a,c/a-b,c-b-a].map(v=>fr(Math.round(v*100)/100)),i=>fr(x+i)),`${a}x = ${fr(c)} ${b<0?'+ '+(-b):'− '+b} = ${fr(c-b)}, donc x = ${fr(c-b)} ÷ ${a} = ${fr(x)}.`];});

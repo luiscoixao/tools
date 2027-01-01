@@ -341,7 +341,7 @@ s2n4:{res:"Les <b>puissances</b> abrègent les multiplications répétées : a�
  hist:"Le symbole √ apparaît en 1525 chez l'Allemand Christoph Rudolff ; il viendrait d'un r stylisé (radix, « racine »). La notation des exposants aⁿ vient de Descartes (1637).",
  s:[{t:"Règles des puissances",x:"",box:"aⁿ × aᵐ = aⁿ⁺ᵐ · aⁿ/aᵐ = aⁿ⁻ᵐ · (aⁿ)ᵐ = aⁿᵐ · (ab)ⁿ = aⁿbⁿ · a⁰ = 1 · a⁻ⁿ = 1/aⁿ",ex:"2³ × 2⁴ = 2⁷ = 128. 10⁵/10² = 10³. (3²)³ = 3⁶ = 729. 2⁻³ = 1/8."},
   {t:"Notation scientifique",x:"",box:"a × 10ⁿ avec 1 ≤ a < 10",ex:"45 000 = 4,5 × 10⁴. 0,0032 = 3,2 × 10⁻³."},
-  {t:"Racines carrées",x:"√a (a ≥ 0) est le côté d'un carré d'aire a.",fig:raw(320,110,`<rect x="110" y="10" width="90" height="90" fill="#ede9fe" stroke="${VI}" stroke-width="2"/>${T(155,60,'aire 9',VI,14)}${T(155,108,'côté √9 = 3',NAV,12)}`),
+  {t:"Racines carrées",x:"√a (a ≥ 0) est le côté d'un carré d'aire a.",fig:raw(320,124,`<rect x="110" y="8" width="90" height="90" fill="#ede9fe" stroke="${VI}" stroke-width="2"/>${T(155,58,'aire 9',VI,14)}${T(155,118,'côté √9 = 3',NAV,12)}`),
    box:"√(ab) = √a × √b · √(a/b) = √a/√b · (√a)² = a · √(a²) = |a|<br>Mais √(a + b) ≠ √a + √b",ex:"√50 = √(25 × 2) = 5√2. √16 + √9 = 7, alors que √25 = 5."}],
  pg:["√(9 + 16) = 5, pas 3 + 4 = 7.","(−2)² = 4 mais −2² = −4 (la puissance porte sur 2 seulement).","a⁻ⁿ n'est pas négatif : 2⁻² = 1/4."]},
 
