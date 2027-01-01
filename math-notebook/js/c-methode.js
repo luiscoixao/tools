@@ -235,22 +235,24 @@ function trainItems(d,used){used=used||new Set();const n=NOT(d.id)&&NOT(d.id).n;
   // plus d'exemple résolu à lire (« 👀 Comprendre ») : Luis l'a jugé inutile (2027-01-01) ; on fait tout de suite, avec de l'aide puis seul
   if(!d.ok&&!d.noPre){
     const h=seqItem(d.id,pick([i,si]));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
-  return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
+  return {pre,solo:[{kind:'item',nid:d.id,label:'🩹 Exercice raté · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
   // pédagogie : pratique espacée et entrelacée. Un chapitre travaillé aujourd'hui ne revient pas le même jour (le « matraquage » n'aide pas à retenir) ;
   // une difficulté par chapitre, mélangée à des rappels d'autres chapitres.
   const today=new Date().toDateString();p.diffDay=p.diffDay||{};
   // d'abord les chapitres pas encore travaillés aujourd'hui ; s'il en manque, on complète avec les autres (pour pouvoir vider la liste)
   const fresh=[...p.diff].sort((a,b)=>(p.diffDay[a.id]===today)-(p.diffDay[b.id]===today));
-  const srt=[...fresh].sort((a,b)=>((p.diffDay[a.id]===today)-(p.diffDay[b.id]===today))||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,6),used=new Set();
-  list.forEach((d,k)=>{d.noPre=k>=2;});   // « à moitié résolu » pour les 2 premières seulement : séance courte
+  const srt=[...fresh].sort((a,b)=>((p.diffDay[a.id]===today)-(p.diffDay[b.id]===today))||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,8),used=new Set();
+  list.forEach(d=>{d.noPre=true;});   // (Luis, 2027-01-01 : on attaque directement les exercices ratés, le compteur doit baisser dès la 1re question)
   list.forEach(d=>p.diffDay[d.id]=today);
   const parts=list.map(d=>trainItems(d,used)),diffIds=new Set(p.diff.map(d=>d.id));
   const lvW=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?3:/Première/.test(t)?2.2:/Seconde/.test(t)?1.5:0.35;},others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)&&!(noCol()&&isCol(x))).map(x=>[x,Math.random()*lvW(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-  const nRev=list.length?Math.max(2,8-parts.reduce((a,x)=>a+x.pre.length+x.solo.length,0)):8,revs=others.slice(0,nRev).map(reviewItem);
+  const nRev=list.length?Math.max(2,10-parts.reduce((a,x)=>a+x.pre.length+x.solo.length,0)):8,revs=others.slice(0,nRev).map(reviewItem);
   // on entrelace : jamais deux exercices du même chapitre à la suite
   let mix=[...parts.flatMap(x=>x.solo),...revs].sort(()=>Math.random()-.5);for(let t=0;t<20;t++){let bad=false;for(let j=1;j<mix.length;j++)if(mix[j].nid===mix[j-1].nid){const k=(j+1+Math.floor(Math.random()*(mix.length-1)))%mix.length;[mix[j],mix[k]]=[mix[k],mix[j]];bad=true;}if(!bad)break;}
-  const q=[...parts.flatMap(x=>x.pre),...mix];
+  // les exercices ratés d'abord (un rappel d'un autre chapitre toutes les 2 questions), pour que le compteur baisse tout de suite
+  const so=parts.flatMap(x=>x.solo),rq=[...revs];let q=[...parts.flatMap(x=>x.pre)];
+  if(so.length){so.forEach((x,k)=>{q.push(x);if(k%2===1&&rq.length)q.push(rq.shift());});q.push(...rq);}else q.push(...mix);
   if(!list.length&&!q.length){toast('Rien à revoir pour l\'instant 👍');return;}
   if(!q.length){p.diff=[];save();return;}
   openSession({mode:'practice',title:list.length?'Difficultés':'Entraînement varié',icon:'🩹',color:'#dc2626',queue:q,
