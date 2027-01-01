@@ -52,7 +52,10 @@ setTimeout(()=>{const b=document.getElementById('eloB');if(b)b.onclick=()=>{cons
 
 function noCol(){const p=M();return Object.keys(p.acq||{}).some(id=>NOT(id)&&/Première|Terminale/.test((PARC[LV(id)]||{}).t||''));}
 const ORDER=()=>PARC.flatMap(s=>s.units.flatMap(realN)).filter(id=>NOT(id)&&NOT(id).n.seq);   // seulement les notions rédigées
-function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;return p;}
+function M(){const p=PP();p.acq=p.acq||{};p.stk=p.stk||{};p.pos=p.pos||{};p.intro=p.intro||{};p.sr=p.sr||{};p.err=p.err||{};p.diff=p.diff||[];p.nSess=p.nSess||0;
+  // 2027-01-01 : une réussite « seul » suffit désormais ; les difficultés déjà réussies une fois (ancienne règle) sont effacées
+  if(!p.diffV2){p.diffV2=1;const now=Date.now();p.diff.filter(d=>d.ok).forEach(d=>{const r=p.sr[d.id];if(r)r.d=Math.min(r.d||Infinity,now+2*864e5);});p.diff=p.diff.filter(d=>!d.ok);}
+  return p;}
 const acquired=id=>!!M().acq[id];
 /* niveau en cours = le plus haut niveau déjà commencé ; les notions non validées des niveaux en dessous
    (trous laissés par l'ancienne méthode) ne ramènent PAS en arrière : elles passent en rappels. */
@@ -237,8 +240,9 @@ startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficul
   // pédagogie : pratique espacée et entrelacée. Un chapitre travaillé aujourd'hui ne revient pas le même jour (le « matraquage » n'aide pas à retenir) ;
   // une difficulté par chapitre, mélangée à des rappels d'autres chapitres.
   const today=new Date().toDateString();p.diffDay=p.diffDay||{};
-  const fresh=p.diff.filter(d=>p.diffDay[d.id]!==today&&!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
-  const srt=[...fresh].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,6),used=new Set();
+  // d'abord les chapitres pas encore travaillés aujourd'hui ; s'il en manque, on complète avec les autres (pour pouvoir vider la liste)
+  const fresh=[...p.diff].sort((a,b)=>(p.diffDay[a.id]===today)-(p.diffDay[b.id]===today));
+  const srt=[...fresh].sort((a,b)=>((p.diffDay[a.id]===today)-(p.diffDay[b.id]===today))||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,6),used=new Set();
   list.forEach((d,k)=>{d.noPre=k>=2;});   // « à moitié résolu » pour les 2 premières seulement : séance courte
   list.forEach(d=>p.diffDay[d.id]=today);
   const parts=list.map(d=>trainItems(d,used)),diffIds=new Set(p.diff.map(d=>d.id));
