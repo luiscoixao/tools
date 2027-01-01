@@ -207,10 +207,10 @@ function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];con
   else{out.push({kind:'ex',label:lab(4),title:n.title,lines:[`<div class="rcard"><div class="rc-b">${(window.focusRule&&focusRule(d.id,i))||n.rule||''}</div></div>`],nid:d.id});out.push(main(seqItem(d.id,i)));}
   d.m=(d.m||0)+1;return out;}
 /* ---------- ENTRAÎNEMENT DIFFICULTÉS ----------
-   Pour chaque exercice raté, un cycle en 3 temps (même type d'exercice, d'autres nombres à chaque fois) :
-   1. 👀 Comprendre : exemple résolu pas à pas (exemples résolus, Sweller ; auto-explication, Chi)
-   2. 🧩 À moitié résolu : le début est donné, tu termines (estompage, Renkl)
-   3. 💪 Seul : sans aide, placé en fin de séance et mélangé avec les autres (récupération espacée et entrelacée)
+   Pour chaque exercice raté, un cycle en 2 temps (même type d'exercice, d'autres nombres à chaque fois) :
+   (pas d'exemple résolu à lire : jugé inutile par Luis le 2027-01-01)
+   1. 🧩 À moitié résolu : le début est donné, tu termines (estompage, Renkl)
+   2. 💪 Seul : sans aide, placé en fin de séance et mélangé avec les autres (récupération espacée et entrelacée)
    Une difficulté n'est retirée qu'après 2 réussites « seul » à deux jours différents (mémoire durable, pas un coup de chance).
    Après une première réussite, le cycle se réduit à l'étape 3. */
 const dayK=t=>new Date(t).toDateString();
@@ -222,7 +222,8 @@ function trainItems(d,used){used=used||new Set();const n=NOT(d.id)&&NOT(d.id).n;
   const si=(!d.ok&&!used.has(d.id+'#'+i)&&now-seen(i)>432e5)?(used.add(d.id+'#'+i),i):pick([i]);
   // exemple résolu « Comprendre » : celui montré il y a le plus longtemps (on mémorise chaque affichage), jamais le même deux fois en une semaine
   const wex=()=>{p.wexH=p.wexH||{};const W=x=>p.wexH[d.id+'#'+x]||0;const c=[...Array(L).keys()].filter(x=>x!==si&&!used.has(d.id+'#'+x));const pool=c.length?c:[...Array(L).keys()];pool.sort((x,y)=>W(x)-W(y)+(Math.random()-.5)*36e5);const r=pool[0];p.wexH[d.id+'#'+r]=now;(p.seenT=p.seenT||{})[d.id+'#'+r]=now;used.add(d.id+'#'+r);return r;};
-  if(!d.ok){const w=workedEx(d.id,wex());w.label='👀 Comprendre · '+n.title;pre.push(w);
+  // plus d'exemple résolu à lire (« 👀 Comprendre ») : Luis l'a jugé inutile (2027-01-01) ; on fait tout de suite, avec de l'aide puis seul
+  if(!d.ok){
     const h=seqItem(d.id,pick([i,si]));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
