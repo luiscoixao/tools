@@ -583,7 +583,7 @@ const _endScreen2=endScreen;
 endScreen=function(o){const wasD=S&&(S.daily2||S.diffMode);const r=_endScreen2(o);
   if(wasD){try{const p=DF(),el=[...document.querySelectorAll('p.muted')].find(x=>/Demain/.test(x.textContent));
     const left=p.diff.length?EVERY-(p.nSess%EVERY||EVERY):0;
-    const txt=p.diff.length?(diffDue()?`🩹 Prochaine séance : obligatoire, pour vider tes ${p.diff.length} difficulté${p.diff.length>1?'s':''}.`:`🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} en attente · séance obligatoire dans ${left} séance${left>1?'s':''} (ou dès maintenant dans Moi).`):'🎉 Aucune difficulté en attente.';
+    const txt=p.diff.length?(diffDue()?`🩹 Prochaine séance : obligatoire, pour revoir tes ${p.diff.length} exercice${p.diff.length>1?'s':''} raté${p.diff.length>1?'s':''}.`:`🩹 ${p.diff.length} exercice${p.diff.length>1?'s':''} raté${p.diff.length>1?'s':''} en attente · séance obligatoire dans ${left} séance${left>1?'s':''} (ou dès maintenant dans Moi).`):'🎉 Aucune difficulté en attente.';
     if(el)el.textContent=txt;}catch(e){}}
   return r;};
 /* accueil + onglet Moi */

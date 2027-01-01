@@ -165,6 +165,9 @@ function onItemL(s,ok){
   const id=s.nid,clean=ok&&!(s.it&&s.it.penalty),key=id+'#'+(s.it&&s.it.seqIdx!=null?s.it.seqIdx:'g');(p.seenT=p.seenT||{})[key]=Date.now();
 
   const addDiff=()=>{const d=p.diff.find(d=>d.k===key);if(d){d.n++;d.t=Date.now();}else p.diff.push({k:key,id,i:s.it&&s.it.seqIdx!=null?s.it.seqIdx:null,q:typeof stripQ==='function'?stripQ(s.it&&s.it.q):'',n:1,t:Date.now()});if(p.diff.length>60)p.diff=p.diff.slice(-60);};
+  // l'exercice raté est réussi sans aide (séance, rappel, express) : la difficulté est effacée
+  const clearDiff=()=>{const n0=p.diff.length;p.diff=p.diff.filter(d=>d.k!==key);if(p.diff.length<n0&&typeof toast==='function')setTimeout(()=>{try{toast('✅ Difficulté effacée : '+NOT(id).n.title);}catch(e){}},50);};
+  if(clean)clearDiff();
   if(s.review){const r=p.sr[id]||(p.sr[id]={l:0,d:0});
     if(clean){r.l=Math.min(r.l+1,GAPS.length-1);r.d=Date.now()+GAPS[r.l]*DAY;}else{r.l=0;r.d=Date.now()+DAY;addDiff();}
     setTimeout(save,0);return;}
@@ -211,19 +214,23 @@ function diffBlock(d){const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return [];con
    (pas d'exemple résolu à lire : jugé inutile par Luis le 2027-01-01)
    1. 🧩 À moitié résolu : le début est donné, tu termines (estompage, Renkl)
    2. 💪 Seul : sans aide, placé en fin de séance et mélangé avec les autres (récupération espacée et entrelacée)
-   Une difficulté n'est retirée qu'après 2 réussites « seul » à deux jours différents (mémoire durable, pas un coup de chance).
-   Après une première réussite, le cycle se réduit à l'étape 3. */
+   Une réussite « seul » (ou la même question réussie sans aide ailleurs) efface la difficulté ; le chapitre revient
+   en rappel 2 jours plus tard (s'il est raté, il redevient une difficulté). Jusqu'à 6 difficultés par séance (2027-01-01, Luis :
+   « le nombre de difficultés ne diminue pas, toujours les mêmes exercices »). */
 const dayK=t=>new Date(t).toDateString();
 function trainItems(d,used){used=used||new Set();const n=NOT(d.id)&&NOT(d.id).n;if(!n||!n.seq)return {pre:[],solo:[]};const L=n.seq.length,i=d.i!=null?Math.min(d.i,L-1):Math.floor(L/2),p=M(),now=Date.now();
   // jamais la même question deux fois : on prend les exercices du chapitre vus il y a le plus longtemps, et jamais deux fois le même dans la séance
   const seen=x=>(p.seenT&&p.seenT[d.id+'#'+x])||0,pick=(excl)=>{const c=[...Array(L).keys()].filter(x=>!used.has(d.id+'#'+x)&&!excl.includes(x));const pool=c.length?c:[...Array(L).keys()].filter(x=>!excl.includes(x));pool.sort((x,y)=>seen(x)-seen(y)+(Math.random()-.5)*36e5);const r=pool.length?pool[0]:i;used.add(d.id+'#'+r);return r;};
   const pre=[];
   // seul : l'exercice raté (autres nombres) s'il n'a pas été vu depuis 12 h ; sinon, et pour la 2e réussite, un autre exercice du chapitre
-  const si=(!d.ok&&!used.has(d.id+'#'+i)&&now-seen(i)>432e5)?(used.add(d.id+'#'+i),i):pick([i]);
+  // (un exercice sans variante reviendrait mot pour mot : on prend alors l'exercice voisin du chapitre, du même niveau, vu il y a le plus longtemps)
+  const hasVar=x=>!!(window.VAR&&VAR[d.id]&&VAR[d.id][x]);
+  const near=()=>{const c=[...Array(L).keys()].filter(x=>x!==i&&!used.has(d.id+'#'+x));if(!c.length)return pick([i]);c.sort((x,y)=>(Math.abs(x-i)<=2?0:1)-(Math.abs(y-i)<=2?0:1)||seen(x)-seen(y));used.add(d.id+'#'+c[0]);return c[0];};
+  const si=(hasVar(i)&&!used.has(d.id+'#'+i)&&now-seen(i)>432e5)?(used.add(d.id+'#'+i),i):near();
   // exemple résolu « Comprendre » : celui montré il y a le plus longtemps (on mémorise chaque affichage), jamais le même deux fois en une semaine
   const wex=()=>{p.wexH=p.wexH||{};const W=x=>p.wexH[d.id+'#'+x]||0;const c=[...Array(L).keys()].filter(x=>x!==si&&!used.has(d.id+'#'+x));const pool=c.length?c:[...Array(L).keys()];pool.sort((x,y)=>W(x)-W(y)+(Math.random()-.5)*36e5);const r=pool[0];p.wexH[d.id+'#'+r]=now;(p.seenT=p.seenT||{})[d.id+'#'+r]=now;used.add(d.id+'#'+r);return r;};
   // plus d'exemple résolu à lire (« 👀 Comprendre ») : Luis l'a jugé inutile (2027-01-01) ; on fait tout de suite, avec de l'aide puis seul
-  if(!d.ok){
+  if(!d.ok&&!d.noPre){
     const h=seqItem(d.id,pick([i,si]));scaffold(h);pre.push({kind:'item',nid:d.id,label:'🧩 À moitié résolu · '+n.title,it:h,warm:true});}
   return {pre,solo:[{kind:'item',nid:d.id,label:'💪 Seul · '+n.title,it:seqItem(d.id,si),dkey:d.k}]};}
 startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficulté en attente 👍');return;}
@@ -231,7 +238,8 @@ startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficul
   // une difficulté par chapitre, mélangée à des rappels d'autres chapitres.
   const today=new Date().toDateString();p.diffDay=p.diffDay||{};
   const fresh=p.diff.filter(d=>p.diffDay[d.id]!==today&&!(d.ok&&d.okT&&new Date(d.okT).toDateString()===today));
-  const srt=[...fresh].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,3),used=new Set();
+  const srt=[...fresh].sort((a,b)=>(a.ok||0)-(b.ok||0)||a.t-b.t),ids=new Set(),list=srt.filter(d=>!ids.has(d.id)&&ids.add(d.id)).slice(0,6),used=new Set();
+  list.forEach((d,k)=>{d.noPre=k>=2;});   // « à moitié résolu » pour les 2 premières seulement : séance courte
   list.forEach(d=>p.diffDay[d.id]=today);
   const parts=list.map(d=>trainItems(d,used)),diffIds=new Set(p.diff.map(d=>d.id));
   const lvW=x=>{const t=PARC[LV(x)].t;return /Terminale/.test(t)?3:/Première/.test(t)?2.2:/Seconde/.test(t)?1.5:0.35;},others=Object.keys(p.acq).filter(x=>NOT(x)&&NOT(x).n.seq&&!diffIds.has(x)&&!(noCol()&&isCol(x))).map(x=>[x,Math.random()*lvW(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
@@ -247,8 +255,9 @@ startDiff=function(forced){const p=M();if(!p.diff.length){toast('Aucune difficul
   S.ids=[...new Set(q.map(x=>x.nid))];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));
   S.onItem=(s,ok)=>{if(s.cnt)return;s.cnt=1;const P=M();if(!s.dkey){setTimeout(save,0);return;}
     const x=P.diff.find(y=>y.k===s.dkey),clean=ok&&!(s.it&&s.it.penalty);if(!x){setTimeout(save,0);return;}
-    if(clean){const now=Date.now();if(x.ok&&x.okT&&dayK(x.okT)!==dayK(now)){P.diff=P.diff.filter(y=>y.k!==s.dkey);toast('✅ Difficulté surmontée : '+NOT(x.id).n.title);}
-      else{x.ok=1;x.okT=now;}}
+    if(clean){const now=Date.now();P.diff=P.diff.filter(y=>y.k!==s.dkey);toast('✅ Difficulté surmontée : '+NOT(x.id).n.title);
+      // une réussite suffit pour l'effacer ; le chapitre revient en rappel dans 2 jours pour vérifier que ça tient
+      const r=P.sr[x.id];if(r)r.d=Math.min(r.d||Infinity,now+2*DAY);}
     else{x.ok=0;x.n++;x.t=Date.now();}
     setTimeout(save,0);};};
 window.startDiff=startDiff;
@@ -271,7 +280,7 @@ function startFund(){const p=M();p.fund=p.fund||{};const now=Date.now();
   openSession({mode:'practice',title:'Révision des fondamentaux',icon:'🧱',color:'#0f766e',queue:q,onEnd:()=>{M().nSess++;M().sessDay=new Date().toDateString();save();endScreen({bonus:0,perfect:false,noProf:true,confetti:false});}});
   S.adaptive=true;S.lean=true;S.fund=true;S.lesson=null;S.daily2=true;S.remedied=new Proxy({},{get:()=>1});
   S.ids=[...new Set(ids)];S.before={};S.ids.forEach(x=>S.before[x]=mastery(x));S.acqNow=[];S.onItem=onItemL;}
-const _toastM=toast;toast=function(t){if(S&&S.lean&&!/mémoire|enregistr/i.test(t))return;_toastM(t);};
+const _toastM=toast;toast=function(t){if(S&&S.lean&&!/mémoire|enregistr|Difficulté/i.test(t))return;_toastM(t);};
 
 /* ---------- accueil ---------- */
 const _homeM=home;
@@ -294,7 +303,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
      <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-top:2px">En cours : ${ca.t.replace(' spécialité','')} · ${ca.a} / ${ca.n} chapitres</div>
      <div style="display:flex;gap:3px;margin:7px 0 3px">${lv.map(seg).join('')}</div>
      <div style="display:flex;gap:3px;font-size:11px;font-weight:700;color:#8b86a3">${lv.map(x=>`<div style="flex:1;text-align:center;${x.i===cur?'color:#7c3aed':''}">${SH[x.t]||x.t}</div>`).join('')}</div>
-     <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT})`:''} · <span style="color:#a8a3c0">■</span> à faire</div></div>`;}
+     <div style="font-size:12px;color:#64748b;margin-top:4px"><span style="color:#16a34a">■</span> maîtrisé · <span style="color:#ef4444">■</span> en difficulté${rT?` (${rT} chapitre${rT>1?'s':''})`:''} · <span style="color:#a8a3c0">■</span> à faire</div></div>`;}
   window.lvInfo=i=>{const P=M(),s=PARC[i],ids=s.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),D=(P.diff||[]);
     const row=x=>{const d=D.filter(y=>y.id===x);return `<div style="padding:6px 0;border-bottom:1px solid #eee">${d.length?'🟥':P.acq[x]?'🟩':'⬜'} <b>${NOT(x).n.title}</b>${((P.elo||{}).u||{})[x]!=null?` <span style="float:right;color:#6d28d9;font-weight:700">${f20(eloLvl([x]))}/20</span>`:''}${d.length?`<div style="font-size:.85em;color:#b91c1c;margin-left:1.6em">${d.length} exercice${d.length>1?'s':''} raté${d.length>1?'s':''} <a href="#" onclick="event.preventDefault();lvDrop('${x}',${i})" style="color:#64748b;margin-left:6px">retirer (erreur de frappe)</a></div>`:''}</div>`;};
     window.lvDrop=(x,i)=>{const P=M();P.diff=P.diff.filter(y=>y.id!==x);save();home();lvInfo(i);};
@@ -303,7 +312,7 @@ home=function(){_homeM();const go=$('go');if(!go)return;const p=M(),id=current()
     const tot=ORDER().length,acq=ORDER().filter(x=>p.acq[x]).length;
     const sec=PARC[lv],ids=sec.units.flatMap(realN).filter(x=>NOT(x)&&NOT(x).n.seq),a=ids.filter(x=>p.acq[x]).length;
     pp.innerHTML=`<div class="pcard">
-     ${p.diff.length?`<button class="hdiff" style="margin:0 0 12px" onclick="startDiff()">🩹 ${p.diff.length} difficulté${p.diff.length>1?'s':''} à revoir →</button>`:''}
+     ${p.diff.length?`<button class="hdiff" style="margin:0 0 12px" onclick="startDiff()">🩹 ${p.diff.length} exercice${p.diff.length>1?'s':''} raté${p.diff.length>1?'s':''} à revoir →</button>`:''}
      <div class="hgrid" style="margin-top:0">
        <button onclick="openLecons()"><span>🎛️</span><b>Leçons à manipuler</b></button>
        <button onclick="openFiches()"><span>📚</span><b>Fiches de cours</b></button>
