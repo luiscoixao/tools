@@ -305,6 +305,16 @@ function mono(a,n){
 }
 /* fabrique une question : bonne réponse en premier, distracteurs dédoublonnés */
 /* espace insécable avant « ? » et « ! » (hors formules) : le point d'interrogation ne part jamais seul à la ligne */
+/* « données. Question ? » : la dernière phrase (la question) passe à la ligne, pour ne pas la coller aux données (Luis, 2027-01-01) */
+function qBreak(t){if(typeof t!=='string'||t.includes('<br'))return t;const cut=t.search(/<(svg|div|table|img|ol|ul)\b/i);const head=cut<0?t:t.slice(0,cut),tail=cut<0?'':t.slice(cut);
+  let best=-1,inM=false,inT=false;
+  for(let i=0;i<head.length;i++){const c=head[i];if(c==='$'){inM=!inM;continue;}if(inM)continue;if(c==='<'){inT=true;continue;}if(c==='>'){inT=false;continue;}if(inT)continue;
+    if((c==='.'||c==='!')&&/[ \u00a0]/.test(head[i+1]||'')){const nx=head.slice(i+2),pw=(head.slice(0,i).match(/([A-Za-zÀ-ÿ]+)$/)||[])[1]||'';
+      if(/^(av|apr|env|etc|cf|p|M|Dr|St|min|max|éd|vol|n°)$/i.test(pw))continue;
+      if(/^([A-ZÀ-Ý$<«(]|[a-zA-Z]'*\()/.test(nx))best=i;}}
+  if(best<0)return t;const before=head.slice(0,best+1).replace(/<[^>]+>/g,'').replace(/\$([^$]*)\$/g,(m,x)=>x.replace(/\\[a-z]+/g,'x')),after=head.slice(best+2).replace(/<[^>]+>/g,'').replace(/\$[^$]*\$/g,'xxxx').trim();
+  if(before.length<12||after.length<3||after.length>110)return t;
+  return head.slice(0,best+1)+'<br>'+head.slice(best+2)+tail;}
 function nbq(t){if(typeof t!=='string')return t;const P=t.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/).map((p,i)=>i%2?p:p.replace(/ ([?!%:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/([−-]\d+) %/g,'$1\u00a0%'));
   for(let i=1;i<P.length;i+=2){const m=(P[i+1]||'').match(/^[)\].,;:]*\u00a0?[?!]?/)[0];if(m&&!P[i].startsWith('$$')){const vis=P[i].replace(/\\(left|right|[,;!:]|\s)/g,'').replace(/\\[a-zA-Z]+/g,'x').replace(/[{}\s$^_]/g,'').length;P[i]='<span'+(vis>14?' class="nwq"':'')+' style="white-space:nowrap">'+P[i]+m+'</span>';P[i+1]=P[i+1].slice(m.length);}}return P.join('');}
 function Q(q,good,bad,why,hint,img,extra){

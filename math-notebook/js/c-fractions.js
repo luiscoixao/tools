@@ -49,7 +49,17 @@ function seqItem(id,i){
   /* « < » ou « > » collé à une lettre dans une formule serait lu comme une balise HTML : on écrit \lt / \gt */
   {const fx=t=>typeof t!=='string'?t:t.replace(/\$([^$]+)\$/g,(m,x)=>'$'+x.replace(/<(?=[a-zA-Z\\\/])/g,'\\lt ').replace(/>(?=[a-zA-Z\\])/g,'\\gt ')+'$');
    const fo=t=>typeof t==='string'&&/^[<>]\s*-?\d/.test(t)?'$'+t+'$':typeof t!=='string'||/^<|^\$/.test(t)?fx(t):t.replace(/<(?=[a-zA-Z\\\/])/g,'\\lt ').replace(/>(?=[a-zA-Z\\])/g,'\\gt ');
-   d=Object.assign({},d,{q:fx(d.q),a:fo(d.a),d:(d.d||[]).map(x=>[fo(x[0]),x[1]])});}
+   d=Object.assign({},d,{q:fx(d.q),a:fo(d.a),d:(d.d||[]).map(x=>[fo(x[0]),x[1]])});
+   /* écritures maladroites produites par les nombres tirés au hasard : « + 0 », « 1x », « −1e^x », « + −1 », « (x − 0)² », « 0 + 2i » */
+   const td=t=>{if(typeof t!=='string'||/<svg/.test(t))return t;return t.split(/(<[^>]+>)/).map((u,j)=>j%2?u:u
+     .replace(/\((x|y|z)\s?[+−-]\s?0\)/g,'$1')
+     .replace(/(^|[\s$(=])0\s?\+\s?(\d*\s?i)\b/g,'$1$2')
+     .replace(/\s?[+−-]\s?0(?![\d,.{}\\])(?=\s*(?:\$|\)|=|;|\s\(|\s?$|\s[?:]))/g,'')
+     .replace(/\+\s?-\s?/g,'− ').replace(/\+\s?−\s?/g,'− ')
+     .replace(/(^|[\s$(=+−-])1(?=[a-z](?![a-z]))(?!e\^\{?i?\\?[a-z]*\d)/g,'$1')
+     .replace(/(^|[\s$(=])([-−])1(?=e\^)/g,'$1$2').replace(/(^|[\s$(=])1(?=e\^)/g,'$1')
+     .replace(/\^\{-1x\}/g,'^{-x}').replace(/\^\{1x\}/g,'^{x}')).join('');};
+   d=Object.assign({},d,{q:td(d.q),a:td(d.a),d:(d.d||[]).map(x=>[td(x[0]),x[1]])});}
   /* raisonnement concret quand l'exercice n'en avait pas */
   if((!d.s||!d.s.length)&&window.STEPS&&STEPS[id]&&STEPS[id][i]){try{const st=STEPS[id][i]({q:d.q,a:[d.a],d:d.d||[]},numsOf(d.q));if(st&&st.length)d=Object.assign({},d,{s:st});}catch(e){}}
   if(window.FIGS&&FIGS[id]&&FIGS[id][i]&&!/<svg/.test(d.q)){try{const f=FIGS[id][i](d.q);if(f)d=Object.assign({},d,{q:d.q+f});}catch(e){}}

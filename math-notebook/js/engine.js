@@ -113,7 +113,7 @@ function hintsOf(s){const h=[];if(s.hints)h.push(...s.hints);else if(s.hint)h.pu
 /* ---------- rendu d'un exercice ---------- */
 function renderItem(s,box,onAnswer){
   const H=hintsOf(s);let used=0;
-  const head=`${s.img?`<div class="qimg">${s.img}</div>`:''}<div class="q">${s.q||''}</div>`;
+  const head=`${s.img?`<div class="qimg">${s.img}</div>`:''}<div class="q">${qBreak(s.q||'')}</div>`;
   const GL=typeof glossFor==='function'?glossFor((s.q||'')+' '+(s.prop||'')):[];
   /* deux boutons discrets sous les réponses : 📖 Cours (l'essentiel, court) et 💡 Aide (indice, puis méthode, puis solution) */
   box.innerHTML=head+(GL.length?`<div class="gl">${GL.map(g=>`<button class="glc keep" data-g="${GLOSS.indexOf(g)}">❓ ${g[1]}</button>`).join('')}</div>`:'')+
