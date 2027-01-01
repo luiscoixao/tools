@@ -125,4 +125,25 @@ const css=document.createElement('style');css.textContent=`
 .fb .cta.xagain{margin-bottom:8px;background:#ea580c;box-shadow:0 5px 0 #9a3412}.fb .cta.xquit{background:#fff;color:#1f1b3a;box-shadow:0 5px 0 #d6d3e1;border:2px solid #e4e1ee}
 @media (prefers-reduced-motion: reduce){.xend *{animation:none!important}}
 `;document.head.appendChild(css);
+
+/* ---------- compteur des exercices ratés, actualisé en direct pendant toutes les séances ---------- */
+function dBadge(){const t=document.querySelector('.ltop');if(!t||!S)return;let e=$('dcnt');
+  if(!e){e=document.createElement('span');e.id='dcnt';e.className='dcnt';t.insertBefore(e,$('combo'));}
+  let n=0;try{n=X().M().diff.length;}catch(x){}const prev=e.dataset.n===''||e.dataset.n==null?NaN:+e.dataset.n;e.dataset.n=n;
+  e.style.display=n||(!isNaN(prev)&&prev>0)?'':'none';e.innerHTML=n?`🩹 ${n}`:'🩹 0 ✓';
+  if(!isNaN(prev)&&n!==prev){e.classList.remove('down','up');void e.offsetWidth;e.classList.add(n<prev?'down':'up');
+    const f=document.createElement('i');f.className='dfly '+(n<prev?'dn':'up');f.textContent=(n<prev?'−':'+')+Math.abs(prev-n);e.appendChild(f);setTimeout(()=>f.remove(),1200);}}
+const _open=openSession;openSession=function(o){_open(o);const e=$('dcnt');if(e)e.dataset.n='';dBadge();};
+const _ans=answered;answered=function(s,ok,gaveUp,info){const r=_ans(s,ok,gaveUp,info);try{dBadge();}catch(x){}return r;};
+const css2=document.createElement('style');css2.textContent=`
+.dcnt{position:relative;font-weight:900;font-size:15px;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:3px 9px;margin-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dcnt.down{animation:ddown .9s ease}.dcnt.up{animation:dup .6s ease}
+@keyframes ddown{0%{background:#bbf7d0;color:#15803d;transform:scale(1.25)}100%{transform:none}}
+@keyframes dup{0%,100%{transform:none}30%{transform:scale(1.2)}}
+.dfly{position:absolute;right:calc(100% + 6px);top:50%;font-style:normal;font-weight:900;font-size:16px;white-space:nowrap;pointer-events:none;animation:dfly 1.2s ease-out forwards}
+.dfly.dn{color:#16a34a}.dfly.up{color:#dc2626}
+@keyframes dfly{0%{opacity:0;transform:translate(8px,-50%)}20%{opacity:1;transform:translate(0,-50%)}100%{opacity:0;transform:translate(-14px,-50%)}}
+body:has(.lesson.open) .toast{top:calc(env(safe-area-inset-top) + 64px)}
+@media (prefers-reduced-motion: reduce){.dcnt,.dfly{animation:none!important}}`;document.head.appendChild(css2);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S)try{home();}catch(e){}});
 })();
