@@ -380,7 +380,7 @@ s2f2:{res:"Le <b>sens de variation</b> dit si une fonction monte ou descend ; on
  use:"Lire une courbe de température, de cours de bourse ou de fréquentation : où ça monte, où ça baisse, quand le maximum est atteint, quand on passe sous un seuil.",
  hist:"Les représentations graphiques de données se répandent au XVIIIe siècle grâce à l'Écossais William Playfair, qui invente les courbes économiques et les diagrammes en barres (1786).",
  s:[{t:"Lire les variations",x:"",fig:plot({x:[-1,6],y:[-2,4],f:[[x=>-0.5*(x-1)*(x-1)*(x-4)*0.6+0.5,VI,-0.6,5.6]],pt:[[0.1,0.6,'',NAV],[3,2.3,'max',GR,4,-8]]}),
-   box:"Croissante : x augmente ⟹ f(x) augmente · Décroissante : x augmente ⟹ f(x) diminue · Maximum : la plus grande valeur atteinte"},
+   box:"<b>Croissante</b> : quand x augmente, f(x) augmente (la courbe monte) · <b>Décroissante</b> : quand x augmente, f(x) diminue (la courbe descend) · <b>Maximum</b> : la plus grande valeur de f(x) (le point le plus haut) ; <b>minimum</b> : la plus petite (le point le plus bas)"},
   {t:"Le tableau de variations",x:"On place les valeurs de x en haut, des flèches ↗ ↘ en bas, et les valeurs aux extremités des flèches."},
   {t:"Le signe",x:"f(x) > 0 là où la courbe est au-dessus de l'axe des abscisses, f(x) < 0 au-dessous, f(x) = 0 aux points où elle le coupe.",
    fig:plot({x:[-1,6],y:[-2.5,3],f:[[x=>0.5*(x-1)*(x-4),VI]],tx:[[0,2,'+',GR,18],[2.5,-1.8,'−',RE,18],[5,2,'+',GR,18]]})}],
