@@ -69,7 +69,8 @@ const css=document.createElement('style');css.textContent=`
 .fo-n{display:block;width:100%;text-align:left;border:0;border-top:1px solid #eee;background:#fff;color:#1e1b4b;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}`;document.head.appendChild(css);
 
 /* la partie du cours utile à l'exercice i du chapitre id (null si la fiche est déjà courte ou l'exercice inconnu) */
-function part(id,i){const c=window.COURS&&COURS[id],m=MAP[id];if(!c||!m||i==null)return null;return c.s[+m[i]-1]||null;}
+function part(id,i){const cx=window.CEX&&CEX[id]&&i!=null&&CEX[id][i];if(cx)return typeof cx==='function'?cx():cx;   /* cours écrit pour CET exercice (js/c-coursex.js) */
+  const c=window.COURS&&COURS[id],m=MAP[id];if(!c||!m||i==null)return null;return c.s[+m[i]-1]||null;}
 function partHTML(x){return `${x.x?`<div class="cr-x">${x.x}</div>`:''}${x.fig?`<div class="cr-fig">${x.fig}</div>${x.cap?`<div class="cr-cap">${x.cap}</div>`:''}`:''}${x.box?`<div class="cr-box">${String(x.box).split(/<br>|\s·\s/).map(t=>t.trim()).filter(Boolean).map(t=>`<div style="padding:3px 0;border-bottom:1px dashed #d1fae5">${t}</div>`).join('')}</div>`:''}${x.ex?`<div class="cr-ex">${x.ex}</div>`:''}`;}
 
 /* ne garder que les lignes du cours qui servent vraiment à la question (ex. « 2eˣ » → la dérivée de eˣ et la règle (ku)' = ku') */
@@ -114,7 +115,7 @@ function twinHTML(it){const st=it.steps.map((x,i)=>Array.isArray(x)?`<div class=
 function keyHTML(s){const st=(s.steps||[]).slice(0,-1);if(!st.length)return '';return `<div class="fo-ex" style="background:#fffbeb;border-color:#fde68a"><div class="fo-ext" style="color:#b45309">🔑 Ce qu'il faut savoir pour répondre</div>${st.map(x=>Array.isArray(x)?`<div class="fo-st"><b>${x[0]}</b><br>${x[1]}</div>`:`<div class="fo-st">${x}</div>`).join('')}</div>`;}
 /* bouton « Cours » : un cours EXPRESS (la partie utile, courte) ; l'exemple résolu et la fiche complète restent à un clic */
 const resOf=id=>{const c=window.COURS&&COURS[id];return c&&c.res?`<div class="cr-x">🎯 ${c.res}</div>`:'';};
-window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0?trim(s.nid,x0,s.q||''):x0;let tw=null;
+window.coursFor=function(s){const o=NOT(s.nid),x0=part(s.nid,s.seqIdx),x=x0&&!(window.CEX&&CEX[s.nid]&&CEX[s.nid][s.seqIdx])?trim(s.nid,x0,s.q||''):x0;let tw=null;
   const body=x?`<div class="rc-b">${partHTML(x)}</div>`:(resOf(s.nid)||full(o));
   const express=()=>{sheet(card(o,'📖 Cours express',x?x.t:o.n.title,body)+
       `<div class="fo-row"><button class="fo-btn" id="foEx">🧪 Un exemple résolu</button><button class="fo-btn" id="foAll">📄 Fiche complète</button></div>`);
