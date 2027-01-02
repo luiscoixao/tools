@@ -188,16 +188,21 @@ function today(){return new Date().toISOString().slice(0,10);}
 const THEMES=[['pyth',/pythagore|hypoténuse|diagonale|angle droit|triangle rectangle/i],['thales',/thalès|parallèle à \(BC\)|\(MN\)/i],['frac',/\d\/\d|fraction/i],['pct',/ ?%/],['proba',/probabilit/i],['angle',/angle|°/i],['aire',/aire|périmètre|volume/i],['suite',/suite|vient ensuite/i],['deriv',/dérivée|f'/i],['eq',/équation|résous/i]];
 const sigOf=c=>(c.kind+'|'+(c.tag||'')+'|'+String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/[\d,.]+/g,'#').replace(/\s+/g,' ').slice(0,60));
 const themeOf=c=>{if(['pause','speed','curio','hist','rep'].includes(c.kind))return '';const t=String(c.tag||'')+' '+String(c.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'');const m=THEMES.find(x=>x[1].test(t));return m?m[0]:'';};
-function next(){const p=PP();p.filSig=p.filSig||[];F.th=F.th||[];let c=null;
+const EXK=['defi','prog','calc','pct','estim','geo','graph','suite','proba','cmp','ordre'];
+const chapOfCard=c=>{try{if(c.kind==='defi'&&c.nid){const o=NOT(c.nid);return o?'ch:'+o.c.key:'';}if(c.kind==='prog')return 'pg:'+String(c.tag||'').replace(/^.*·\s*/,'');}catch(e){}return '';};
+function next(){const p=PP();p.filSig=p.filSig||[];F.th=F.th||[];F.fam=F.fam||[];F.chp=F.chp||[];let c=null;
   for(let k=0;k<10;k++){const sv0=[F.n,F.last];c=next0();if(c.kind==='pause'||c.kind==='speed')break;const sg=sigOf(c),th=themeOf(c);
     const qx=String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').slice(0,90);p.filQ=p.filQ||[];
-    if(k<9&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(-7).includes(th)))){F.n=sv0[0];F.last=sv0[1];continue;}
+    /* variété (Luis, 2027-01-02) : jamais plus de 2 exercices « du programme » de suite, et pas deux fois le même chapitre sur 12 cartes */
+    const fam=EXK.includes(c.kind)?'ex':'autre',chp=chapOfCard(c),runEx=F.fam.slice(-2).every(x=>x==='ex')&&F.fam.length>=2;
+    if(k<9&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(-7).includes(th))||(fam==='ex'&&runEx)||(chp&&F.chp.slice(-12).includes(chp)))){F.n=sv0[0];F.last=sv0[1];continue;}
+    F.fam.push(fam);if(chp)F.chp.push(chp);
     p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);p.filQ.push(qx);if(p.filQ.length>400)p.filQ.splice(0,p.filQ.length-400);F.th.push(th);break;}
   return c;}
 function next0(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
   const gold=n>3&&Math.random()<0.07;
-  let c,last=F.last;const w=[['defi',16],['calc',1.5],['enig',1.4],['curio',1.4],['vf',1],['ordre',.5],['erreur',.7],['cmp',.6],['graph',.8],['geo',1.5],['hist',1.2],['rep',1.2],['speed',.4],['suite',1],['proba',1],['pct',1],['estim',.7],['prog',6]].filter(x=>x[0]!==last);
+  let c,last=F.last;const w=[['defi',6],['calc',1.2],['enig',2.2],['curio',2],['vf',1.6],['ordre',.6],['erreur',.6],['cmp',.8],['graph',.7],['geo',1.5],['hist',1.6],['rep',1.1],['speed',.4],['suite',1],['proba',1.1],['pct',.9],['estim',.8],['prog',3.5]]   /* 2027-01-02, Luis : « le fil est obsessionnel » : moins d'exercices du programme, plus d'énigmes, curiosités, vrai/faux, erreurs, histoire */.filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
   c=({defi,calc,enig,curio,vf,ordre,erreur,cmp,graph,geo,hist,rep,speed:speedc,suite,proba,pct,estim,prog})[kind]();F.last=c.kind;prep(c);
   if(gold&&c.kind!=='curio'&&c.kind!=='speed')c.gold=true;return c;}
