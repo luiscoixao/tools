@@ -185,19 +185,19 @@ let F=null;
 function today(){return new Date().toISOString().slice(0,10);}
 /* anti-répétition, gardée d'une séance à l'autre : pas deux fois le même modèle de carte parmi les 60 dernières,
    et un même thème (Pythagore, Thalès, fractions…) au plus une fois toutes les 8 cartes */
-const THEMES=[['pyth',/pythagore|hypoténuse|diagonale|angle droit|triangle rectangle/i],['thales',/thalès|parallèle à \(BC\)|\(MN\)/i],['frac',/\d\/\d|fraction/i],['pct',/ ?%/],['proba',/probabilit/i],['angle',/angle|°/i],['aire',/aire|périmètre|volume/i],['suite',/suite|vient ensuite/i],['deriv',/dérivée|f'/i],['eq',/équation|résous/i]];
+const THEMES=[['pyth',/pythagore|hypoténuse|diagonale|angle droit|triangle rectangle|longueur \(norme\)|distance ab/i],['thales',/thalès|parallèle à \(BC\)|\(MN\)/i],['frac',/\d\/\d|fraction/i],['pct',/ ?%/],['proba',/probabilit/i],['angle',/angle|°/i],['aire',/aire|périmètre|volume/i],['suite',/suite|vient ensuite/i],['deriv',/dérivée|f'/i],['eq',/équation|résous/i]];
 const sigOf=c=>(c.kind+'|'+(c.tag||'')+'|'+String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/[\d,.]+/g,'#').replace(/\s+/g,' ').slice(0,60));
 const themeOf=c=>{if(['pause','speed','curio','hist','rep'].includes(c.kind))return '';const t=String(c.tag||'')+' '+String(c.q||'').replace(/<svg[\s\S]*?<\/svg>/g,'');const m=THEMES.find(x=>x[1].test(t));return m?m[0]:'';};
 const EXK=['defi','prog','calc','pct','estim','geo','graph','suite','proba','cmp','ordre'];
 const chapOfCard=c=>{try{if(c.kind==='defi'&&c.nid){const o=NOT(c.nid);return o?'ch:'+o.c.key:'';}if(c.kind==='prog')return 'pg:'+String(c.tag||'').replace(/^.*·\s*/,'');}catch(e){}return '';};
-function next(){const p=PP();p.filSig=p.filSig||[];F.th=F.th||[];F.fam=F.fam||[];F.chp=F.chp||[];let c=null;
+function next(){const p=PP();p.filSig=p.filSig||[];F.th=p.filTh=p.filTh||[];   /* thèmes mémorisés d'une séance à l'autre (Luis, 2027-01-02 : Pythagore dès la 1re carte) */F.fam=F.fam||[];F.chp=F.chp||[];let c=null;
   for(let k=0;k<10;k++){const sv0=[F.n,F.last];c=next0();if(c.kind==='pause'||c.kind==='speed')break;const sg=sigOf(c),th=themeOf(c);
     const qx=String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').slice(0,90);p.filQ=p.filQ||[];
     /* variété (Luis, 2027-01-02) : jamais plus de 2 exercices « du programme » de suite, et pas deux fois le même chapitre sur 12 cartes */
     const fam=EXK.includes(c.kind)?'ex':'autre',chp=chapOfCard(c),runEx=F.fam.slice(-2).every(x=>x==='ex')&&F.fam.length>=2;
-    if(k<9&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(-7).includes(th))||(fam==='ex'&&runEx)||(chp&&F.chp.slice(-12).includes(chp)))){F.n=sv0[0];F.last=sv0[1];continue;}
+    if(k<9&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(th==='pyth'?-25:-12).includes(th))||(fam==='ex'&&runEx)||(chp&&F.chp.slice(-12).includes(chp)))){F.n=sv0[0];F.last=sv0[1];continue;}
     F.fam.push(fam);if(chp)F.chp.push(chp);
-    p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);p.filQ.push(qx);if(p.filQ.length>400)p.filQ.splice(0,p.filQ.length-400);F.th.push(th);break;}
+    p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);p.filQ.push(qx);if(p.filQ.length>400)p.filQ.splice(0,p.filQ.length-400);F.th.push(th);if(F.th.length>40)F.th.splice(0,F.th.length-40);break;}
   return c;}
 function next0(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
