@@ -260,7 +260,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fi{font-size:64px;text-align:center}#fil .ft{font-size:24px;font-weight:900;text-align:center;margin:8px 0 12px}#fil .ftx{font-size:18px;line-height:1.5}
 #filbar{position:fixed;top:0;left:0;right:0;z-index:9001;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#0f0a1fcc,transparent);color:#fff;font-weight:800}
 #filbar button{border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:20px;width:40px;height:40px;border-radius:50%}
-#filbar .fs{background:rgba(255,255,255,.16);border-radius:20px;padding:6px 12px;font-size:15px}#filbar .fs.hot{background:#f97316;animation:pop .3s}
+#filbar .fs{background:rgba(255,255,255,.16);border-radius:20px;padding:6px 10px;font-size:15px;white-space:nowrap;flex-shrink:0}#filbar .fs.hot{background:#f97316;animation:pop .3s}
 #fil .ftm{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:-8px 0 16px}#fil .ftm i{display:block;height:100%;background:#facc15;width:100%}
 #filtoast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9002;font-size:30px;font-weight:900;color:#fff;text-shadow:0 4px 20px #000;pointer-events:none;animation:toast 1.2s forwards}
 #fil .fbig{display:block;width:100%;margin:10px 0;padding:15px;border:0;border-radius:16px;font:inherit;font-size:18px;font-weight:900}
@@ -268,7 +268,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}`;
 function toast(t){const d=document.createElement('div');d.id='filtoast';d.innerHTML=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1250);}
 function bar(){const b=document.getElementById('filbar');if(!b)return;const p=PP();
-  b.innerHTML=`<button onclick="closeFil()" aria-label="Fermer">✕</button><span class="fs">⭐ ${p.filStars||0}</span><span class="fs ${F.combo>=3?'hot':''}">🔥 ${F.combo}</span><span style="flex:1"></span><span class="fs">🃏 ${F.done}</span>`;}
+  b.innerHTML=`<button onclick="closeFil()" aria-label="Fermer">✕</button><span class="fs">⭐ ${p.filStars||0}</span><span class="fs ${F.combo>=3?'hot':''}">🔥 ${F.combo}</span><span style="flex:1"></span>${(()=>{try{const n=window.eloN20&&eloN20();if(n==null)return '';if(F.n0==null)F.n0=n;const d=Math.round((n-F.n0)*10)/10,f=x=>String(x).replace('.',',');return `<span class="fs" title="Ma note">📈 ${f(n)}${d?`<b style="color:${d>0?'#86efac':'#fca5a5'};margin-left:4px">${d>0?'+':'−'}${f(Math.abs(d))}</b>`:''}</span>`;}catch(e){return '';}})()}<span class="fs">🃏 ${F.done}</span>`;}
 function esc(t){return String(t).replace(/"/g,'&quot;');}
 /* fractions écrites a/b → vraies fractions (hors formules et hors balises) */
 function frx(t){return t;}   /* les fractions a/b sont dessinées par math() (fracTxt dans engine.js), pour toute l'appli */
@@ -309,7 +309,8 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   if(window.math)math(w);fit(d);fitV(d);bar();
   try{window.noteHit&&noteHit(ok&&!c.hinted);}catch(e){}
   try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok&&!c.hinted);else{const cat=c.cat||{calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture',suite:'logique',proba:'logique',pct:'calc',estim:'calc'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok&&!c.hinted);}}catch(e){}
-  if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}}
+  if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}
+  bar();}   /* la note du bandeau, une fois la réponse comptée */
 function fitV(d){const f=d.querySelector('.fin');if(!f)return;d.classList.remove('ovf');let z=1;f.style.zoom=1;d.scrollTop=0;while(d.scrollHeight>d.clientHeight+1&&z>0.6){z=Math.round((z-0.05)*100)/100;f.style.zoom=z;}if(d.scrollHeight>d.clientHeight+1)d.classList.add('ovf');}
 function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
 function more(k){const box=document.getElementById('fil');for(let j=0;j<k;j++){const c=next();F.cards.push(c);const el=cardEl(c,F.cards.length-1);box.appendChild(el);if(window.math)try{math(el);}catch(e){}obs.observe(el);requestAnimationFrame(()=>{fit(el);fitV(el);});}}
