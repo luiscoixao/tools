@@ -240,9 +240,9 @@ add('1re','Suites arithmétiques','calc','Suite arithmétique de raison r : uₙ
 add('1re','Suites géométriques','calc','Suite géométrique de raison q : uₙ = u₀ × qⁿ (on multiplie par q à chaque étape).',()=>{
   const u0=R(1,5),q=P([2,3,-2]),n=R(3,6);const v=u0*q**n;const ss=s=>String(s).replace(/./g,c=>({'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'})[c]||c);
   return [`(uₙ) géométrique : u₀ = ${u0} et q = ${fr(q)}. u${ss(n)} = ?`,fr(v),uniq(fr(v),[u0*q**(n-1),u0+n*q,u0*q*n,-v].map(fr)),`${u0} × ${par(q)}${sup(n)} = ${u0} × ${fr(q**n)} = ${fr(v)}.`];});
-add('1re','Produit scalaire','geo','En coordonnées : u(x ; y) · v(x\' ; y\') = xx\' + yy\'. Deux vecteurs sont orthogonaux (perpendiculaires, ils forment un angle droit) si leur produit scalaire est nul.',()=>{
-  const a=R(-5,5),b=R(-5,5),c=R(-5,5),d=R(-5,5);const v=a*c+b*d;
-  return [`u(${fr(a)} ; ${fr(b)}) et v(${fr(c)} ; ${fr(d)}). u · v = ?`,fr(v),uniq(fr(v),[a*d+b*c,a*b+c*d,(a+c)*(b+d)].map(fr),i=>fr(v+i)),`${par(a)} × ${par(c)} + ${par(b)} × ${par(d)} = ${fr(a*c)} ${b*d<0?'− '+(-b*d):'+ '+b*d} = ${fr(v)}.`];});
+add('1re','Produit scalaire','geo','<b>Produit scalaire en coordonnées</b> : on multiplie les abscisses entre elles, puis les ordonnées entre elles, et on additionne les deux résultats : u→(x ; y) · v→(x\' ; y\') = x × x\' + y × y\'. Exemple : u→(2 ; 3) et v→(4 ; 1) donnent 2 × 4 + 3 × 1 = 8 + 3 = 11.',()=>{
+  const nz=()=>{let x;do{x=R(-5,5);}while(x===0);return x;},a=nz(),b=nz(),c=nz(),d=nz();const v=a*c+b*d;
+  return [`u→(${fr(a)} ; ${fr(b)}) et v→(${fr(c)} ; ${fr(d)}). Combien vaut u→ · v→ ?`,fr(v),uniq(fr(v),[-v,a*c-b*d,a*b+c*d,(a+c)*(b+d)].map(fr),i=>fr(v+i)),`On multiplie les abscisses : ${par(a)} × ${par(c)} = ${fr(a*c)}.<br>On multiplie les ordonnées : ${par(b)} × ${par(d)} = ${fr(b*d)}.<br>On additionne : ${fr(a*c)} ${b*d<0?'− '+(-b*d):'+ '+b*d} = ${fr(v)}.`];});
 add('1re','Probabilités conditionnelles','logique','Probabilité de A sachant B : P_B(A) = P(A ∩ B) ÷ P(B).',()=>{
   const pb=P([0.4,0.5,0.6,0.8]),r=P([0.25,0.5,0.75]);const pab=Math.round(pb*r*100)/100;
   return [`P(B) = ${fr(pb)} et P(A ∩ B) = ${fr(pab)}. P_B(A) = ?`,fr(r),uniq(fr(r),[pab*pb,pb-pab,pab+pb].map(v=>fr(Math.round(v*1000)/1000)),i=>fr(r+i/10)),`${fr(pab)} ÷ ${fr(pb)} = ${fr(r)}.`];});

@@ -311,7 +311,7 @@ function qBreak(t){if(typeof t!=='string'||t.includes('<br'))return t;const cut=
   for(let i=0;i<head.length;i++){const c=head[i];if(c==='$'){inM=!inM;continue;}if(inM)continue;if(c==='<'){inT=true;continue;}if(c==='>'){inT=false;continue;}if(inT)continue;
     if((c==='.'||c==='!')&&/[ \u00a0]/.test(head[i+1]||'')){const nx=head.slice(i+2),pw=(head.slice(0,i).match(/([A-Za-zÀ-ÿ]+)$/)||[])[1]||'';
       if(/^(av|apr|env|etc|cf|p|M|Dr|St|min|max|éd|vol|n°)$/i.test(pw))continue;
-      if(/^([A-ZÀ-Ý$<«(]|[a-zA-Z]'*\()/.test(nx))best=i;}}
+      if(/^([A-Za-zÀ-ÿ0-9$<«(])/.test(nx))best=i;   /* toute nouvelle phrase, y compris « u · v = ? » ou « x = ? » */}}
   if(best<0)return t;const before=head.slice(0,best+1).replace(/<[^>]+>/g,'').replace(/\$([^$]*)\$/g,(m,x)=>x.replace(/\\[a-z]+/g,'x')),after=head.slice(best+2).replace(/<[^>]+>/g,'').replace(/\$[^$]*\$/g,'xxxx').trim();
   if(before.length<12||after.length<3||after.length>110)return t;
   return head.slice(0,best+1)+'<br>'+head.slice(best+2)+tail;}
