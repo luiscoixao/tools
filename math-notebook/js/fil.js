@@ -101,11 +101,11 @@ function twinH(id,i,it){const q0=sstrip(it.q),a0=String(it.a[0]);for(let k=0;k<1
       return `<b>Même question avec d'autres nombres :</b><div style="margin-top:6px;font-style:italic">${t.q}</div>${st}<div style="margin-top:6px"><b>Réponse :</b> ${t.a[0]}</div><div style="margin-top:8px;opacity:.8">À toi, avec tes nombres.</div>`;}}return '';}
 function essH(n){const m=String(n.rule||'').match(/<div class="cr-res">([\s\S]*?)<\/div>/);return m?m[1].replace(/🎯\s*<b>L'essentiel<\/b><br>/,'<b>Rappel de cours :</b> '):'';}
 function prog(){const L=window.FILPROG||[];if(!L.length)return calc();const g=L[nohist('filPg',L.length)];let r;try{r=g.g();}catch(e){return calc();}
-  const cl=t=>String(t).replace(/(^|[^\d,])1(?=x)/g,'$1');let [q,good,bads,why]=r;q=cl(q);good=cl(good);why=cl(why);
+  const cl=t=>String(t).replace(/(^|[^\d,])1(?=x)/g,'$1');let [q,good,bads,why,hc]=r;q=cl(q);good=cl(good);why=cl(why);
   let b=[...new Set(bads.map(cl))].filter(x=>x&&x!==good);const m=good.match(/^(−?)(\d+)$/);
   if(m){const v=(m[1]?-1:1)*+m[2];for(const d of [1,-1,2,-2,10,-10]){if(b.length>=3)break;const s=(v+d<0?'−':'')+Math.abs(v+d);if(s!==good&&!b.includes(s))b.push(s);}}
   b=b.slice(0,3);const opts=shuf([good,...b]);
-  return {kind:'prog',cat:g.cat,hint:g.h,tag:`📘 ${g.lv} · ${g.th}`,q,good,opts,why,row:opts.length<=3&&opts.every(o=>o.length<12)?1:0};}
+  return {kind:'prog',cat:g.cat,hint:hc||g.h,   /* 5e élément : cours propre à cette forme de question */tag:`📘 ${g.lv} · ${g.th}`,q,good,opts,why,row:opts.length<=3&&opts.every(o=>o.length<12)?1:0};}
 function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);if(seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
     if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
     const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;

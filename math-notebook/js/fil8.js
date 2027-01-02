@@ -28,8 +28,8 @@ add('6e','Nombres décimaux','logique','Comparer deux décimaux : on compare d\'
   return ['Quel est le plus grand nombre ?',fr(vals[0]),vals.slice(1).map(fr),`On compare les dixièmes : ${fr(vals[0])} a ${d} dixièmes, les autres en ont moins.`];});
 add('6e','Aires et périmètres','geo','Rectangle : aire = longueur × largeur ; périmètre = 2 × (longueur + largeur).',()=>{
   const L=R(4,15),l=R(2,L-1);
-  if(Math.random()<.5)return [`Un rectangle mesure ${L} cm sur ${l} cm. Quelle est son aire ?`,`${L*l} cm²`,uniq(`${L*l} cm²`,[`${2*(L+l)} cm²`,`${L+l} cm²`,`${2*L*l} cm²`]),`Aire = ${L} × ${l} = ${L*l} cm².`];
-  return [`Un rectangle mesure ${L} cm sur ${l} cm. Quel est son périmètre ?`,`${2*(L+l)} cm`,uniq(`${2*(L+l)} cm`,[`${L*l} cm`,`${L+l} cm`,`${2*L+l} cm`]),`Périmètre = 2 × (${L} + ${l}) = ${2*(L+l)} cm.`];});
+  if(Math.random()<.5)return [`Un rectangle mesure ${L} cm sur ${l} cm. Quelle est son aire ?`,`${L*l} cm²`,uniq(`${L*l} cm²`,[`${2*(L+l)} cm²`,`${L+l} cm²`,`${2*L*l} cm²`]),`Aire = ${L} × ${l} = ${L*l} cm².`,'Aire d\'un rectangle = longueur × largeur (on compte les carreaux de 1 cm² qu\'il contient). Exemple : 5 cm sur 3 cm donnent 15 cm².'];
+  return [`Un rectangle mesure ${L} cm sur ${l} cm. Quel est son périmètre ?`,`${2*(L+l)} cm`,uniq(`${2*(L+l)} cm`,[`${L*l} cm`,`${L+l} cm`,`${2*L+l} cm`]),`Périmètre = 2 × (${L} + ${l}) = ${2*(L+l)} cm.`,'Périmètre d\'un rectangle = le tour complet = 2 × (longueur + largeur). Exemple : 5 cm sur 3 cm donnent 2 × 8 = 16 cm.'];});
 add('6e','Conversions','calc','km → hm → dam → m → dm → cm → mm : chaque cran vaut 10. Vers une unité plus petite on multiplie, vers une plus grande on divise. Même chose pour g et L.',()=>{
   const c=P([['km','m',1000],['m','cm',100],['kg','g',1000],['L','cL',100],['m','mm',1000],['cm','mm',10]]);
   const x=P([R(2,9)+R(1,9)/10,R(1,9)/10+R(1,9)/100,R(2,30)]);const r=Math.round(x*c[2]*1000)/1000;
@@ -66,7 +66,7 @@ add('5e','Nombres relatifs','calc','Soustraire un nombre, c\'est ajouter son opp
   return [`${par(a)} − ${par(b)} = ?`,fr(r),uniq(fr(r),[a+b,-r,b-a-2].map(fr),i=>fr(r+i)),`${par(a)} − ${par(b)} = ${par(a)} + ${par(-b)} = ${fr(r)}.`];});
 add('5e','Priorités','calc','Priorités : d\'abord les parenthèses, puis × et ÷, puis + et − de gauche à droite.',()=>{
   const a=R(2,20),b=R(2,9),c=R(2,9),d=R(1,9),t=R(0,1);
-  if(t)return [`${a} + ${b} × ${c} − ${d} = ?`,fr(a+b*c-d),uniq(a+b*c-d,[(a+b)*c-d,a+b*(c-d),(a+b)*(c-d)]),`On fait d'abord ${b} × ${c} = ${b*c}, puis ${a} + ${b*c} − ${d} = ${a+b*c-d}.`];
+  if(t)return [`${a} + ${b} × ${c} − ${d} = ?`,fr(a+b*c-d),uniq(fr(a+b*c-d),[(a+b)*c-d,a+b*(c-d),(a+b)*(c-d)].map(fr),i=>fr(a+b*c-d+i)),`On fait d'abord ${b} × ${c} = ${b*c}, puis ${a} + ${b*c} − ${d} = ${a+b*c-d}.`];
   return [`${a} − ${b} × (${c} + ${d}) = ?`,fr(a-b*(c+d)),uniq(fr(a-b*(c+d)),[(a-b)*(c+d),a-b*c+d,a-b+c+d].map(fr)),`Parenthèses : ${c} + ${d} = ${c+d} ; puis ${b} × ${c+d} = ${b*(c+d)} ; enfin ${a} − ${b*(c+d)} = ${fr(a-b*(c+d))}.`];});
 add('5e','Fractions','calc','Additionner des fractions : on les met au même dénominateur, puis on additionne les numérateurs (le dénominateur ne change pas).',()=>{
   const d=P([2,3,4,5]),k=P([2,3]),D=d*k,a=R(1,d-1);let b;do{b=R(1,D-1);}while(gcd(b,D)>1);   // b/D déjà irréductible : pas de « 2/6 » qui serait 1/3
@@ -82,9 +82,9 @@ add('5e','Fractions','calc','Additionner des fractions : on les met au même dé
     `<div style="font-size:14px;opacity:.85;margin-top:6px">${2*D} ou ${3*D} marchent aussi comme dénominateur commun ; ${D} est simplement le plus petit, donc le plus rapide.</div>`+fig+
     `<div style="font-size:13px;opacity:.85;text-align:center">violet : ${a} ${pl(a,NM[d])} · orange : ${b} ${pl(b,NM[D])}</div>`;
   return [`${a}/${d} + ${b}/${D} = ?`,fq(S,D),uniq(fq(S,D),[`${a+b}/${d+D}`,fq(a+b,D),fq(S,D*2)]),why];});
-add('5e','Calcul littéral','calc','Remplacer la lettre par sa valeur. x² = x × x et 2x² = 2 × x² (le carré d\'abord).',()=>{
+add('5e','Calcul littéral','calc','On remplace la lettre par sa valeur, puis on calcule : le carré d\'abord (2x² = 2 × x²), puis les multiplications, puis + et −. Exemple : pour x = 3, 2x² − x = 2 × 9 − 3 = 15.',()=>{
   const x=R(2,6),a=R(2,4),b=R(1,9);const r=a*x*x-b*x;
-  return [`Pour x = ${x}, combien vaut ${a}x² − ${b}x ?`,fr(r),uniq(r,[(a*x)**2-b*x,a*2*x-b*x,a*x*x+b*x]),`${a} × ${x}² − ${b} × ${x} = ${a} × ${x*x} − ${b*x} = ${r}.`];});
+  return [`Pour x = ${x}, combien vaut ${a}x² − ${b}x ?`,fr(r),uniq(fr(r),[(a*x)**2-b*x,a*2*x-b*x,a*x*x+b*x].map(fr),i=>fr(r+i)),`${a} × ${x}² − ${b} × ${x} = ${a} × ${x*x} − ${b*x} = ${fr(a*x*x)} − ${b*x} = ${fr(r)}.`];});
 add('5e','Pourcentages','calc','p % d\'un nombre = p ÷ 100 × ce nombre. Repères : 10 % = diviser par 10 ; 50 % = la moitié ; 25 % = le quart.',()=>{
   const p=P([5,10,15,20,25,30,40,75]),n=P([40,60,80,120,200,240,360]);const r=p*n/100;
   return [`Combien font ${p} % de ${n} ?`,fr(r),uniq(fr(r),[n/p,p*n/10,n-r].map(fr),i=>fr(r+i*2)),`${n} ÷ 100 × ${p} = ${fr(r)}.`];});
@@ -99,7 +99,7 @@ add('5e','Volumes','geo','Volume du pavé droit = longueur × largeur × hauteur
   return [`Volume d'un pavé de ${a} cm × ${b} cm × ${c} cm ?`,`${a*b*c} cm³`,uniq(`${a*b*c} cm³`,[`${a+b+c} cm³`,`${2*(a*b+b*c+a*c)} cm³`,`${a*b*c*2} cm³`,`${a*b} cm³`]),`${a} × ${b} × ${c} = ${a*b*c} cm³.`];});
 add('5e','Ratios','calc','Partager selon un ratio a : b : on fait a + b parts égales, puis on en donne a d\'un côté et b de l\'autre.',()=>{
   const a=R(1,4),b=R(a+1,6),u=R(3,12),t=(a+b)*u;
-  return [`On partage ${t} € entre Léa et Tom selon le ratio ${a} : ${b}. Combien reçoit Tom ?`,`${b*u} €`,uniq(`${b*u} €`,[`${a*u} €`,`${t/2} €`,`${t-b} €`,`${b*u+u} €`]),`${a} + ${b} = ${a+b} parts ; une part = ${t} ÷ ${a+b} = ${u} € ; Tom : ${b} × ${u} = ${b*u} €.`];});
+  return [`On partage ${t} € entre Léa et Tom selon le ratio ${a} : ${b}. Combien reçoit Tom ?`,`${b*u} €`,uniq(`${b*u} €`,[`${a*u} €`,`${fr(t/2)} €`,`${t-b} €`,`${b*u+u} €`]),`${a} + ${b} = ${a+b} parts ; une part = ${t} ÷ ${a+b} = ${u} € ; Tom : ${b} × ${u} = ${b*u} €.`];});
 
 /* ===================== 4e ===================== */
 const TR=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[20,21,29]];
@@ -112,7 +112,7 @@ add('4e','Réciproque de Pythagore','geo','Si le carré du plus grand côté est
   return [`Un triangle a des côtés de ${a}, ${b} et ${c}. Est-il rectangle ?`,yes?'Oui':'Non',[yes?'Non':'Oui','On ne peut pas savoir'],`${a}² + ${b}² = ${a*a+b*b} et ${c}² = ${c*c} : ${yes?'égaux, donc rectangle':'différents, donc pas rectangle'}.`];});
 add('4e','Puissances','calc','aⁿ × aᵖ = aⁿ⁺ᵖ ; aⁿ ÷ aᵖ = aⁿ⁻ᵖ ; (aⁿ)ᵖ = aⁿˣᵖ (on multiplie les exposants).',()=>{
   const a=P([2,3,10,5]),n=R(2,7),p=R(2,6),t=R(0,2);
-  if(t===0)return [`${a}${sup(n)} × ${a}${sup(p)} = ?`,`${a}${sup(n+p)}`,uniq('',[`${a}${sup(n*p)}`,`${a*a}${sup(n+p)}`,`${a}${sup(Math.abs(n-p)||1)}`]),`On ajoute les exposants : ${n} + ${p} = ${n+p}.`];
+  if(t===0)return [`${a}${sup(n)} × ${a}${sup(p)} = ?`,`${a}${sup(n+p)}`,uniq(`${a}${sup(n+p)}`,[`${a}${sup(n*p)}`,`${a*a}${sup(n+p)}`,`${a}${sup(Math.abs(n-p)||1)}`]),`On ajoute les exposants : ${n} + ${p} = ${n+p}.`];
   if(t===1){const m=n+p;return [`${a}${sup(m)} ÷ ${a}${sup(p)} = ?`,`${a}${sup(n)}`,uniq(`${a}${sup(n)}`,[`${a}${sup(m*p)}`,`1${sup(n)}`,`${a}${sup(m+p)}`]),`On soustrait les exposants : ${m} − ${p} = ${n}.`];}
   return [`(${a}${sup(n)})${sup(p)} = ?`,`${a}${sup(n*p)}`,uniq(`${a}${sup(n*p)}`,[`${a}${sup(n+p)}`,`${a}${sup(n**p>99?n+p+1:n**p)}`,`${a*p}${sup(n)}`]),`On multiplie les exposants : ${n} × ${p} = ${n*p}.`];});
 add('4e','Notation scientifique','calc','Notation scientifique : a × 10ⁿ avec 1 ≤ a < 10. Virgule déplacée vers la gauche : n positif ; vers la droite : n négatif.',()=>{
@@ -126,7 +126,7 @@ add('4e','Distributivité','calc','Distributivité : k(a + b) = ka + kb. Attenti
   const k=P([-5,-4,-3,-2,2,3,4,5,6]),a=R(2,7),b=R(-9,9)||3;
   return [`Développe ${k<0?'−'+(-k):k}(${lin(a,b)})`,lin(k*a,k*b),uniq(lin(k*a,k*b),[lin(k*a,b),lin(k+a,k*b),lin(k*a,-k*b)]),`${fr(k)} × ${a}x = ${fr(k*a)}x et ${fr(k)} × ${par(b)} = ${fr(k*b)}.`];});
 add('4e','Fractions','calc','a/b × c/d = (a × c)/(b × d). Diviser par une fraction, c\'est multiplier par son inverse : a/b ÷ c/d = a/b × d/c.',()=>{
-  const a=R(1,7),b=R(2,9),c=R(1,7),d=R(2,9),div=Math.random()<.5;
+  const a=R(1,7),b=R(2,9),c=R(1,7),div=Math.random()<.5;let d=R(2,9);if(d===c)d=c+1;
   const r=div?fq(a*d,b*c):fq(a*c,b*d);
   return [`${a}/${b} ${div?'÷':'×'} ${c}/${d} = ?`,r,uniq(r,[div?fq(a*c,b*d):fq(a*d,b*c),`${a+c}/${b+d}`,fq(a*c,b+d)]),div?`${a}/${b} × ${d}/${c} = ${a*d}/${b*c}${gcd(a*d,b*c)>1?' = '+r:''}.`:`(${a} × ${c})/(${b} × ${d}) = ${a*c}/${b*d}${gcd(a*c,b*d)>1?' = '+r:''}.`];});
 add('4e','Trigonométrie','geo','Triangle rectangle, angle aigu : cos = côté adjacent / hypoténuse ; sin = côté opposé / hypoténuse ; tan = opposé / adjacent (CAH SOH TOA).',()=>{
@@ -136,7 +136,7 @@ add('4e','Trigonométrie','geo','Triangle rectangle, angle aigu : cos = côté a
   return [`Le triangle ${A}${B}${C} est rectangle en ${B}. ${f} de l'angle ${A} = ?`,good,uniq(good,[`${adj}/${hyp}`,`${opp}/${hyp}`,`${opp}/${adj}`,`${adj}/${opp}`,`${hyp}/${adj}`]),`Pour l'angle ${A} : côté adjacent ${adj}, côté opposé ${opp}, hypoténuse ${hyp}.`];});
 add('4e','Vitesse','calc','Vitesse = distance ÷ durée ; distance = vitesse × durée. Attention : 1 h 30 = 1,5 h et 15 min = 0,25 h.',()=>{
   const v=P([40,60,80,90,100,120]),t=P([[1.5,'1 h 30'],[2.5,'2 h 30'],[0.5,'30 min'],[0.25,'15 min'],[0.75,'45 min'],[2,'2 h']]);const d=v*t[0];
-  return [`Une voiture roule à ${v} km/h pendant ${t[1]}. Quelle distance parcourt-elle ?`,`${fr(d)} km`,uniq(`${fr(d)} km`,[v*parseFloat(t[1]),v/t[0],v*t[0]*2,v+t[0]*10].map(x=>`${fr(Math.round(x*10)/10)} km`)),`${t[1]} = ${fr(t[0])} h, donc ${v} × ${fr(t[0])} = ${fr(d)} km.`];});
+  return [`Une voiture roule à ${v} km/h pendant ${t[1]}. Quelle distance parcourt-elle ?`,`${fr(d)} km`,uniq(`${fr(d)} km`,[v*parseFloat(t[1]),v/t[0],v*t[0]*2,v+t[0]*10].map(x=>`${fr(Math.round(x*10)/10)} km`)),`${t[1]==='2 h'?'':t[1]+' = '+fr(t[0])+' h, donc '}${v} × ${fr(t[0])} = ${fr(d)} km.`.replace(/^./,c=>c.toUpperCase())];});
 add('4e','Évolutions en %','calc','Augmenter de p % : multiplier par (1 + p/100). Baisser de p % : multiplier par (1 − p/100).',()=>{
   const n=P([40,50,80,120,150,200,250]),p=P([10,20,25,30,40,50]),up=Math.random()<.5;const r=n*(up?1+p/100:1-p/100);
   return [`Un article à ${n} € ${up?'augmente':'baisse'} de ${p} %. Nouveau prix ?`,`${fr(r)} €`,uniq(`${fr(r)} €`,[up?n+p:n-p,n*p/100,up?n*(1-p/100):n*(1+p/100)].map(v=>`${fr(v)} €`)),`${n} × ${fr(up?1+p/100:1-p/100)} = ${fr(r)} €.`];});
@@ -147,16 +147,16 @@ add('3e','Théorème de Thalès','geo','Thalès (M sur [AB], N sur [AC], (MN) pa
   return [`(MN) ∥ (BC), AM = ${am}, AB = ${ab}, BC = ${bc}. Combien vaut MN ?`,fr(mn),uniq(mn,[bc-am,bc*k,ab-am,mn+1].map(fr)),`AM/AB = ${am}/${ab} = 1/${k}, donc MN = ${bc} ÷ ${k} = ${mn}.`];});
 add('3e','Identités remarquables','calc','(a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b² ; (a + b)(a − b) = a² − b².',()=>{
   const a=R(1,9),t=R(0,2);
-  if(t===0)return [`Développe (x + ${a})²`,poly([[1,'x²'],[2*a,'x'],[a*a,'']]),uniq('',[poly([[1,'x²'],[a*a,'']]),poly([[1,'x²'],[a,'x'],[a*a,'']]),poly([[1,'x²'],[2*a,'x'],[2*a,'']])]),`x² + 2 × x × ${a} + ${a}² = x² + ${2*a}x + ${a*a}.`];
-  if(t===1)return [`Développe (x − ${a})²`,poly([[1,'x²'],[-2*a,'x'],[a*a,'']]),uniq('',[poly([[1,'x²'],[-a*a,'']]),poly([[1,'x²'],[2*a,'x'],[a*a,'']]),poly([[1,'x²'],[-2*a,'x'],[-a*a,'']])]),`x² − 2 × x × ${a} + ${a}² = x² − ${2*a}x + ${a*a}.`];
-  return [`Développe (x + ${a})(x − ${a})`,poly([[1,'x²'],[-a*a,'']]),uniq('',[poly([[1,'x²'],[a*a,'']]),poly([[1,'x²'],[-2*a,'x'],[-a*a,'']]),poly([[1,'x²'],[-2*a,'']])]),`(a + b)(a − b) = a² − b², ici x² − ${a}² = x² − ${a*a}.`];});
+  if(t===0)return [`Développe (x + ${a})²`,poly([[1,'x²'],[2*a,'x'],[a*a,'']]),uniq(poly([[1,'x²'],[2*a,'x'],[a*a,'']]),[poly([[1,'x²'],[a*a,'']]),poly([[1,'x²'],[a,'x'],[a*a,'']]),poly([[1,'x²'],[2*a,'x'],[2*a,'']])]),`x² + 2 × x × ${a} + ${a}² = x² + ${2*a}x + ${a*a}.`,'(a + b)² = a² + 2ab + b² : le carré du premier, plus le double produit, plus le carré du second. Exemple : (x + 3)² = x² + 6x + 9.'];
+  if(t===1)return [`Développe (x − ${a})²`,poly([[1,'x²'],[-2*a,'x'],[a*a,'']]),uniq(poly([[1,'x²'],[-2*a,'x'],[a*a,'']]),[poly([[1,'x²'],[-a*a,'']]),poly([[1,'x²'],[2*a,'x'],[a*a,'']]),poly([[1,'x²'],[-2*a,'x'],[-a*a,'']])]),`x² − 2 × x × ${a} + ${a}² = x² − ${2*a}x + ${a*a}.`,'(a − b)² = a² − 2ab + b² : le carré du premier, moins le double produit, plus le carré du second. Exemple : (x − 3)² = x² − 6x + 9.'];
+  return [`Développe (x + ${a})(x − ${a})`,poly([[1,'x²'],[-a*a,'']]),uniq(poly([[1,'x²'],[-a*a,'']]),[poly([[1,'x²'],[a*a,'']]),poly([[1,'x²'],[-2*a,'x'],[-a*a,'']]),poly([[1,'x²'],[-2*a,'']])]),`(a + b)(a − b) = a² − b², ici x² − ${a}² = x² − ${a*a}.`,'(a + b)(a − b) = a² − b² : les termes en x s\'annulent. Exemple : (x + 3)(x − 3) = x² − 9.'];});
 add('3e','Factorisation','calc','Factoriser x² − a² : c\'est (x − a)(x + a). Factoriser ka + kb : c\'est k(a + b).',()=>{
   const a=R(2,9);if(Math.random()<.5)return [`Factorise x² − ${a*a}`,`(x − ${a})(x + ${a})`,[`(x − ${a})²`,`(x − ${a*a})(x + 1)`,`(x + ${a})²`],`${a*a} = ${a}², donc x² − ${a}² = (x − ${a})(x + ${a}).`];
   const k=R(2,7),b=R(2,9);return [`Factorise ${k}x + ${k*b}`,`${k}(x + ${b})`,uniq(`${k}(x + ${b})`,[`${k}(x + ${k*b})`,`${k}x(1 + ${b})`,`x(${k} + ${k*b})`]),`${k*b} = ${k} × ${b} : le facteur commun est ${k}.`];});
 add('3e','Fonctions affines','calc','Fonction affine f(x) = ax + b : a = (f(x₂) − f(x₁)) ÷ (x₂ − x₁) ; b = f(0), l\'ordonnée à l\'origine.',()=>{
   const a=R(-5,6)||2,b=R(-9,9),x1=R(-3,2),x2=x1+R(1,4);
-  if(Math.random()<.5){const x=R(-4,5);return [`f(x) = ${lin(a,b)}. Combien vaut f(${fr(x)}) ?`,fr(a*x+b),uniq(fr(a*x+b),[a+x+b,a*x-b,a*(x+b)].map(fr),i=>fr(a*x+b+i)),`f(${fr(x)}) = ${fr(a)} × ${par(x)} ${b<0?'− '+(-b):'+ '+b} = ${fr(a*x+b)}.`];}
-  const y1=a*x1+b,y2=a*x2+b;return [`f est affine, f(${fr(x1)}) = ${fr(y1)} et f(${fr(x2)}) = ${fr(y2)}. Coefficient a ?`,fr(a),uniq(fr(a),[y2-y1,(x2-x1)/(y2-y1||1),-a].map(v=>fr(Math.round(v*100)/100)),i=>fr(a+i)),`a = (${fr(y2)} − ${par(y1)}) ÷ (${fr(x2)} − ${par(x1)}) = ${fr(y2-y1)} ÷ ${x2-x1} = ${fr(a)}.`];});
+  if(Math.random()<.5){const x=R(-4,5);return [`f(x) = ${lin(a,b)}. Combien vaut f(${fr(x)}) ?`,fr(a*x+b),uniq(fr(a*x+b),[a+x+b,a*x-b,a*(x+b)].map(fr),i=>fr(a*x+b+i)),`f(${fr(x)}) = ${fr(a)} × ${par(x)}${b===0?'':b<0?' − '+(-b):' + '+b} = ${fr(a*x+b)}.`,'Calculer f(nombre) : on remplace x par ce nombre dans l\'expression, puis on calcule (multiplication d\'abord). Exemple : f(x) = 2x + 1, f(3) = 2 × 3 + 1 = 7.'];}
+  const y1=a*x1+b,y2=a*x2+b;return [`f est affine, f(${fr(x1)}) = ${fr(y1)} et f(${fr(x2)}) = ${fr(y2)}. Coefficient a ?`,fr(a),uniq(fr(a),[y2-y1,(x2-x1)/(y2-y1||1),-a].map(v=>fr(Math.round(v*100)/100)),i=>fr(a+i)),`a = (${fr(y2)} − ${par(y1)}) ÷ (${fr(x2)} − ${par(x1)}) = ${fr(y2-y1)} ÷ ${x2-x1} = ${fr(a)}.`,'Coefficient a d\'une fonction affine : a = (écart entre les deux images) ÷ (écart entre les deux x), dans le même ordre. Exemple : f(1) = 5 et f(3) = 9 : a = (9 − 5) ÷ (3 − 1) = 4 ÷ 2 = 2.'];});
 add('3e','Probabilités','logique','Si toutes les issues ont la même chance : probabilité = nombre de cas favorables ÷ nombre de cas possibles.',()=>{
   const r=R(2,8),b=R(2,8),v=R(1,6),t=r+b+v;
   return [`Un sac contient ${r} boules rouges, ${b} bleues et ${v} vertes. P(tirer une rouge) ?`,fq(r,t),uniq(fq(r,t),[`${r}/${b+v}`,fq(b,t),`1/${r}`,fq(r+1,t)]),`${r} rouges sur ${t} boules : ${r}/${t}${gcd(r,t)>1?' = '+fq(r,t):''}.`];});
@@ -175,7 +175,7 @@ add('3e','Trigonométrie','geo','Triangle rectangle : sin = opposé / hypoténus
   return [`Triangle rectangle d'hypoténuse ${h}. Pour un angle, ${f} = ${fr(s)}. Le côté ${f==='sin'?'opposé':'adjacent'} mesure ?`,fr(r),uniq(fr(r),[h/s,h-s*10,s*10].map(v=>fr(Math.round(v*100)/100)),i=>fr(r+i)),`${f==='sin'?'opposé':'adjacent'} = ${h} × ${fr(s)} = ${fr(r)}.`];});
 add('3e','Arithmétique','logique','Un nombre premier a exactement deux diviseurs : 1 et lui-même. Tout entier ≥ 2 se décompose en produit de nombres premiers.',()=>{
   const ps=[2,3,5,7];const a=P(ps),b=P(ps),c=P([3,5,7,11]);const n=a*b*c;const fs=[a,b,c].sort((x,y)=>x-y).join(' × ');
-  return [`Décomposition de ${n} en facteurs premiers ?`,fs,uniq(fs,[`${a*b} × ${c}`,`${a} × ${b*c}`,`2 × ${n/2}`].filter(x=>x!==fs)),`${n} = ${fs}, et ${[...new Set([a,b,c])].join(', ')} sont premiers.`];});
+  return [`Décomposition de ${n} en facteurs premiers ?`,fs,uniq(fs,[`${a*b} × ${c}`,`${a} × ${b*c}`,...(n%2===0?[`2 × ${n/2}`]:[`${c} × ${a*b}`])].filter(x=>x!==fs)),`${n} = ${fs}, et ${[...new Set([a,b,c])].join(', ')} sont premiers.`];});
 
 /* ===================== Seconde ===================== */
 add('2de','Intervalles','logique','[a ; b] : a et b inclus. ]a ; b[ : a et b exclus. Crochet tourné vers l\'extérieur = borne exclue.',()=>{
@@ -194,10 +194,10 @@ add('2de','Droites','calc','Coefficient directeur de (AB) : m = (yB − yA) ÷ (
 add('2de','Repère','geo','Milieu de [AB] : ((xA + xB) ÷ 2 ; (yA + yB) ÷ 2).',()=>{
   const xa=R(-6,6),ya=R(-6,6),xb=R(-6,6),yb=R(-6,6);const g=`(${fr((xa+xb)/2)} ; ${fr((ya+yb)/2)})`;
   return [`Milieu de [AB] avec A(${fr(xa)} ; ${fr(ya)}) et B(${fr(xb)} ; ${fr(yb)}) ?`,g,uniq(g,[`(${fr(xa+xb)} ; ${fr(ya+yb)})`,`(${fr((xb-xa)/2)} ; ${fr((yb-ya)/2)})`,`(${fr((ya+yb)/2)} ; ${fr((xa+xb)/2)})`]),`((${fr(xa)} + ${par(xb)}) ÷ 2 ; (${fr(ya)} + ${par(yb)}) ÷ 2) = ${g}.`];});
-add('2de','Repère','geo','Distance AB = √((xB − xA)² + (yB − yA)²) — c\'est Pythagore dans le repère.',()=>{
+add('2de','Repère','geo','Distance AB : on calcule l\'écart horizontal (xB − xA) et l\'écart vertical (yB − yA), puis Pythagore : AB = √(écart horizontal² + écart vertical²). Exemple : A(1 ; 1) et B(4 ; 5) : écarts 3 et 4, AB = √(9 + 16) = √25 = 5.',()=>{
   const [a,b,c]=P(TR.slice(0,5));const xa=R(-4,4),ya=R(-4,4);const xb=xa+a,yb=ya+(Math.random()<.5?b:-b);
-  return [`A(${fr(xa)} ; ${fr(ya)}) et B(${fr(xb)} ; ${fr(yb)}). Distance AB ?`,fr(c),uniq(fr(c),[a+b,c*c,Math.abs(yb-ya)].map(fr),i=>fr(c+i)),`√(${a}² + ${b}²) = √${c*c} = ${c}.`];});
-add('2de','Vecteurs','geo','Coordonnées du vecteur AB : (xB − xA ; yB − yA). Pour additionner deux vecteurs, on additionne leurs coordonnées.',()=>{
+  return [`A(${fr(xa)} ; ${fr(ya)}) et B(${fr(xb)} ; ${fr(yb)}). Distance AB ?`,fr(c),uniq(fr(c),[a+b,c*c,Math.abs(yb-ya)].map(fr),i=>fr(c+i)),`Écart horizontal : ${fr(xb)} − ${par(xa)} = ${a}. Écart vertical : ${fr(yb)} − ${par(ya)} = ${fr(yb-ya)}. AB = √(${a}² + ${Math.abs(yb-ya)}²) = √${c*c} = ${c}.`];});
+add('2de','Vecteurs','geo','Coordonnées du vecteur AB : « arrivée moins départ » pour chaque coordonnée, (xB − xA ; yB − yA). Exemple : A(1 ; 2) et B(4 ; 6) donnent AB→ = (4 − 1 ; 6 − 2) = (3 ; 4).',()=>{
   const xa=R(-5,5),ya=R(-5,5),xb=xa+(R(1,6)*P([1,-1])),yb=ya+R(-6,6);const g=`(${fr(xb-xa)} ; ${fr(yb-ya)})`;
   return [`A(${fr(xa)} ; ${fr(ya)}), B(${fr(xb)} ; ${fr(yb)}). Coordonnées du vecteur AB ?`,g,uniq(g,[`(${fr(xa-xb)} ; ${fr(ya-yb)})`,`(${fr(xa+xb)} ; ${fr(ya+yb)})`,`(${fr(yb-ya)} ; ${fr(xb-xa)})`]),`(${fr(xb)} − ${par(xa)} ; ${fr(yb)} − ${par(ya)}) = ${g}.`];});
 add('2de','Inéquations','calc','On peut ajouter un même nombre aux deux côtés. Multiplier ou diviser par un nombre négatif change le sens de l\'inégalité.',()=>{
@@ -220,7 +220,7 @@ add('2de','Fonctions de référence','logique','Fonction carré : décroissante 
 /* ===================== Première ===================== */
 add('1re','Second degré','calc','ax² + bx + c : Δ = b² − 4ac. Δ > 0 : deux solutions (−b ± √Δ) ÷ 2a. Δ = 0 : une solution −b ÷ 2a. Δ < 0 : aucune solution réelle.',()=>{
   const r1=R(-6,5),r2=R(-5,6);const b=-(r1+r2),c=r1*r2,D=b*b-4*c;const t=R(0,1);const eq=`${poly([[1,'x²'],[b,'x'],[c,'']])} = 0`;
-  if(t||r1===r2)return [`Discriminant de ${poly([[1,'x²'],[b,'x'],[c,'']])} ?`,fr(D),uniq(fr(D),[b*b+4*c,b-4*c,b*b-2*c].map(fr),i=>fr(D+i)),`Δ = ${par(b)}² − 4 × 1 × ${par(c)} = ${b*b} ${-4*c<0?'− '+(4*c):'+ '+(-4*c)} = ${D}.`];
+  if(t||r1===r2)return [`Discriminant de ${poly([[1,'x²'],[b,'x'],[c,'']])} ?`,fr(D),uniq(fr(D),[b*b+4*c,b-4*c,b*b-2*c].map(fr),i=>fr(D+i)),`Δ = b² − 4ac avec a = 1, b = ${fr(b)}, c = ${fr(c)} :<br>Δ = ${par(b)}² − 4 × 1 × ${par(c)} = ${b*b}${c===0?'':-4*c<0?' − '+(4*c):' + '+(-4*c)} = ${D}.`];
   const lo=Math.min(r1,r2),hi=Math.max(r1,r2);const g=`${fr(lo)} et ${fr(hi)}`;
   return [`Solutions de ${eq} ?`,g,uniq(g,[`${fr(-hi)} et ${fr(-lo)}`,`${fr(lo)} et ${fr(-hi)}`,'Aucune solution']),`Δ = ${D} = ${Math.sqrt(D)}², x = (${fr(-b)} ± ${Math.sqrt(D)}) ÷ 2, soit ${g}.`];});
 add('1re','Dérivées','calc','(xⁿ)\' = n xⁿ⁻¹ ; (k)\' = 0 ; (k u)\' = k u\' ; (u + v)\' = u\' + v\'.',()=>{
@@ -228,12 +228,13 @@ add('1re','Dérivées','calc','(xⁿ)\' = n xⁿ⁻¹ ; (k)\' = 0 ; (k u)\' = k 
   const f=poly([[a,'x³'],[b,'x²'],[c,'x'],[d,'']]),g=poly([[3*a,'x²'],[2*b,'x'],[c,'']]);
   return [`f(x) = ${f}. f'(x) = ?`,g,uniq(g,[poly([[3*a,'x²'],[2*b,'x'],[c,''],[d,'']]),poly([[a,'x²'],[b,'x'],[c,'']]),poly([[3*a,'x³'],[2*b,'x²'],[c,'x']])]),'On dérive terme à terme : '+[[a,'x³',3*a,'x²'],[b,'x²',2*b,'x'],[c,'x',c,'']].filter(t=>t[0]).map(t=>`${poly([[t[0],t[1]]])} → ${poly([[t[2],t[3]]])}`).join(', ')+(d?', et la constante disparaît.':'.')];});
 add('1re','Nombre dérivé','calc','Le nombre dérivé f\'(a) est la pente de la tangente en a. Tangente : y = f\'(a)(x − a) + f(a).',()=>{
-  const k=R(-6,6),a=R(-3,4);const v=2*a+k;
+  let k=R(-6,6);if(k===0)k=3;const a=R(-3,4);const v=2*a+k;
   return [`f(x) = ${poly([[1,'x²'],[k,'x']])}. Pente de la tangente en x = ${fr(a)} ?`,fr(v),uniq(fr(v),[a*a+k*a,2*a,a+k].map(fr),i=>fr(v+i)),`f'(x) = 2x ${k<0?'− '+(-k):'+ '+k}, donc f'(${fr(a)}) = ${fr(2*a)} ${k<0?'− '+(-k):'+ '+k} = ${fr(v)}.`];});
 add('1re','Dérivée d\'un produit','calc','(u × v)\' = u\'v + uv\'. Avec u = x et v = eˣ : (x eˣ)\' = eˣ + x eˣ.',()=>{
   const a=R(2,6);const t=R(0,1);
   if(t)return [`f(x) = x eˣ. f'(x) = ?`,'(x + 1)eˣ',['eˣ','x eˣ','(x − 1)eˣ'],'u = x, v = eˣ : 1 × eˣ + x × eˣ = (x + 1)eˣ.'];
-  return [`f(x) = (x + ${a})(x − ${a}). f'(x) = ?`,'2x',['2x + '+2*a,'x²','2'],`u' v + u v' = (x − ${a}) + (x + ${a}) = 2x.`];});
+  const b=-R(1,6),g=poly([[2,'x'],[a+b,'']]);
+  return [`f(x) = (${lin(1,a)})(${lin(1,b)}). f'(x) = ?`,g,uniq(g,[poly([[1,'x'],[a+b,'']]),'1',poly([[2,'x'],[a*b,'']])]),`u = ${lin(1,a)} et v = ${lin(1,b)}, donc u' = 1 et v' = 1.<br>u'v + uv' = 1 × (${lin(1,b)}) + (${lin(1,a)}) × 1 = ${g}.`,'(u × v)\' = u\'v + uv\' : on dérive le premier facteur en gardant le second, plus le premier facteur gardé fois la dérivée du second. Exemple : (x + 1)(x + 2) : 1 × (x + 2) + (x + 1) × 1 = 2x + 3.'];});
 add('1re','Suites arithmétiques','calc','Suite arithmétique de raison r : uₙ = u₀ + n × r (on ajoute r à chaque étape).',()=>{
   const u0=R(-10,20),r=R(-5,7)||3,n=R(5,20);const v=u0+n*r;
   return [`(uₙ) arithmétique : u₀ = ${fr(u0)} et r = ${fr(r)}. u${sup(n).replace(/./g,c=>({'⁰':'₀','¹':'₁','²':'₂','³':'₃','⁴':'₄','⁵':'₅','⁶':'₆','⁷':'₇','⁸':'₈','⁹':'₉'})[c]||c)} = ?`,fr(v),uniq(fr(v),[u0+(n-1)*r,u0*r*n,u0+(n+1)*r].map(fr),i=>fr(v+i)),`u₀ + ${n} × ${par(r)} = ${fr(u0)} ${n*r<0?'− '+(-n*r):'+ '+n*r} = ${fr(v)}.`];});
@@ -247,9 +248,9 @@ add('1re','Probabilités conditionnelles','logique','Probabilité de A sachant B
   const pb=P([0.4,0.5,0.6,0.8]),r=P([0.25,0.5,0.75]);const pab=Math.round(pb*r*100)/100;
   return [`P(B) = ${fr(pb)} et P(A ∩ B) = ${fr(pab)}. P_B(A) = ?`,fr(r),uniq(fr(r),[pab*pb,pb-pab,pab+pb].map(v=>fr(Math.round(v*1000)/1000)),i=>fr(r+i/10)),`${fr(pab)} ÷ ${fr(pb)} = ${fr(r)}.`];});
 add('1re','Exponentielle','calc','eᵃ × eᵇ = eᵃ⁺ᵇ ; eᵃ ÷ eᵇ = eᵃ⁻ᵇ ; (eᵃ)ⁿ = eⁿᵃ ; e⁰ = 1 ; eˣ > 0 pour tout x.',()=>{
-  const a=R(2,7),b=R(2,6),t=R(0,2);
-  if(t===0)return [`e${sup(a)} × e${sup(b)} = ?`,`e${sup(a+b)}`,uniq('',[`e${sup(a*b)}`,`e${sup(a)} + e${sup(b)}`,`2e${sup(a+b)}`]),`On ajoute les exposants : ${a} + ${b} = ${a+b}.`];
-  if(t===1)return [`(e${sup(a)})${sup(b)} = ?`,`e${sup(a*b)}`,uniq('',[`e${sup(a+b)}`,`e${sup(a**b>99?a+b+1:a**b)}`,`${b}e${sup(a)}`]),`On multiplie les exposants : ${a} × ${b} = ${a*b}.`];
+  const a=R(2,7),t=R(0,2);let b=R(2,6);if(a===2&&b===2)b=3;
+  if(t===0)return [`e${sup(a)} × e${sup(b)} = ?`,`e${sup(a+b)}`,uniq(`e${sup(a+b)}`,[`e${sup(a*b)}`,`e${sup(a)} + e${sup(b)}`,`2e${sup(a+b)}`]),`On ajoute les exposants : ${a} + ${b} = ${a+b}.`];
+  if(t===1)return [`(e${sup(a)})${sup(b)} = ?`,`e${sup(a*b)}`,uniq(`e${sup(a*b)}`,[`e${sup(a+b)}`,`e${sup(a**b>99?a+b+1:a**b)}`,`${b}e${sup(a)}`]),`On multiplie les exposants : ${a} × ${b} = ${a*b}.`];
   return [`e${sup(a+b)} ÷ e${sup(b)} = ?`,`e${sup(a)}`,uniq(`e${sup(a)}`,[`e${sup(a+2*b)}`,`e${sup((a+b)*b)}`,`e`]),`On soustrait les exposants : ${a+b} − ${b} = ${a}.`];});
 add('1re','Trigonométrie','calc','À connaître : cos 0 = 1 ; cos(π/6) = √3/2 ; cos(π/4) = √2/2 ; cos(π/3) = 1/2 ; cos(π/2) = 0. Le sinus prend les mêmes valeurs dans l\'ordre inverse.',()=>{
   const T=[['π/6','√3/2','1/2'],['π/4','√2/2','√2/2'],['π/3','1/2','√3/2'],['π/2','0','1'],['0','1','0']];const r=P(T),f=P(['cos','sin']);const g=f==='cos'?r[1]:r[2];
@@ -277,8 +278,8 @@ add('Tle','Intégrales','calc','∫ de a à b de f(x) dx = F(b) − F(a), où F 
   return [`∫ de 0 à ${k} de (${lin(2*m,c)}) dx = ?`,fr(v),uniq(fr(v),[2*m*k+c,2*m*k*k+c*k,m*k*k].map(fr),i=>fr(v+i)),`F(x) = ${poly([[m,'x²'],[c,'x']])} ; F(${k}) − F(0) = ${fr(v)}.`];});
 add('Tle','Loi binomiale','logique','X suit B(n ; p) : P(X = k) = C(n ; k) × pᵏ × (1 − p)ⁿ⁻ᵏ. Espérance E(X) = n × p.',()=>{
   const t=R(0,1);
-  if(t){const n=P([10,20,50,100]),p=P([0.1,0.2,0.3,0.5]);return [`X suit B(${n} ; ${fr(p)}). E(X) = ?`,fr(n*p),uniq(fr(n*p),[n*p*(1-p),n+p,n*(1-p)].map(v=>fr(Math.round(v*100)/100))),`E(X) = n × p = ${n} × ${fr(p)} = ${fr(n*p)}.`];}
-  const n=3,k=R(0,3);const C=[1,3,3,1][k];return [`On lance 3 fois une pièce. P(obtenir exactement ${k} pile${k>1?'s':''}) ?`,fq(C,8),uniq(fq(C,8),['1/2','1/3',fq(C+1,8),'1/8','3/8']),`C(3 ; ${k}) = ${C} façons, chacune de probabilité (1/2)³ = 1/8 : ${C}/8.`];});
+  if(t){const n=P([10,20,50,100]),p=P([0.1,0.2,0.3,0.5]);return [`X suit B(${n} ; ${fr(p)}). E(X) = ?`,fr(n*p),uniq(fr(n*p),[n*p*(1-p),n+p,n*(1-p)].map(v=>fr(Math.round(v*100)/100))),`E(X) = n × p = ${n} × ${fr(p)} = ${fr(n*p)}.`,'Si X suit la loi binomiale B(n ; p) (n essais, probabilité p de succès), le nombre moyen de succès est E(X) = n × p. Exemple : 20 lancers d\'un dé, p = 1/6 : E(X) = 20/6 ≈ 3,3.'];}
+  const n=3,k=R(0,3);const C=[1,3,3,1][k];return [`On lance 3 fois une pièce. P(obtenir exactement ${k} pile${k>1?'s':''}) ?`,fq(C,8),uniq(fq(C,8),['1/2','1/3',fq(C+1,8),'1/8','3/8']),`${C} façon${C>1?'s':''} d\'obtenir exactement ${k} pile${k>1?'s':''} sur 8 résultats possibles (chacun de probabilité (1/2)³ = 1/8) : ${C}/8.`,'Avec une pièce lancée 3 fois, il y a 2 × 2 × 2 = 8 résultats, tous de même probabilité 1/8. On compte ceux qui conviennent. Exemple : exactement 1 pile → PFF, FPF, FFP : 3/8.'];});
 add('Tle','Dénombrement','logique','Nombre de façons de choisir k objets parmi n (sans ordre) : C(n ; k). En particulier C(n ; 2) = n(n − 1) ÷ 2. Avec ordre : n × (n − 1) × …',()=>{
   const n=R(5,12),t=R(0,1);
   if(t)return [`Combien de façons de choisir 2 délégués parmi ${n} élèves ?`,fr(n*(n-1)/2),uniq(fr(n*(n-1)/2),[n*(n-1),2*n,n*n].map(fr)),`C(${n} ; 2) = ${n} × ${n-1} ÷ 2 = ${n*(n-1)/2}.`];
@@ -291,7 +292,7 @@ add('Tle','Limites de suites','logique','qⁿ tend vers 0 si −1 < q < 1 ; vers
   const q=P([0.5,0.9,0.2,1.1,2,1.5,0.99]);const g=q<1?'0':'+∞';
   return [`Limite de ${fr(q)}${sup('n')} quand n → +∞ ?`,g,uniq(g,['0','+∞','1',fr(q)]),q<1?`${fr(q)} est entre −1 et 1 : les puissances deviennent de plus en plus petites.`:`${fr(q)} > 1 : les puissances grandissent sans limite.`];});
 add('Tle','Convexité','logique','f est convexe là où f\'\' ≥ 0 (courbe au-dessus de ses tangentes) et concave là où f\'\' ≤ 0. Un point d\'inflexion est un point où f\'\' change de signe.',()=>{
-  const a=R(1,4),b=R(-6,6);// f''(x)=6a x + 2b -> root -b/(3a)
+  let b=R(-6,6);if(b===0)b=-3;const a=R(1,4);// f''(x)=6a x + 2b -> root -b/(3a)
   const r=fq(-b,3*a);
   return [`f(x) = ${poly([[a,'x³'],[b,'x²']])}. Abscisse du point d'inflexion ?`,r,uniq(r,[fq(b,3*a),fq(-b,a),'0',fq(-2*b,3*a)]),`f''(x) = ${poly([[6*a,'x'],[2*b,'']])}, qui s'annule et change de signe en x = ${r}.`];});
 
