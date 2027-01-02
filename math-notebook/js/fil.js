@@ -178,7 +178,38 @@ function prep(c){if(['pause','speed'].includes(c.kind))return;{const L=classe(c)
   if(c.kind==='graph'){c.aide=c.hint;c.cours=KCOURS.graph;return;}
   if(c.kind==='calc'&&String(c.hint||'').replace(/<[^>]+>/g,'').length<45){const q=String(c.q),h0=c.hint?c.hint+'<br>':'';c.hint=h0+/÷/.test(q)?'Diviser, c\'est chercher combien de fois le diviseur tient : 70 ÷ 5 → 5 × 14 = 70. Astuce : ÷ 5 = × 2 puis ÷ 10.':/×/.test(q)?'Décompose : 9 × 25 = 9 × 100 ÷ 4 ; 14 × 6 = 10 × 6 + 4 × 6. × 5 = × 10 puis ÷ 2 ; × 9 = × 10 moins une fois ; × 11 = × 10 plus une fois.':/−/.test(q)?'Soustraire : enlève d\'abord les dizaines, puis les unités (83 − 27 = 83 − 20 − 7), ou compense (83 − 29 = 83 − 30 + 1).':'Additionner : ajoute d\'abord les dizaines, puis les unités (47 + 38 = 47 + 30 + 8), ou compense (47 + 39 = 47 + 40 − 1).';}
   c.cours=String(c.hint||KCOURS[c.kind]||'').replace(/^Donne une valeur approchée de chacun\. /,'');
-  if(!c.aide)c.aide=KAIDE[c.kind]||((c.opts||[]).length>=3?'elim':'');}
+  if(!c.aide)c.aide=KAIDE[c.kind]||aideFrom(c)||aideGen(c)||((c.opts||[]).length>=3?'elim':'');}
+/* coup de pouce de méthode quand la correction ne permet pas d'en tirer un */
+function aideGen(c){const q=String(c.q||'').replace(/<[^>]+>/g,' '),g=String(c.good||'').replace(/<[^>]+>/g,'').replace(/\$/g,'').trim();
+  if(c.kind==='enig')return 'Essaie avec de petits nombres, ou fais un petit dessin. Si besoin, appelle x le nombre cherché et traduis chaque phrase de l\'énoncé en calcul, puis vérifie ta réponse avec l\'énoncé.';
+  if(c.kind==='erreur')return 'Refais toi-même le calcul de la partie soulignée, étape par étape (développe, ou remplace x par un nombre simple comme 1 ou 2), puis compare avec ce qui est écrit.';
+  if(c.kind==='estim'&&/√/.test(q))return 'Cherche les deux carrés parfaits qui encadrent le nombre sous la racine : 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144…';
+  if(c.kind==='estim')return 'Arrondis chaque nombre à une valeur simple (dizaine, centaine), puis fais le calcul avec ces valeurs.';
+  if(c.kind==='calc')return /−/.test(q)?'Enlève d\'abord les centaines, puis les dizaines, puis les unités, une étape à la fois.':/×/.test(q)?'Décompose un des deux nombres (par exemple 14 = 10 + 4), multiplie chaque morceau, puis additionne.':'Ajoute d\'abord les centaines, puis les dizaines, puis les unités.';
+  {const m=q.match(/\d\s*([a-zA-Zμ²³]+)\s*=\s*…\s*([a-zA-Zμ²³]+)/);if(m)return `Combien de ${m[2]} dans 1 ${m[1]} ? Écris-le, puis multiplie (vers une unité plus petite) ou divise (vers une plus grande).`;}
+  if(/^\s*Factorise/i.test(q))return 'Cherche ce qui est commun à tous les termes (un nombre qui les divise tous, ou x), puis mets-le devant une parenthèse.';
+  if(/médiane/i.test(q))return 'Range d\'abord les valeurs dans l\'ordre croissant, puis cherche celle qui est au milieu.';
+  if(/quotient|reste/i.test(q))return 'Cherche le plus grand multiple du diviseur qui ne dépasse pas le nombre (table de multiplication).';
+  if((c.kind==='hist'||c.kind==='rep')&&g&&!/^\d/.test(g)){const L=(c.opts||[]).map(o=>String(o).replace(/<[^>]+>/g,'').trim()[0]);if(L.filter(x=>x===g[0]).length===1)return `La bonne réponse commence par « ${g[0]} ».`;}
+  return '';}
+/* coup de pouce tiré de la correction (Luis, 2027-01-02 : « une réponse barrée ne sert à rien ») :
+   la première étape du raisonnement, sans son résultat, et sans jamais la réponse */
+function aideFrom(c){try{const good=String(c.good||'').replace(/<[^>]+>/g,'').replace(/\$/g,'').trim();if(!c.why)return '';
+  let t=String(c.why).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div[\s\S]*$/,'').replace(/<br\s*\/?>/g,'\n').replace(/<[^>]+>/g,'').replace(/\$/g,'').trim();
+  const P=t.split(/\n|(?<=[.!])\s+(?=[A-ZÀ-Ý])|\s;\s/);let first=P[0],k=1;const br=x=>(x.match(/[\[\]]/g)||[]).length%2;while(br(first)&&k<P.length)first+=' ; '+P[k++];   /* ne pas couper « ]0 ; +∞[ » */
+  first=first.trim().replace(/[.;:]\s*$/,'');
+  if(c.kind==='enig'&&!/=/.test(first))return '';   /* dans une énigme, la 1re phrase de la solution est souvent la réponse elle-même */
+  const mask=x=>{let y=x;if(good.length>=1){const esc=good.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');y=y.replace(new RegExp(esc,'g'),'…');good.split(/[^A-Za-zÀ-ÿ'-]+/).filter(w=>w.length>3&&!/^(les|des|une|est|pour|avec|dans|environ|fois|plus|moins|sans|entre|vers|tous|toutes)$/i.test(w)).forEach(w=>{y=y.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'g'),'…');});}return y;};
+  if(/=/.test(first)){const i=first.lastIndexOf('=');first=first.slice(0,i+1)+' …';}
+  first=mask(first);
+  /* nombres proches de la réponse masqués (384 400 km pour « 384 000 km ») et unités écrites en toutes lettres */
+  const num=x=>parseFloat(String(x).replace(/[\s\u202f\u00a0]/g,'').replace(',','.'));const gv=num((good.match(/[\d][\d\s\u202f\u00a0]*(?:,\d+)?/)||[''])[0]);
+  if(isFinite(gv)&&gv!==0)first=first.replace(/\d[\d\s\u202f\u00a0]*(?:,\d+)?/g,m=>{const v=num(m);return isFinite(v)&&Math.abs(v-gv)<=Math.abs(gv)*.05?'… ':m;});
+  if(/^\d+$/.test(good)){const sp=good.replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);first=first.split(sp).join('…');}   /* « soit 2⁸ » ne doit pas trahir 8 */
+  const U={kg:'kilogramme',km:'kilomètre',g:'gramme',L:'litre',t:'tonne',h:'heure'};const gu=(good.match(/\s(kg|km|g|L|t|h)\b/)||[])[1];if(gu)first=first.replace(new RegExp('(un |une )?'+U[gu]+'s?','gi'),'…');
+  if(first.replace(/[…\s.,;:]/g,'').length<5)return '';
+  if(['hist','rep','ordre'].includes(c.kind)&&!/=/.test(first)&&(first.match(/[a-zà-ÿ]/gi)||[]).length<25)return '';   /* indice trop maigre : on prend un coup de pouce de méthode */
+  return /^(On |Commence|Regarde|Compte|Calcule)/.test(first)?first+'.':'Commence par : '+first+'.';}catch(e){return '';}}
 
 /* ---------- état ---------- */
 let F=null;
@@ -263,7 +294,7 @@ function cardEl0(c,idx){const d=document.createElement('section');d.className='f
   const bk=d.querySelector('.fhk');if(bk)bk.onclick=()=>{if(window.calcSheet)calcSheet(false);};
   const bd=d.querySelector('.fhd');if(bd)bd.onclick=()=>{if(window.openBrouillon)openBrouillon(`<div>${nbq(c.q)}</div>`,'fil:'+idx+':'+String(c.q).slice(0,120));};
   if(bc)bc.onclick=()=>show(bc,'<b>📖 Cours</b><br>'+frx(c.cours));
-  if(ba)ba.onclick=()=>{if(c.aide==='elim'){const w=[...d.querySelectorAll('.fo[data-v]')].filter(x=>x.dataset.v!==String(c.good)&&!x.disabled);const x=w[Math.floor(Math.random()*w.length)];if(x){x.disabled=true;x.classList.add('fx');}show(ba,'<b>💡 Aide</b> : une réponse fausse est barrée.');}else show(ba,'<b>💡 Aide</b><br>'+frx(c.aide));};
+  if(ba)ba.onclick=()=>{if(c.aide==='elim'){const w=[...d.querySelectorAll('.fo[data-v]')].filter(x=>x.dataset.v!==String(c.good)&&!x.disabled);const x=w[Math.floor(Math.random()*w.length)];if(x){x.disabled=true;x.classList.add('fx');}show(ba,'<b>💡 Aide</b> : une réponse fausse est barrée.');}else show(ba,'<b>💡 Coup de pouce</b><br>'+frx(c.aide));};
   return d;}
 function add(n,gold){const p=PP();p.filStars=(p.filStars||0)+(gold?n*3:n);const t=today();if(p.filDay!==t){p.filDay=t;p.filN=0;}p.filN=(p.filN||0)+1;sv();}
 function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.dataset.v,ok=v===String(c.good);

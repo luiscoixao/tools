@@ -126,7 +126,9 @@ window.FILSUITE=()=>{const t=R(0,6);let L,n,why;
   else if(t===4){const a=R(1,10),d=R(1,3);L=[a];for(let k=1;k<5;k++)L.push(L[k-1]+d*k);n=L[4]+d*5;why=`Les écarts augmentent de ${d} à chaque fois : +${d}, +${2*d}, +${3*d}, +${4*d}, donc ensuite +${5*d}.`;}
   else if(t===5){const p=[2,3,5,7,11,13,17,19,23,29,31,37],i=R(0,5);L=p.slice(i,i+5);n=p[i+5];why='Ce sont les nombres premiers, dans l\'ordre.';}
   else{const a=R(40,70),r=R(3,7),q=R(2,4);L=[a];for(let k=1;k<6;k++)L.push(k%2?L[k-1]+r:L[k-1]-q);n=L[5]-q;L=L.slice(0,5);n=L[4]+r;why=`On alterne : +${r}, puis −${q}.`;}
-  return card('suite','🔢 Suite logique',`Quel nombre vient ensuite ?<div style="font-size:1.35em;margin-top:10px">${L.join(' ; ')} ; <span style="color:#fde68a">?</span></div>`,n,[n+1,n-1,n+2,n*2,n+10].filter(x=>x>0),why);};
+  const ec=L.slice(1).map((v,k)=>{const d=v-L[k];return (d>=0?'+':'−')+Math.abs(d);}).join(' ; ');
+  const aide=t===1?`Divise chaque nombre par le précédent : ${L[1]} ÷ ${L[0]} = ?, ${L[2]} ÷ ${L[1]} = ?… Que remarques-tu ?`:t===2?`Ces nombres te disent-ils quelque chose ? Essaie 1 × 1, 2 × 2, 3 × 3, 4 × 4…`:t===3?`Compare chaque nombre avec la somme des deux nombres juste avant lui : ${L[0]} + ${L[1]} = ?`:t===5?`Cherche les diviseurs de ces nombres : qu'ont-ils tous en commun ?`:`Calcule l'écart entre deux nombres voisins : ${ec}. Que remarques-tu ?`;
+  const cc=card('suite','🔢 Suite logique',`Quel nombre vient ensuite ?<div style="font-size:1.35em;margin-top:10px">${L.join(' ; ')} ; <span style="color:#fde68a">?</span></div>`,n,[n+1,n-1,n+2,n*2,n+10].filter(x=>x>0),why);cc.aide=aide;return cc;};
 /* probabilité express */
 window.FILPROBA=()=>{const t=R(0,6);
   if(t===0)return card('proba','🎲 Probabilité express','On lance un dé à 6 faces. Quelle est la probabilité d\'obtenir un nombre pair ?','1/2',['1/3','1/6','2/3'],'3 faces paires (2, 4, 6) sur 6 : 3/6 = 1/2.');
