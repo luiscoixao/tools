@@ -676,3 +676,14 @@ const ANAT=r`$$\color{#7c3aed}{\int}_{\color{#f97316}{a}}^{\color{#f97316}{b}}\ 
 <div><b style="color:#0891b2">f(x)</b> la hauteur de la courbe</div>
 <div><b style="color:#16a34a">dx</b> une largeur minuscule</div></div>`;
 
+
+/* ---------- touches des claviers au doigt (2027-01-02, Luis : « impossible de saisir les chiffres avec le pouce ») ----------
+   Sur iPhone, un « clic » est annulé si le doigt bouge un peu pendant l'appui, ce qui arrive tout le temps avec le pouce
+   quand on tient le téléphone d'une main. Sur les claviers (pavé des exercices, Speed calcul, calculatrice), la touche
+   réagit donc dès que le doigt se pose ; le clic qui suit est ignoré pour ne pas compter la touche deux fois. */
+(function(){const SEL='.kpad .key,#spd .kp button,.ckeys button';let last=null,lastT=0;
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=e.target.closest&&e.target.closest(SEL);if(!b||b.disabled)return;
+    e.preventDefault();last=b;lastT=Date.now();b.classList.add('tapd');setTimeout(()=>b.classList.remove('tapd'),140);b.click();last=b;lastT=Date.now();},{passive:false});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b)return;if(e.isTrusted&&Date.now()-lastT<800){e.stopPropagation();e.preventDefault();}},true);
+  const st=document.createElement('style');st.textContent=`.kpad .key,#spd .kp button,.ckeys button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .kpad .key.tapd,#spd .kp button.tapd,.ckeys button.tapd{filter:brightness(1.25);transform:scale(.96)}`;document.head.appendChild(st);})();
