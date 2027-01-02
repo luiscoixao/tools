@@ -106,7 +106,7 @@ function prog(){const L=window.FILPROG||[];if(!L.length)return calc();const g=L[
   if(m){const v=(m[1]?-1:1)*+m[2];for(const d of [1,-1,2,-2,10,-10]){if(b.length>=3)break;const s=(v+d<0?'−':'')+Math.abs(v+d);if(s!==good&&!b.includes(s))b.push(s);}}
   b=b.slice(0,3);const opts=shuf([good,...b]);
   return {kind:'prog',cat:g.cat,hint:hc||g.h,   /* 5e élément : cours propre à cette forme de question */tag:`📘 ${g.lv} · ${g.th}`,q,good,opts,why,row:opts.length<=3&&opts.every(o=>o.length<12)?1:0};}
-function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);if(seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
+function defi(force){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=force?force.id:pk(ids),n=NOT(id).n,i=force?Math.min(force.i!=null?force.i:Math.floor(n.seq.length/2),n.seq.length-1):R(0,n.seq.length-1);if(!force&&seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
     if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
     const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;
     const f1=x=>Array.isArray(x)?`<b>${x[0]}</b> : ${x[1]}`:x;let why=st?f1(st):(it.why||'');
@@ -114,7 +114,7 @@ function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let
     if(it.steps&&it.steps.length>1){const all=it.steps.map(f1),len=sstrip(all.join(' ')).length;why=(len<=320||it.steps.length<=2?all:all.slice(-2)).join('<br>');}
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
     seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();const f0=it.steps&&it.steps.length?it.steps[0]:null,mo=it.steps&&it.steps.length>1,aide=(it.hints&&it.hints[0])||(f0&&Array.isArray(f0)?`Commence par : <b>${f0[0]}</b>`+(mo&&String(f0[1]).length<90?` — ${f0[1]}`:''):f0&&mo?'Commence par : '+f0:'');
-    return {kind:'defi',aide,hint:(window.focusMini&&focusMini(id,i))||essH(n)||String(n.rule||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div class="(lfig|cr-fig)"[\s\S]*?<\/div>/g,'').replace(/<\/div>\s*<div[^>]*>/g,'<br>').replace(/<\/?(div|p)[^>]*>/g,' ').trim().slice(0,600),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
+    return {kind:'defi',aide,hint:(window.focusMini&&focusMini(id,i))||essH(n)||String(n.rule||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div class="(lfig|cr-fig)"[\s\S]*?<\/div>/g,'').replace(/<\/div>\s*<div[^>]*>/g,'<br>').replace(/<\/?(div|p)[^>]*>/g,' ').trim().slice(0,600),tag:(force?'🩹 Exercice raté · ':'🎯 ')+(n.title||'Défi'),dk:force?force.k:null,q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}
   return calc();}
 function enig(){const p=PP(),H=p.filE=p.filE||[];let i,k=0;do{i=R(0,ENIG.length-1);}while(H.includes(i)&&k++<40);H.push(i);if(H.length>ENIG.length-4)H.shift();
   const e=ENIG[i];return {kind:'enig',hint:(window.FILHINT||[])[i],tag:'🧠 Énigme',q:e[0],good:e[1],opts:shuf([e[1],...e[2]]),why:e[3]};}
@@ -226,12 +226,15 @@ function next(){const p=PP();p.filSig=p.filSig||[];F.th=p.filTh=p.filTh||[];   /
     const qx=String(c.q||c.title||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').slice(0,90);p.filQ=p.filQ||[];
     /* variété (Luis, 2027-01-02) : jamais plus de 2 exercices « du programme » de suite, et pas deux fois le même chapitre sur 12 cartes */
     const fam=EXK.includes(c.kind)?'ex':'autre',chp=chapOfCard(c),runEx=F.fam.slice(-2).every(x=>x==='ex')&&F.fam.length>=2;
-    if(k<9&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(th==='pyth'?-25:-12).includes(th))||(fam==='ex'&&runEx)||(chp&&F.chp.slice(-12).includes(chp)))){F.n=sv0[0];F.last=sv0[1];continue;}
-    F.fam.push(fam);if(chp)F.chp.push(chp);
+    if(k<9&&!c.diffCard&&(p.filSig.includes(sg)||p.filQ.includes(qx)||(th&&F.th.slice(th==='pyth'?-25:-12).includes(th))||(fam==='ex'&&runEx)||(chp&&F.chp.slice(-12).includes(chp)))){F.n=sv0[0];F.last=sv0[1];continue;}
+    F.fam.push(fam);if(chp)F.chp.push(chp);if(c.diffCard)(F.dseen=F.dseen||[]).push(c.dk);
     p.filSig.push(sg);if(p.filSig.length>60)p.filSig.splice(0,p.filSig.length-60);p.filQ.push(qx);if(p.filQ.length>400)p.filQ.splice(0,p.filQ.length-400);F.th.push(th);if(F.th.length>40)F.th.splice(0,F.th.length-40);break;}
   return c;}
 function next0(){const n=F.n;F.n++;
   if(n>0&&n%15===0)return {kind:'pause'};
+  /* les exercices ratés reviennent dans le Fil (Luis, 2027-01-02 : « le fil ne permet pas de valider les classes qui ont du rouge ») :
+     environ 1 carte sur 4, avec d'autres nombres ; réussie sans aide, elle efface la difficulté */
+  {const D=(PP().diff||[]).filter(d=>NOT(d.id)&&NOT(d.id).n.seq&&!(F.dseen||[]).includes(d.k));if(n>1&&D.length&&F.last!=='defi'&&Math.random()<.25){const d=D[Math.floor(Math.random()*Math.min(D.length,8))];try{const c=defi(d);if(c){F.last=c.kind;prep(c);c.diffCard=true;return c;}}catch(e){}}}
   const gold=n>3&&Math.random()<0.07;
   let c,last=F.last;const w=[['defi',6],['calc',1.2],['enig',2.2],['curio',2],['vf',1.6],['ordre',.6],['erreur',.6],['cmp',.8],['graph',.7],['geo',1.5],['hist',1.6],['rep',1.1],['speed',.4],['suite',1],['proba',1.1],['pct',.9],['estim',.8],['prog',3.5]]   /* 2027-01-02, Luis : « le fil est obsessionnel » : moins d'exercices du programme, plus d'énigmes, curiosités, vrai/faux, erreurs, histoire */.filter(x=>x[0]!==last);
   const tot=w.reduce((a,x)=>a+x[1],0);let r=Math.random()*tot,kind='defi';for(const x of w){if((r-=x[1])<0){kind=x[0];break;}}
@@ -266,6 +269,7 @@ const CSS=`#fil{position:fixed;inset:0;z-index:9000;background:#0f0a1f;overflow-
 #fil .fbig{display:block;width:100%;margin:10px 0;padding:15px;border:0;border-radius:16px;font:inherit;font-size:18px;font-weight:900}
 @keyframes fup{from{opacity:0;transform:translateY(8px)}to{opacity:1}}@keyframes bob{50%{transform:translateY(-6px)}}@keyframes pop{50%{transform:scale(1.2)}}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}`;
+function pill(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:9003;background:#15803d;color:#fff;font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:calc(100vw - 32px);text-align:center;pointer-events:none;transition:opacity .4s';d.textContent=t;document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),450);},2600);}
 function toast(t){const d=document.createElement('div');d.id='filtoast';d.innerHTML=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1250);}
 function bar(){const b=document.getElementById('filbar');if(!b)return;const p=PP();
   b.innerHTML=`<button onclick="closeFil()" aria-label="Fermer">✕</button><span class="fs">⭐ ${p.filStars||0}</span><span class="fs ${F.combo>=3?'hot':''}">🔥 ${F.combo}</span><span style="flex:1"></span>${(()=>{try{const n=window.eloN20&&eloN20();if(n==null)return '';if(F.n0==null)F.n0=n;const d=Math.round((n-F.n0)*10)/10,f=x=>String(x).replace('.',',');return `<span class="fs" title="Ma note">📈 ${f(n)}${d?`<b style="color:${d>0?'#86efac':'#fca5a5'};margin-left:4px">${d>0?'+':'−'}${f(Math.abs(d))}</b>`:''}</span>`;}catch(e){return '';}})()}<span class="fs">🃏 ${F.done}</span>`;}
@@ -309,7 +313,11 @@ function answer(c,d,b){if(d.dataset.done)return;d.dataset.done=1;const v=b.datas
   if(window.math)math(w);fit(d);fitV(d);bar();
   try{window.noteHit&&noteHit(ok&&!c.hinted);}catch(e){}
   try{if(c.kind==='defi'&&c.nid&&c.seqIdx!=null&&window.eloUpd)eloUpd(c.nid,c.seqIdx,ok&&!c.hinted);else{const cat=c.cat||{calc:'calc',geo:'geo',graph:'geo',enig:'logique',erreur:'logique',vf:'logique',cmp:'logique',ordre:'logique',hist:'culture',rep:'culture',suite:'logique',proba:'logique',pct:'calc',estim:'calc'}[c.kind];if(cat&&window.eloCat)eloCat(cat,ok&&!c.hinted);}}catch(e){}
-  if(c.kind==='defi'&&c.nid){const p=PP();if(!ok){p.diff=p.diff||[];if(!p.diff.find(x=>x.k===c.nid+'#'+c.seqIdx))p.diff.push({k:c.nid+'#'+c.seqIdx,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}sv();}
+  if(c.kind==='defi'&&c.nid){const p=PP(),key=c.nid+'#'+c.seqIdx,clean=ok&&!c.hinted;p.stk=p.stk||{};p.acq=p.acq||{};p.sr=p.sr||{};
+    if(clean){const n0=(p.diff||[]).length;p.diff=(p.diff||[]).filter(x=>x.k!==key&&x.k!==c.dk);if(p.diff.length<n0)pill('✅ Difficulté effacée : '+NOT(c.nid).n.title);
+      p.stk[c.nid]=(p.stk[c.nid]||0)+1;if(p.stk[c.nid]>=3&&!p.acq[c.nid]&&!p.diff.some(x=>x.id===c.nid)){p.acq[c.nid]=1;p.sr[c.nid]={l:0,d:Date.now()+864e5};try{st.m[c.nid]=Math.max(st.m[c.nid]??0,.85);}catch(e){}setTimeout(()=>pill('✅ Chapitre acquis : '+NOT(c.nid).n.title),1200);}}
+    else if(!ok)p.stk[c.nid]=0;
+    if(!ok){p.diff=p.diff||[];{const x=p.diff.find(x=>x.k===key||x.k===c.dk);if(x){x.n=(x.n||1)+1;x.t=Date.now();}else p.diff.push({k:key,id:c.nid,i:c.seqIdx,n:1,t:Date.now()});}}sv();}
   bar();}   /* la note du bandeau, une fois la réponse comptée */
 function fitV(d){const f=d.querySelector('.fin');if(!f)return;d.classList.remove('ovf');let z=1;f.style.zoom=1;d.scrollTop=0;while(d.scrollHeight>d.clientHeight+1&&z>0.6){z=Math.round((z-0.05)*100)/100;f.style.zoom=z;}if(d.scrollHeight>d.clientHeight+1)d.classList.add('ovf');}
 function fit(el){el.querySelectorAll('.fq,.fo,.fw').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize),k=0;while(x.scrollWidth>x.clientWidth+1&&f>13&&k++<12){f-=1.5;x.style.fontSize=f+'px';}});}
@@ -318,6 +326,7 @@ let obs;
 function onShow(el){const i=+el.dataset.i,c=F.cards[i];if(!c)return;if(!el.dataset.done)try{fit(el);fitV(el);}catch(e){}   /* on réajuste au moment où la carte s'affiche : polices et formules sont alors chargées */if(i>=F.cards.length-3)more(4);
   if(c.timer&&!c.t0&&!el.dataset.done){c.t0=Date.now();const bar=el.querySelector('.ftm i');if(bar){bar.style.transition=`width ${c.timer}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='0%'));}}}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{document.querySelectorAll('#fil .fc:not([data-done])').forEach(el=>{try{fit(el);fitV(el);}catch(e){}});});
+window._filCards=()=>F&&F.cards;   /* pour les tests automatiques */
 window.openFil=function(){if(!document.getElementById('filcss')){const s=document.createElement('style');s.id='filcss';s.textContent=CSS;document.head.appendChild(s);}
   F={n:0,cards:[],done:0,ok:0,combo:0,best:0,last:null};
   const box=document.createElement('div');box.id='fil';document.body.appendChild(box);const b=document.createElement('div');b.id='filbar';document.body.appendChild(b);
