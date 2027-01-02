@@ -109,7 +109,9 @@ function prog(){const L=window.FILPROG||[];if(!L.length)return calc();const g=L[
 function defi(){const ids=myIds(),p0=PP(),seen=p0.filSeen=p0.filSeen||[];for(let k=0;k<40;k++){const id=pk(ids),n=NOT(id).n,i=R(0,n.seq.length-1);if(seen.includes(id+'#'+i)&&k<35)continue;let it;try{it=seqItem(id,i);}catch(e){continue;}
     if(!it||!it.a||it.a.length<2)continue;const len=sstrip(it.q).length;if(len>230)continue;
     const good=it.a[0];const st=it.steps&&it.steps.length?it.steps[it.steps.length-1]:null;
-    const why=st?(Array.isArray(st)?`<b>${st[0]}</b> : ${st[1]}`:st):(it.why||'');
+    const f1=x=>Array.isArray(x)?`<b>${x[0]}</b> : ${x[1]}`:x;let why=st?f1(st):(it.why||'');
+    /* correction pas à pas : toutes les étapes quand elles tiennent (sinon les deux dernières) */
+    if(it.steps&&it.steps.length>1){const all=it.steps.map(f1),len=sstrip(all.join(' ')).length;why=(len<=320||it.steps.length<=2?all:all.slice(-2)).join('<br>');}
     const errs={};(it.src||[]).forEach((s,j)=>{if(s>0&&it.errs&&it.errs[s-1])errs[it.a[j]]=it.errs[s-1];});
     seen.push(id+'#'+i);if(seen.length>300)seen.splice(0,60);sv();const f0=it.steps&&it.steps.length?it.steps[0]:null,mo=it.steps&&it.steps.length>1,aide=(it.hints&&it.hints[0])||(f0&&Array.isArray(f0)?`Commence par : <b>${f0[0]}</b>`+(mo&&String(f0[1]).length<90?` — ${f0[1]}`:''):f0&&mo?'Commence par : '+f0:'');
     return {kind:'defi',aide,hint:(window.focusMini&&focusMini(id,i))||essH(n)||String(n.rule||'').replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<div class="(lfig|cr-fig)"[\s\S]*?<\/div>/g,'').replace(/<\/div>\s*<div[^>]*>/g,'<br>').replace(/<\/?(div|p)[^>]*>/g,' ').trim().slice(0,600),tag:'🎯 '+(n.title||'Défi'),q:it.q,good,opts:shuf(it.a.slice(0,4)),why,errs,nid:id,seqIdx:i};}

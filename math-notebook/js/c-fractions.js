@@ -59,7 +59,10 @@ function seqItem(id,i){
      .replace(/(^|[\s$(=+−-])1(?=[a-z](?![a-z]))(?!e\^\{?i?\\?[a-z]*\d)/g,'$1')
      .replace(/(^|[\s$(=])([-−])1(?=e\^)/g,'$1$2').replace(/(^|[\s$(=])1(?=e\^)/g,'$1')
      .replace(/\^\{-1x\}/g,'^{-x}').replace(/\^\{1x\}/g,'^{x}')).join('');};
-   d=Object.assign({},d,{q:td(d.q),a:td(d.a),d:(d.d||[]).map(x=>[td(x[0]),x[1]])});}
+   d=Object.assign({},d,{q:td(d.q),a:td(d.a),d:(d.d||[]).map(x=>[td(x[0]),x[1]])});
+   /* dans la correction aussi : « 3 = 1x » → « 3 = x », « + −2 » → « − 2 » (règle légère, sans toucher « 1h30 » ou « + 0 ») */
+   const ts=t=>typeof t!=='string'||/<svg/.test(t)?t:t.split(/(<[^>]+>)/).map((u,j)=>j%2?u:u.replace(/(^|[\s$(=+−-])1(?=[xyz](?![a-zA-Z0-9]))/g,'$1').replace(/\+\s?[-−]\s?(?=\d)/g,'− ')).join('');
+   if(Array.isArray(d.s))d=Object.assign({},d,{s:d.s.map(x=>Array.isArray(x)?x.map(ts):ts(x))});}
   /* raisonnement concret quand l'exercice n'en avait pas */
   if((!d.s||!d.s.length)&&window.STEPS&&STEPS[id]&&STEPS[id][i]){try{const st=STEPS[id][i]({q:d.q,a:[d.a],d:d.d||[]},numsOf(d.q));if(st&&st.length)d=Object.assign({},d,{s:st});}catch(e){}}
   if(window.FIGS&&FIGS[id]&&FIGS[id][i]&&!/<svg/.test(d.q)){try{const f=FIGS[id][i](d.q);if(f)d=Object.assign({},d,{q:d.q+f});}catch(e){}}

@@ -108,7 +108,7 @@ mk('rc1','La racine carrée',`<p>√(9 + 16) = 7 ?</p>`,
  ()=>{const a=rr(2,12);return C(`Solutions de $x^2=${a*a}$ ?`,`${B(a+' et −'+a)}`,[[B(a+' seulement'),`(−${a})² = ${a*a} aussi : deux solutions.`],[B(String(a*a/2)),`On cherche le nombre dont le carré vaut ${a*a}.`]],[['Deux nombres',`${a}² = (−${a})² = ${a*a}`]]);},
  ()=>{const [a,b]=pk([[4,25],[4,9],[9,16],[25,36],[4,49],[16,25]]);return I(`$\\sqrt{${a}\\times${b}}$ ?`,Math.sqrt(a*b),[['Séparer le produit',`√${a} × √${b}`],['Calcul',`${Math.sqrt(a)} × ${Math.sqrt(b)} = ${Math.sqrt(a*b)}`]]);},
  ()=>{const a=rr(1,9);return C(`$\\sqrt{0{,}${String(a*a).padStart(2,'0')}}$ ?`,`0{,}${a}`,[[`0{,}0${a}`,`0,0${a} × 0,0${a} = 0,00${a*a}… trop petit. 0,${a} × 0,${a} = 0,${String(a*a).padStart(2,'0')}.`],[`0{,}${String(a*a).padStart(2,'0')}`,'C\'est le nombre sous la racine.']],[['Vérifier',`0,${a} × 0,${a} = 0,${String(a*a).padStart(2,'0')}`]]);},
- ()=>{const a=pk([2,3,5,7]);return C(`$(\\sqrt{${a}})^2$ ?`,String(a),[[String(a*a),'Le carré annule la racine : (√a)² = a.'],[`\\sqrt{${a*a}}`,'√'+a*a+' = '+a+', mais la forme attendue est simplement '+a+'.']],[['Règle','(√a)² = a : le carré annule la racine'],['Ici',`(√${a})² = √${a} × √${a} = ${a}`]]);},
+ ()=>{const a=pk([2,3,5,7]);return C(`$(\\sqrt{${a}})^2$ ?`,String(a),[[String(a*a),'Le carré annule la racine : (√a)² = a.'],[String(2*a),'Le carré n\'est pas « fois 2 » : (√'+a+')² = √'+a+' × √'+a+' = '+a+'.']],[['Règle','(√a)² = a : le carré annule la racine'],['Ici',`(√${a})² = √${a} × √${a} = ${a}`]]);},
 ]);
 
 mk('dv1','Développer',`<p>3(x + 5) = 3x + 5 ?</p>`,
